@@ -85,7 +85,7 @@ P.resolveEntries = async function (u, entries, o) {
     const items = byTarget.get(tgt); const groups = new Map();
     for (const it of items) {
       const params = await this.attackParams(u, it, tgt, o, env); const n = it.tgt.n ?? await this.attackCount(it, params, tgt);
-      for (let i = 0; i < n; i++) { const a = { ...params.atk }; const key = JSON.stringify([params.key]); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(a); }
+      for (let i = 0; i < n; i++) { const a = { ...params.atk, attackerModel: it.model }; const key = JSON.stringify([params.key]); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(a); }
     }
     const rem = [...groups.values()];
     while (rem.length) {

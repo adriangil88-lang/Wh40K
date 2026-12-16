@@ -32710,6 +32710,7 @@ ${rows.join("\n")}`, player);
               pl2.res.PAIN -= 1;
               u.flags.empoweredKey = game.turn + ":" + game.phase;
               if (game._painEngine) await game._painEngine(u);
+              await game.trigger("unitEmpowered", u);
               opts.awayDist = 6;
               opts.noChargeIfWithin = 8;
               await game.notify(`Swooping Descent: ${u.name} puede aparecer a m\xE1s de 6" de todos los enemigos (1 Pain token; quedan ${pl2.res.PAIN}).`, p);
@@ -32791,6 +32792,7 @@ ${rows.join("\n")}`, player);
                 pl2.res.PAIN -= cost;
                 u.flags.empoweredKey = pk();
                 if (game._painEngine) await game._painEngine(u);
+                await game.trigger("unitEmpowered", u);
                 await game.notify(`${u.name} queda Empowered (${abs.map((a) => a.name).join(", ")}); gastas ${cost} Pain token (quedan ${pl2.res.PAIN}).`, p);
               }
               for (const a of abs) {
@@ -32836,6 +32838,7 @@ ${rows.join("\n")}`, player);
                 if (!await game.ask("empower", p, { unit: u, abilities: ["Fade Away"], cost: 1, pool: pl2.res.PAIN }, () => false)) continue;
                 pl2.res.PAIN -= 1;
                 if (game._painEngine) await game._painEngine(u);
+                await game.trigger("unitEmpowered", u);
                 u.location = "reserves";
                 U.alive(u).forEach((m) => {
                   m.onBattlefield = false;
@@ -61515,6 +61518,93 @@ Change first paragraph to:
           return blocked;
         };
       } });
+      var pain = (g, p, n, why) => {
+        const pl = g.players[p];
+        pl.res = pl.res || {};
+        pl.res.PAIN = (pl.res.PAIN || 0) + n;
+        return g.notify(`${why}: ${n > 0 ? "ganas" : "gastas"} ${Math.abs(n)} Pain token (reserva: ${pl.res.PAIN}).`, p);
+      };
+      var killerOf = (dead) => {
+        const mm = dead.models.find((m) => m.killedByAtk && m.killedByAtk.attackerUnit);
+        return mm ? mm.killedByAtk : null;
+      };
+      reg("Feast of Pain", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          await pain(gg, p, 1, "Feast of Pain");
+        });
+      } });
+      reg("Commorrite Rivalries", { install(g, p) {
+        g.on("unitDestroyed", async (gg, dead) => {
+          const k = killerOf(dead);
+          if (!k || dead.owner === p || !k.attackerUnit || k.attackerUnit.owner !== p || !U.unitKeywords(dead).has("CHARACTER")) return;
+          const m = k.attackerModel;
+          if (m && U.modelKw(m).includes("CHARACTER") && U.modelKw(m).includes("DRUKHARI")) await pain(gg, p, 1, "Commorrite Rivalries");
+        });
+        (g.stratDiscountFns ||= []).push(async (player, def, target) => {
+          if (player !== p || !/^battlefield command$/i.test(def.name) || !((g.players[p].res || {}).PAIN > 0) || !(def.cp > 0)) return 0;
+          const c = await choose(g, p, ["No gastar", "Gastar 1 Pain token: Battlefield Command cuesta 1CP menos"], "Commorrite Rivalries");
+          if (c === "No gastar") return 0;
+          await pain(g, p, -1, "Commorrite Rivalries");
+          return -1;
+        });
+      } });
+      reg("Raid and Pillage", { install(g, p) {
+        let snap = /* @__PURE__ */ new Map();
+        g.on("startOfPhase", async (gg) => {
+          snap = /* @__PURE__ */ new Map();
+          for (const u of gg.units.filter((x) => x.owner !== p && U.alive(x).length && x.location === "battlefield")) snap.set(u, gg.objectivesInRange(u).some((o) => o.controller === 1 - p || o.controller === u.owner));
+        });
+        g.on("unitDestroyed", async (gg, dead) => {
+          const k = killerOf(dead);
+          if (!k || dead.owner === p || !k.attackerUnit || k.attackerUnit.owner !== p || !kw(k.attackerUnit, "DRUKHARI") || !snap.get(dead)) return;
+          await pain(gg, p, 1, "Raid and Pillage");
+        });
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p || !((gg.players[p].res || {}).PAIN > 0)) return;
+          const objs = (gg.scenario.objectives || []).filter((o) => o.controller === p && ownerUnits(gg, p).some((u) => kw(u, "KABAL") && U.alive(u).length && u.location === "battlefield" && gg.objectivesInRange(u).includes(o)));
+          if (!objs.length) return;
+          const c = await choose(gg, p, ["No usar", ...objs.map((o, i2) => `Asegurar objetivo ${o.name || i2 + 1} (gasta 1 Pain token)`)], "Raid and Pillage");
+          const i = objs.length ? ["No usar", ...objs].indexOf(objs.find((o, j) => c === `Asegurar objetivo ${o.name || j + 1} (gasta 1 Pain token)`)) : -1;
+          if (c === "No usar" || i < 1) return;
+          await pain(gg, p, -1, "Raid and Pillage");
+          objs[i - 1].secured = p;
+          await gg.notify("Raid and Pillage: el objetivo queda Secured por tu ej\xE9rcito.", p);
+        });
+      } });
+      reg("Appetite for Adulation", { install(g, p) {
+        let n = 0, key = null;
+        g.on("unitDestroyed", async (gg, dead) => {
+          if (gg.phase !== "fight" || dead.owner === p) return;
+          const k = killerOf(dead);
+          if (!k || !k.attackerUnit || k.attackerUnit.owner !== p || !kw(k.attackerUnit, "DRUKHARI")) return;
+          const kk = gg.turn + ":" + gg.phase;
+          if (key !== kk) {
+            key = kk;
+            n = 0;
+          }
+          n++;
+          if (n === 2) await pain(gg, p, 1, "Appetite for Adulation");
+        });
+        g.on("unitEmpowered", async (gg, u) => {
+          if (u.owner !== p || !kw(u, "WYCH CULT") || gg.phase !== "fight") return;
+          D.mkEff(gg, p, "Appetite for Adulation", u, [{ k: "atk.abil", scope: "melee", abil: "ANTI-INFANTRY 4+" }], "phase");
+          await gg.notify(`Appetite for Adulation: ${u.name} tiene [ANTI-INFANTRY 4+] en mel\xE9 hasta el final de la fase.`, p);
+        });
+      } });
+      reg("Seers\u2019 Guidance", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (hasFaction(u, "Strands of Fate")) {
+          BD.loseAbility(u, "Strands of Fate");
+          u.flags.baSeers = true;
+        }
+        (g.stratDiscountFns ||= []).push(async (player, def, target) => {
+          if (player !== p || !/^command re-roll$/i.test(def.name) || !target || !target.flags || !target.flags.baSeers) return 0;
+          const k = "seers:" + p + ":" + g.round;
+          if ((g._abilUsed || /* @__PURE__ */ new Set()).has(k)) return 0;
+          (g._abilUsed ||= /* @__PURE__ */ new Set()).add(k);
+          await g.notify("Seers\u2019 Guidance: Command Re-roll cuesta 0CP (1 vez por ronda).", p);
+          return -(def.cp || 1);
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -65322,7 +65412,7 @@ Change first paragraph to:
             const params = await this.attackParams(u, it, tgt, o, env);
             const n = it.tgt.n ?? await this.attackCount(it, params, tgt);
             for (let i = 0; i < n; i++) {
-              const a = { ...params.atk };
+              const a = { ...params.atk, attackerModel: it.model };
               const key = JSON.stringify([params.key]);
               if (!groups.has(key)) groups.set(key, []);
               groups.get(key).push(a);

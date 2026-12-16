@@ -92,6 +92,25 @@ reg('Guerrilla Ambushers', { install(g, p) { const prev = g.baOverwatchBlocked; 
   if (w.owner !== p && !blocked) { if (w.flags.baNoOwKroot === g.turn) blocked = kw(target, 'KROOT') && target.owner === p; else { const r = g.dice.d6(); await g.notify(`Guerrilla Ambushers: ${w.name} selecciona Overwatch; tirada ${r}${r >= 4 ? ': no puede hacer ataques de Overwatch contra KROOT este turno' : ''}.`, p); if (r >= 4) { w.flags.baNoOwKroot = g.turn; blocked = kw(target, 'KROOT') && target.owner === p; } } }
   return blocked; }; } });
 
+// ---- Lote 8: Drukhari (Pain tokens) y Seers' Guidance ----
+const pain = (g, p, n, why) => { const pl = g.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + n; return g.notify(`${why}: ${n > 0 ? 'ganas' : 'gastas'} ${Math.abs(n)} Pain token (reserva: ${pl.res.PAIN}).`, p); };
+const killerOf = dead => { const mm = dead.models.find(m => m.killedByAtk && m.killedByAtk.attackerUnit); return mm ? mm.killedByAtk : null; };
+reg('Feast of Pain', { install(g, p) { g.on('startOfBattle', async gg => { await pain(gg, p, 1, 'Feast of Pain'); }); } });
+reg('Commorrite Rivalries', { install(g, p) {
+  g.on('unitDestroyed', async (gg, dead) => { const k = killerOf(dead); if (!k || dead.owner === p || !k.attackerUnit || k.attackerUnit.owner !== p || !U.unitKeywords(dead).has('CHARACTER')) return; const m = k.attackerModel; if (m && U.modelKw(m).includes('CHARACTER') && U.modelKw(m).includes('DRUKHARI')) await pain(gg, p, 1, 'Commorrite Rivalries'); });
+  (g.stratDiscountFns ||= []).push(async (player, def, target) => { if (player !== p || !/^battlefield command$/i.test(def.name) || !((g.players[p].res || {}).PAIN > 0) || !(def.cp > 0)) return 0; const c = await choose(g, p, ['No gastar', 'Gastar 1 Pain token: Battlefield Command cuesta 1CP menos'], 'Commorrite Rivalries'); if (c === 'No gastar') return 0; await pain(g, p, -1, 'Commorrite Rivalries'); return -1; }); } });
+reg('Raid and Pillage', { install(g, p) { let snap = new Map();
+  g.on('startOfPhase', async gg => { snap = new Map(); for (const u of gg.units.filter(x => x.owner !== p && U.alive(x).length && x.location === 'battlefield')) snap.set(u, gg.objectivesInRange(u).some(o => o.controller === 1 - p || (o.controller === u.owner))); });
+  g.on('unitDestroyed', async (gg, dead) => { const k = killerOf(dead); if (!k || dead.owner === p || !k.attackerUnit || k.attackerUnit.owner !== p || !kw(k.attackerUnit, 'DRUKHARI') || !snap.get(dead)) return; await pain(gg, p, 1, 'Raid and Pillage'); });
+  g.on('startOfCommand', async (gg, who) => { if (who !== p || !((gg.players[p].res || {}).PAIN > 0)) return; const objs = (gg.scenario.objectives || []).filter(o => o.controller === p && ownerUnits(gg, p).some(u => kw(u, 'KABAL') && U.alive(u).length && u.location === 'battlefield' && gg.objectivesInRange(u).includes(o))); if (!objs.length) return;
+    const c = await choose(gg, p, ['No usar', ...objs.map((o, i) => `Asegurar objetivo ${o.name || i + 1} (gasta 1 Pain token)`)], 'Raid and Pillage'); const i = objs.length ? ['No usar', ...objs].indexOf(objs.find((o, j) => c === `Asegurar objetivo ${o.name || j + 1} (gasta 1 Pain token)`)) : -1; if (c === 'No usar' || i < 1) return;
+    await pain(gg, p, -1, 'Raid and Pillage'); objs[i - 1].secured = p; await gg.notify('Raid and Pillage: el objetivo queda Secured por tu ejército.', p); }); } });
+reg('Appetite for Adulation', { install(g, p) { let n = 0, key = null;
+  g.on('unitDestroyed', async (gg, dead) => { if (gg.phase !== 'fight' || dead.owner === p) return; const k = killerOf(dead); if (!k || !k.attackerUnit || k.attackerUnit.owner !== p || !kw(k.attackerUnit, 'DRUKHARI')) return; const kk = gg.turn + ':' + gg.phase; if (key !== kk) { key = kk; n = 0; } n++; if (n === 2) await pain(gg, p, 1, 'Appetite for Adulation'); });
+  g.on('unitEmpowered', async (gg, u) => { if (u.owner !== p || !kw(u, 'WYCH CULT') || gg.phase !== 'fight') return; D.mkEff(gg, p, 'Appetite for Adulation', u, [{ k: 'atk.abil', scope: 'melee', abil: 'ANTI-INFANTRY 4+' }], 'phase'); await gg.notify(`Appetite for Adulation: ${u.name} tiene [ANTI-INFANTRY 4+] en melé hasta el final de la fase.`, p); }); } });
+reg('Seers’ Guidance', { install(g, p) { for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Strands of Fate')) { BD.loseAbility(u, 'Strands of Fate'); u.flags.baSeers = true; }
+  (g.stratDiscountFns ||= []).push(async (player, def, target) => { if (player !== p || !/^command re-roll$/i.test(def.name) || !target || !target.flags || !target.flags.baSeers) return 0; const k = 'seers:' + p + ':' + g.round; if ((g._abilUsed || new Set()).has(k)) return 0; (g._abilUsed ||= new Set()).add(k); await g.notify('Seers’ Guidance: Command Re-roll cuesta 0CP (1 vez por ronda).', p); return -(def.cp || 1); }); } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

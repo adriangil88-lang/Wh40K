@@ -287,7 +287,7 @@ function install(game) {
         if (!(u.components ? u.components.map(c => c.unit.sheet) : [u.sheet]).some(s => ((s && s.rules.abilities) || []).some(a => /^swooping descent$/i.test(a.name)))) return;
         if (!U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike)) && !(u.sheet && (u.sheet.rules.core || []).some(c => /^deep strike/i.test(c)))) return; const pl = game.players[p]; pl.res = pl.res || {}; if ((pl.res.PAIN || 0) < 1) return;
         if (!(await game.ask('empower', p, { unit: u, abilities: ['Swooping Descent'], cost: 1, pool: pl.res.PAIN }, () => false))) return;
-        pl.res.PAIN -= 1; u.flags.empoweredKey = game.turn + ':' + game.phase; if (game._painEngine) await game._painEngine(u); opts.awayDist = 6; opts.noChargeIfWithin = 8; await game.notify(`Swooping Descent: ${u.name} puede aparecer a más de 6" de todos los enemigos (1 Pain token; quedan ${pl.res.PAIN}).`, p); });
+        pl.res.PAIN -= 1; u.flags.empoweredKey = game.turn + ':' + game.phase; if (game._painEngine) await game._painEngine(u); await game.trigger('unitEmpowered', u); opts.awayDist = 6; opts.noChargeIfWithin = 8; await game.notify(`Swooping Descent: ${u.name} puede aparecer a más de 6" de todos los enemigos (1 Pain token; quedan ${pl.res.PAIN}).`, p); });
       // Raider — Splinter Racks: «While Empowered, if one or more units are embarked within this model, each time this model makes an attack with a ranged weapon that has the [ANTI] ability, you can re-roll the Hit roll.»
       BESP['Splinter Racks'] = async () => ({ ops: [{ k: 'atk.rr', what: 'hit', v: 'all', scope: 'ranged', cond: { wAbil: 'ANTI', embarkedSelf: true } }] });
       // Venom — Rapid Deployment: «While Empowered, units can disembark from this model after it has Advanced. Units that do so count as having made a Normal move that phase, and cannot declare a charge in the same turn...»
@@ -310,7 +310,7 @@ function install(game) {
         if (u.owner !== p || u.location !== 'battlefield') return; const abs = painAbs(u).filter(a => timing(a).has(kind) && effOf(a)); if (!abs.length) return;
         const pl = game.players[p]; pl.res = pl.res || {}; const already = u.flags.empoweredKey === pk();
         if (!already) { const cost = Math.min(...abs.map(a => +/spend (\d+)/i.exec(a.text)[1])); if ((pl.res.PAIN || 0) < cost) return;
-          if (!(await game.ask('empower', p, { unit: u, abilities: abs.map(a => a.name), cost, pool: pl.res.PAIN }, () => false))) return; pl.res.PAIN -= cost; u.flags.empoweredKey = pk(); if (game._painEngine) await game._painEngine(u);
+          if (!(await game.ask('empower', p, { unit: u, abilities: abs.map(a => a.name), cost, pool: pl.res.PAIN }, () => false))) return; pl.res.PAIN -= cost; u.flags.empoweredKey = pk(); if (game._painEngine) await game._painEngine(u); await game.trigger('unitEmpowered', u);
           await game.notify(`${u.name} queda Empowered (${abs.map(a => a.name).join(', ')}); gastas ${cost} Pain token (quedan ${pl.res.PAIN}).`, p); }
         for (const a of abs) { const key = pk() + ':' + a.name; u.flags.empAppl = u.flags.empAppl || {}; if (u.flags.empAppl[key]) continue; u.flags.empAppl[key] = true;
           const eff = { ops: effOf(a).map(o => ({ ...o })), target: u, player: p, stratagem: 'Pain – ' + a.name, undo: [], duration: 'phase', turn: game.turn };
@@ -327,7 +327,7 @@ function install(game) {
         for (const u of game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && !x.embarkedIn && (x.components ? x.components.map(c => c.unit.sheet) : [x.sheet]).some(s => ((s && s.rules.abilities) || []).some(a => /^fade away$/i.test(a.name))))) {
           if (game.engagedWith(u).length || (pl.res.PAIN || 0) < 1) continue;
           if (!(await game.ask('empower', p, { unit: u, abilities: ['Fade Away'], cost: 1, pool: pl.res.PAIN }, () => false))) continue;
-          pl.res.PAIN -= 1; if (game._painEngine) await game._painEngine(u);
+          pl.res.PAIN -= 1; if (game._painEngine) await game._painEngine(u); await game.trigger('unitEmpowered', u);
           u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); await game.notify(`Fade Away: ${u.name} desaparece del campo y pasa a Strategic Reserves (1 Pain token; quedan ${pl.res.PAIN}).`, p); } });
       game.on('startOfFight', async () => { for (const u of game.units.filter(x => x.owner === p)) await empowerAt(u, 'startFight'); });
       game.on('startOfCharge', async (g, who) => { if (who !== p) return; for (const u of game.units.filter(x => x.owner === p)) await empowerAt(u, 'startCharge'); });
