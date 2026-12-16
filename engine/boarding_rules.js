@@ -76,6 +76,15 @@ reg('Relentless Spread', { install(g, p) { g.on('startOfBattle', async gg => { f
 reg('Unstoppable Swarm', { install(g, p) { persistent('Unstoppable Swarm', u => kw(u, 'TYRANIDS'), [{ k: 'unit.moveThrough' }]).install(g, p); } });
 reg('Lithe Killers', { install(g, p) { persistent('Lithe Killers', u => allKw(u, 'SLAANESH', 'INFANTRY', 'LEGIONES DAEMONICA'), [{ k: 'unit.moveThrough' }]).install(g, p); } });
 
+// ---- Lote 6 ----
+const chain = (u, key, fn, combine) => { const prev = u.flags[key]; u.flags[key] = (...a) => { const x = fn(...a), y = prev ? prev(...a) : null; return combine(x, y); }; };
+reg('The Emperor Protects', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'ADEPTA SORORITAS') && !kw(x, 'ARCO-FLAGELLANTS', 'REPENTIA SQUAD'))) chain(u, 'invFn', () => {
+  if (!(gg.inObjectiveRange && gg.inObjectiveRange(u))) return null; return u.flags.baSecureSiteTurn != null && u.flags.baSecureSiteTurn >= gg.turn - 1 && u.flags.baSecureSiteTurn !== undefined && gg.turn - u.flags.baSecureSiteTurn <= 1 ? 3 : 4; }, (x, y) => x == null ? y : y == null ? x : Math.min(x, y)); }); } });   // 4+ invulnerable en alcance de objetivo; 3+ si hizo Secure Site en su Shooting phase anterior
+reg('Determined Defence', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'GUARDIANS', 'DIRE AVENGERS'))) chain(u, 'svBonusFn', () => (gg.inObjectiveRange && gg.inObjectiveRange(u)) ? 1 : 0, (x, y) => x + (y || 0)); }); } });
+reg('Eye of the Prognosticars', { install(g, p) { for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Teleport Assault')) { BD.loseAbility(u, 'Teleport Assault'); u.flags.baEyeProg = true; }
+  g.on('stratagemUsed', async (gg, def, player, target) => { if (player !== p || !target || !target.flags || !target.flags.baEyeProg) return; const inObj = (gg.scenario.objectives || []).some(o => o.controller === p && gg.objectivesInRange(target).includes(o)); const r = gg.dice.d6(), t = r + (inObj ? 1 : 0);
+    await gg.notify(`Eye of the Prognosticars: ${target.name} sacó ${r}${inObj ? ' +1' : ''} = ${t}${t >= 5 ? '; ganas 1 CP' : ''}.`, p); if (t >= 5) gg.players[p].cp += 1; }); } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

@@ -138,7 +138,7 @@ function install(P, T) {
       const f = this.tf(u); f.noShoot = true; f.noCharge = true; f.tacticalManoeuvre = mode; if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
       if (mode === 'Set to Defend') u.flags.setToDefend = true;
       if (mode === 'Set Overwatch') u.flags.boardingOverwatch = this.turn;
-      if (mode === 'Secure Site') { const o = objs.length > 1 ? await this.ask('selectObjective', p, { options: objs }, () => objs[0]) : objs[0]; (u.flags.secureSite = o); }
+      if (mode === 'Secure Site') { const o = objs.length > 1 ? await this.ask('selectObjective', p, { options: objs }, () => objs[0]) : objs[0]; (u.flags.secureSite = o); u.flags.baSecureSiteTurn = this.turn; }
       await this.notify(`Maniobra táctica: ${u.name} → ${mode}. No podrá disparar ni declarar cargas este turno.`, p);
     }
   };
