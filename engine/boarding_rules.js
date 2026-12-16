@@ -51,6 +51,24 @@ reg('Close-quarters Doctrinas', { install(g, p) { for (const u of ownerUnits(g, 
   g.on('startOfRound', async gg => { const c = await choose(gg, p, ['ASSAULT', 'IGNORES COVER', 'PISTOL'], 'Close-quarters Doctrinas: habilidad de arma (hasta el final de la ronda)');
     for (const u of ownerUnits(gg, p).filter(x => x.flags.baDoctrinas)) D.mkEff(gg, p, 'Close-quarters Doctrinas', u, [{ k: 'atk.abil', scope: 'ranged', abil: c }], 'round'); await gg.notify(`Close-quarters Doctrinas: las armas a distancia de tus unidades con Doctrina Imperatives tienen [${c}] esta ronda.`, p); }); } });
 
+// ---- Lote 4 ----
+const G = () => require('./geom');
+const near = (a, b, d) => U.alive(a).some(m => U.alive(b).some(t => G().hdist(m, t) <= d + 1e-9));
+reg('Dark Rewards', { install(g, p) { g.on('darkPactMade', async (gg, u) => { if (u.owner !== p || !kw(u, 'HERETIC ASTARTES') || !(u.flags.pactRoll >= 9)) return; gg.players[p].cp += 1; await gg.notify(`Dark Rewards: el test de Dark Pacts de ${u.name} sacó ${u.flags.pactRoll} (9+); ganas 1 CP.`, p); }); } });
+reg('Wraith-Marked', { install(g, p) { g.on('startOfCommand', async (gg, who) => { if (who !== p) return; const objs = (gg.scenario.objectives || []).filter(o => o.controller === p);
+  const cand = ownerUnits(gg, p).filter(u => kw(u, 'AELDARI') && u.location === 'battlefield' && U.alive(u).length && gg.objectivesInRange(u).some(o => objs.includes(o))); if (!cand.length) return;
+  const c = await gg.ask('selectFriendlyUnit', p, { units: cand, reason: 'Wraith-Marked: unidad AELDARI en alcance de un objetivo que controlas (opcional)' }, () => null); if (!c || !cand.includes(c)) return;
+  const ok = await ldTest(gg, c, 'Wraith-Marked', kw(c, 'WRAITH CONSTRUCT') ? -2 : 0); if (ok) for (const o of gg.objectivesInRange(c).filter(o => objs.includes(o))) { o.secured = p; await gg.notify(`Wraith-Marked: el objetivo queda Secured por tu ejército.`, p); } }); } });
+reg('Toxic Miasma', { install(g, p) {
+  const nearNurgle = (gg, u) => u.owner !== p && ownerUnits(gg, p).some(c => kw(c, 'NURGLE', 'LEGIONES DAEMONICA') && allKw(c, 'NURGLE', 'LEGIONES DAEMONICA') && U.alive(c).length && c.location === 'battlefield' && near(c, u, 3));   // se ignoran Walls y Hatchways cerrados: distancia directa
+  g.on('unitSelectedToMove', async (gg, u, type) => { if (!nearNurgle(gg, u)) return; const undo = []; for (const m of u.models) if (typeof m.prof.M === 'number') { const old = m.prof.M; m.prof.M = Math.ceil(old / 2); undo.push(() => { m.prof.M = old; }); }
+    if (type === 'advance') { u.flags.advRollBonus = (u.flags.advRollBonus || 0) - 1; undo.push(() => { u.flags.advRollBonus += 1; }); }
+    (gg._toxicUndo ||= []).push(...undo); await gg.notify(`Toxic Miasma: ${u.name} tiene la mitad de Movimiento${type === 'advance' ? ' y −1 a la tirada de Advance' : ''} esta fase.`, u.owner); });
+  g.on('beforeChargeRoll', async (gg, u) => { if (!nearNurgle(gg, u)) return; u.flags.chargeMod = (u.flags.chargeMod || 0) - 1; (gg._toxicUndo ||= []).push(() => { u.flags.chargeMod += 1; }); });
+  g.on('endOfPhase', async gg => { for (const f of gg._toxicUndo || []) f(); gg._toxicUndo = []; }); } });
+reg('Sacred Oath', { install(g, p) { let used = false; g.on('oathTargetChosen', async (gg, who) => { if (who !== p || used) return; if ((await choose(gg, p, ['No usar', 'Usar Sacred Oath (1 vez por batalla)'], 'Sacred Oath')) === 'No usar') return; used = true;
+  for (const u of ownerUnits(gg, p).filter(x => kw(x, 'ADEPTUS ASTARTES'))) D.mkEff(gg, p, 'Sacred Oath', u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { oath: true } }], 'nextCommand'); await gg.notify('Sacred Oath: repites la tirada de herida contra tu objetivo de Oath of Moment hasta tu próxima fase de Mando.', p); }); } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);
