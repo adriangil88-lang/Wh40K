@@ -163,3 +163,8 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^(PERVASIVE DREAD|AMMO RATIONS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 3) throw new Error('esperaba 3, hay ' + n);
   console.log('lote 37 ok'); }
+// lote 40: Omni-Targeters
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^OMNI-TARGETERS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || r.ops.length < 2) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 1) throw new Error('esperaba 1, hay ' + n);
+  console.log('lote 40 ok'); }

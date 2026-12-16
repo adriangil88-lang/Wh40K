@@ -31889,6 +31889,10 @@ ${rows.join("\n")}`, player);
       add(/^in your opponent['’]s next command phase, each enemy unit on the battlefield must take a battle-shock test, subtracting 1 from the result\.$/i, () => [{ k: "pd.arm" }]);
       add(/^this stratagem cannot cause a unit to take two battle-shock tests in the same phase\.$/i, () => []);
       add(/^until the end of the phase, each time a model in one of your units makes an attack that targets that enemy unit, improve the armour penetration characteristic of that attack by 1\.$/i, () => [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, onlySel: true }]);
+      add(/^if one or more of those weapons already have this ability, then until the end of the phase, each time an attack is made with such a weapon that targets a unit within 6["”″], add 1 to the hit roll\.$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { wAbil: "PISTOL", fn: (g, a, m, t) => {
+        const G = require_geom();
+        return !!m && !!t && U.alive(t).some((o) => G.hdist(m, o) <= 6 + 1e-9);
+      } } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
