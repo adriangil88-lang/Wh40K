@@ -59718,6 +59718,40 @@ Change first paragraph to:
         await g.notify(`Trademark Weapon: ${wp.name} del portador gana +1 Fuerza y +1 Da\xF1o.`, u.owner);
         return null;
       }, norm("Boarding Actions")]);
+      ENH_BESP.push([/^nanoscarab reconstitution$/i, async (g, u, en, bm) => {
+        g.on("startOfCommand", async (gg, who) => {
+          if (u.location !== "battlefield") return;
+          const m = U.alive(u).find((x) => x.wounds < x.prof.W);
+          if (!m) return;
+          m.wounds += 1;
+          await gg.notify(`Nanoscarab Reconstitution: ${u.name} recupera 1 herida perdida.`, u.owner);
+        });
+        return null;
+      }, norm("Canoptek Harvesters")]);
+      ENH_BESP.push([/^spiteful imp$/i, async (g, u, en, bm) => {
+        g.on("hatchwayOpened", async (gg, opener, h, who) => {
+          if (opener.owner === u.owner || u.location !== "battlefield" || !U.alive(u).length || !gg.unitHatchDist || gg.unitHatchDist(u, h) > 1 + 1e-9) return;
+          const r = gg.dice.d6(), mw = r >= 5 ? 2 : r >= 3 ? 1 : 0;
+          await gg.notify(`Spiteful Imp: ${opener.name} abre un Hatchway; tirada ${r} \u2192 ${mw} herida(s) mortal(es).`, u.owner);
+          if (mw) {
+            await require_attack().mortalWoundsA(gg.ctx(), opener, mw);
+            await gg.flushDestroyed();
+          }
+        });
+        return null;
+      }, norm("Genespawn Onslaught")]);
+      ENH_BESP.push([/^rending chain-flails$/i, async (g, u, en, bm) => {
+        g.on("unitSelectedToMove", async (gg, mover, type, who) => {
+          if (type !== "fallback" || mover.owner === u.owner || u.location !== "battlefield" || !U.alive(u).length || !gg.engagedWith(u).includes(mover)) return;
+          const r = gg.dice.d6(), mw = r >= 5 ? 2 : r >= 2 ? 1 : 0;
+          await gg.notify(`Rending Chain-Flails: ${mover.name} se retira; tirada ${r} \u2192 ${mw} herida(s) mortal(es).`, u.owner);
+          if (mw) {
+            await require_attack().mortalWoundsA(gg.ctx(), mover, mw);
+            await gg.flushDestroyed();
+          }
+        });
+        return null;
+      }, norm("Painbringers")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
@@ -62534,6 +62568,9 @@ Change first paragraph to:
             if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;
             if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true });
           }
+        };
+        P.unitHatchDist = function(u, h) {
+          return Math.min(Infinity, ...U.alive(u).map((m) => dist(m, h)));
         };
         P.boardingClearOverwatch = function(p) {
           for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch;

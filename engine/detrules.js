@@ -1926,6 +1926,7 @@ ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 23)
   [/^add 1 to the strength and damage characteristics of your unit['’]s melee weapons and improve the armour penetration characteristic of those weapons by 2\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 2 }]],
   [/^your unit has an objective control characteristic of 5 and you can re-roll battle-shock tests taken for your unit\.?$/i, () => [{ k: 'bearer.OCset', v: 5 }, { k: 'unit.flag', flag: 'rrLeadership', val: true }]]
 );
+
 const fuzz = x => norm(x).replace(/L/g, 'I');   // el OCR confunde I/l
 const BA_ENH_GENERIC = [
   { name: 'Superior Boarding Tactics', text: 'You start the battle with 2CP.' },
@@ -2401,6 +2402,15 @@ ENH_BESP.push([/^trademark weapon$/i, async (g, u, en, bm) => {
   const ws = (bm.weapons || []).filter(w => typeof w.range === 'number' && !/torrent/i.test(JSON.stringify(w.abilities || '') + ' ' + JSON.stringify(w.keywords || []))); if (!ws.length) return null;
   const w = ws.length === 1 ? ws[0] : (await g.ask('selectWeapon', u.owner, { options: ws, reason: 'Trademark Weapon: elige un arma a distancia del portador (excluye Torrent): +1 Fuerza y +1 Daño' }, () => ws[0])); const wp = ws.includes(w) ? w : ws[0];
   const inc = v => /^\d+$/.test(String(v)) ? +v + 1 : v; wp.S = inc(wp.S); wp.D = inc(wp.D); await g.notify(`Trademark Weapon: ${wp.name} del portador gana +1 Fuerza y +1 Daño.`, u.owner); return null; }, norm('Boarding Actions')]);
+// ---- Boarding Actions 11e: mejoras bespoke (lote 25) ----
+ENH_BESP.push([/^nanoscarab reconstitution$/i, async (g, u, en, bm) => {   // en cada Command phase de cada jugador, la unidad recupera 1 herida perdida
+  g.on('startOfCommand', async (gg, who) => { if (u.location !== 'battlefield') return; const m = U.alive(u).find(x => x.wounds < x.prof.W); if (!m) return; m.wounds += 1; await gg.notify(`Nanoscarab Reconstitution: ${u.name} recupera 1 herida perdida.`, u.owner); }); return null; }, norm('Canoptek Harvesters')]);
+ENH_BESP.push([/^spiteful imp$/i, async (g, u, en, bm) => {   // cuando una unidad enemiga abre un Hatchway a ≤1" de la unidad: D6 3-4 → 1 mortal; 5+ → 2 mortales
+  g.on('hatchwayOpened', async (gg, opener, h, who) => { if (opener.owner === u.owner || u.location !== 'battlefield' || !U.alive(u).length || !gg.unitHatchDist || gg.unitHatchDist(u, h) > 1 + 1e-9) return;
+    const r = gg.dice.d6(), mw = r >= 5 ? 2 : r >= 3 ? 1 : 0; await gg.notify(`Spiteful Imp: ${opener.name} abre un Hatchway; tirada ${r} → ${mw} herida(s) mortal(es).`, u.owner); if (mw) { await require('./attack').mortalWoundsA(gg.ctx(), opener, mw); await gg.flushDestroyed(); } }); return null; }, norm('Genespawn Onslaught')]);
+ENH_BESP.push([/^rending chain-flails$/i, async (g, u, en, bm) => {   // cuando una unidad enemiga en Engagement Range de la unidad es seleccionada para retirarse: D6 2-4 → 1 mortal; 5+ → 2 mortales
+  g.on('unitSelectedToMove', async (gg, mover, type, who) => { if (type !== 'fallback' || mover.owner === u.owner || u.location !== 'battlefield' || !U.alive(u).length || !gg.engagedWith(u).includes(mover)) return;
+    const r = gg.dice.d6(), mw = r >= 5 ? 2 : r >= 2 ? 1 : 0; await gg.notify(`Rending Chain-Flails: ${mover.name} se retira; tirada ${r} → ${mw} herida(s) mortal(es).`, u.owner); if (mw) { await require('./attack').mortalWoundsA(gg.ctx(), mover, mw); await gg.flushDestroyed(); } }); return null; }, norm('Painbringers')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

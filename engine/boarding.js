@@ -163,6 +163,7 @@ function install(P, T) {
       if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;   // BA Guerrilla Ambushers
       if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true }); }
   };
+  P.unitHatchDist = function (u, h) { return Math.min(Infinity, ...U.alive(u).map(m => dist(m, h))); };   // distancia de la unidad al Hatchway (borde de peana)
   P.boardingClearOverwatch = function (p) { for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch; };
   P.objectivesInRange = function (u) { const sc = this.scenario; return (sc.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, sc))); };
   P.boardingTurnCheck = function () { const sc = this.scenario; for (const o of sc.objectives || []) o._turnEval = true; this.updateObjectives(); for (const o of sc.objectives || []) delete o._turnEval; };
