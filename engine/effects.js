@@ -1994,6 +1994,10 @@ async function applyAsync(game, eff) {
       const t0 = pool.length > 1 ? await game.ask('selectEnemyUnit', p, { options: pool, reason: eff.stratagem }, () => pool[0]) : pool[0], tg = pool.includes(t0) ? t0 : pool[0]; const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0;
       await game.notify(`${eff.stratagem}: D6 = ${r} → ${tg.name} sufre ${n} herida(s) mortal(es).`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), tg, n); await game.flushDestroyed(); } continue; }
     if (op.k === 'sc.rr') { if (!cx || !cx.hatchway) continue; (game.baHatchReroll ||= {})[p] = { h: cx.hatchway, turn: game.turn }; eff.undo.push(() => { if (game.baHatchReroll && game.baHatchReroll[p] && game.baHatchReroll[p].h === cx.hatchway) delete game.baHatchReroll[p]; }); continue; }
+    if (op.k === 'ta.test') {   // Terrifying Aura: la unidad atacante hace un test de Liderazgo (−1 si está a ≤3"); si falla, solo impacta con 6 sin modificar contra tu unidad hasta final de la fase
+      const at = cx.attacker; if (!at || !U.alive(at).length) continue; const mod = game.unitDist(at, u) <= 3 + 1e-9 ? -1 : 0, roll = game.dice.twoD6() + mod, lds = U.alive(at).map(m => m.prof.Ld).filter(v => v != null), ok = lds.some(l => roll >= l);
+      await game.notify(`${eff.stratagem}: ${at.name} hace un test de Liderazgo${mod ? ' con −1' : ''}: ${roll} → ${ok ? 'superado' : 'fallado; solo impacta con 6 sin modificar contra ' + u.name}.`, p);
+      if (!ok) { (at.flags.hitOnly6Vs ||= new Set()).add(u); eff.undo.push(() => { if (at.flags.hitOnly6Vs) at.flags.hitOnly6Vs.delete(u); }); } continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3130,6 +3134,7 @@ add(/^when doing so, that hatchway is opened and cannot be closed for the rest o
 add(/^this can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1["”″] of that hatchway and wholly on the opposite side of it from your unit\.$/i, () => []);
 add(/^select one enemy unit within 1["”″] of your unit and on the opposite side of that hatchway from your unit, and roll one d6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.$/i, () => [{ k: 'sc.mw' }]);   // Seeping Corrosion (BA)
 add(/^until the end of the phase, if an enemy unit attempts to prevent that hatchway from being opened, when rolling off, you can re-roll your result\.$/i, () => [{ k: 'sc.rr' }]);
+add(/^that enemy unit must take a leadership test, subtracting 1 if it is within 3["”″] of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified hit roll of 6 is required to score a hit, irrespective of the attacking weapon['’]s ballistic skill or any modifiers\.$/i, () => [{ k: 'ta.test' }]);   // Terrifying Aura (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

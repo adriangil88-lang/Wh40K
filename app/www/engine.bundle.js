@@ -29674,6 +29674,19 @@ ${rows.join("\n")}`, player);
             });
             continue;
           }
+          if (op.k === "ta.test") {
+            const at = cx.attacker;
+            if (!at || !U.alive(at).length) continue;
+            const mod = game.unitDist(at, u) <= 3 + 1e-9 ? -1 : 0, roll = game.dice.twoD6() + mod, lds = U.alive(at).map((m) => m.prof.Ld).filter((v) => v != null), ok = lds.some((l) => roll >= l);
+            await game.notify(`${eff.stratagem}: ${at.name} hace un test de Liderazgo${mod ? " con \u22121" : ""}: ${roll} \u2192 ${ok ? "superado" : "fallado; solo impacta con 6 sin modificar contra " + u.name}.`, p);
+            if (!ok) {
+              (at.flags.hitOnly6Vs ||= /* @__PURE__ */ new Set()).add(u);
+              eff.undo.push(() => {
+                if (at.flags.hitOnly6Vs) at.flags.hitOnly6Vs.delete(u);
+              });
+            }
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32156,6 +32169,7 @@ ${rows.join("\n")}`, player);
       add(/^this can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1["”″] of that hatchway and wholly on the opposite side of it from your unit\.$/i, () => []);
       add(/^select one enemy unit within 1["”″] of your unit and on the opposite side of that hatchway from your unit, and roll one d6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.$/i, () => [{ k: "sc.mw" }]);
       add(/^until the end of the phase, if an enemy unit attempts to prevent that hatchway from being opened, when rolling off, you can re-roll your result\.$/i, () => [{ k: "sc.rr" }]);
+      add(/^that enemy unit must take a leadership test, subtracting 1 if it is within 3["”″] of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified hit roll of 6 is required to score a hit, irrespective of the attacking weapon['’]s ballistic skill or any modifiers\.$/i, () => [{ k: "ta.test" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64595,6 +64609,10 @@ Change first paragraph to:
                   const cu = ctx.unit, kw = cu && U.unitKeywords(cu);
                   return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && !ctx.hatchway.open && kw.has("DEATH GUARD") && !kw.has("CULTISTS") && !kw.has("POXWALKERS") ? [cu] : [];
                 }
+                if (NMo === "TERRIFYING AURA") {
+                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
+                  return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("HAEMONCULUS COVENS") && game.unitDist(x, ctx.attacker) <= 6 + 1e-9);
+                }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;
                   return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("KROOTOX RIDERS") ? [cu] : [];
@@ -67045,6 +67063,7 @@ Change first paragraph to:
             atk.snapNoCrit = true;
           }
           if (u.flags.hitMinN) atk.minHit = Math.max(atk.minHit || 0, u.flags.hitMinN);
+          if (u.flags.hitOnly6Vs && u.flags.hitOnly6Vs.has(tgt)) atk.minHit = 6;
           if (u.flags.hitOnly6) atk.minHit = 6;
           if (abil.PSYCHIC) {
             const ign = await this.ask("psychicIgnore", u.owner, { weapon: w }, () => true);

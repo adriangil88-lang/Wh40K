@@ -239,3 +239,9 @@ console.log('lote 54 ok');
   if (n !== 1) throw new Error('Seeping Corrosion no encontrada');
   if (!/hatchway\.attempt/.test(require('fs').readFileSync(require('path').join(__dirname, '../strat_catalog.js'), 'utf8'))) throw new Error('ventana hatchway.attempt sin registrar');
   console.log('lote 55 ok'); }
+// lote 56: Terrifying Aura (parseo + ventana + objetivo)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^TERRIFYING AURA$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ta.test')) throw new Error('Terrifying Aura sin parsear'); n++; }
+  if (n !== 1) throw new Error('Terrifying Aura no encontrada');
+  if (!/hitOnly6Vs/.test(require('fs').readFileSync(require('path').join(__dirname, '../combat.js'), 'utf8'))) throw new Error('hitOnly6Vs no aplicado en combat.js');
+  console.log('lote 56 ok'); }
