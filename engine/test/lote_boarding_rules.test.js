@@ -126,7 +126,7 @@ console.log('lote_boarding_rules ok');
 
 // lote 25: las mejoras bespoke de BA se resuelven por nombre y destacamento
 { const DR = require('../detrules'), BD = require('../boarding_det');
-  for (const [det, name] of [['Canoptek Harvesters', 'Nanoscarab Reconstitution'], ['Genespawn Onslaught', 'Spiteful Imp'], ['Painbringers', 'Rending Chain-Flails'], ['Unclean Uprising', 'Hand of Nurgle'], ['Shield of the Void', 'Tolorek Data Djinn'], ['Deranged Outcasts', 'Inured to Damage'], ['Arch-Contaminators', 'Disgusting Reinvigoration'], ['Space Lane Raiders', 'Spiteful Demise'], ['Infernal Onslaught', 'Unholy Fury'], ['Penitents and Pilgrims', 'Sanctification Rituals']]) {
+  for (const [det, name] of [['Canoptek Harvesters', 'Nanoscarab Reconstitution'], ['Genespawn Onslaught', 'Spiteful Imp'], ['Painbringers', 'Rending Chain-Flails'], ['Unclean Uprising', 'Hand of Nurgle'], ['Shield of the Void', 'Tolorek Data Djinn'], ['Deranged Outcasts', 'Inured to Damage'], ['Arch-Contaminators', 'Disgusting Reinvigoration'], ['Space Lane Raiders', 'Spiteful Demise'], ['Infernal Onslaught', 'Unholy Fury'], ['Penitents and Pilgrims', 'Sanctification Rituals'], ['Tempestus Boarding Regiment', 'Covert Breach'], ['Daemonic Incursion', 'Geller Breach'], ['Canoptek Harvesters', 'Impromptu Translocation'], ['Infernal Onslaught', 'Worthier Skulls']]) {
     const d = BD.J.find(x => x.name === det), en = d && d.enhancements.find(e => e.name === name); if (!en) throw new Error('falta mejora ' + name);
     if (!DR.bespFor({ enhancement: { detachment: det, name } }, en)) throw new Error('mejora bespoke no registrada: ' + name); }
   console.log('lote 25 mejoras bespoke registradas'); }

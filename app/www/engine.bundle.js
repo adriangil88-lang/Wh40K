@@ -59803,6 +59803,40 @@ Change first paragraph to:
         u.flags.baBattleline = true;
         return null;
       }, norm("Penitents and Pilgrims")]);
+      var baFreeMove = async (g, u, mx, why) => {
+        if (u.location !== "battlefield" || !U.alive(u).length) return;
+        await g.notify(`${why}: ${u.name} puede hacer un movimiento normal de hasta ${mx}".`, u.owner);
+        await g.runMove(u, u.owner, "normal", { maxFor: () => mx, passMVEnemies: false }, {});
+      };
+      for (const [rx, det] of [[/^covert breach$/i, "Tempestus Boarding Regiment"], [/^geller breach$/i, "Daemonic Incursion"]]) ENH_BESP.push([rx, async (g, u, en, bm) => {
+        let done = false;
+        g.on("startOfRound", async (gg) => {
+          if (done || gg.round !== 1) return;
+          done = true;
+          await baFreeMove(gg, u, 6, en.name);
+        });
+        return null;
+      }, norm(det)]);
+      ENH_BESP.push([/^impromptu translocation$/i, async (g, u, en, bm) => {
+        let used = false;
+        g.on("afterShooting", async (gg, x) => {
+          if (used || x !== u) return;
+          used = true;
+          await baFreeMove(gg, u, 6, en.name);
+        });
+        return null;
+      }, norm("Canoptek Harvesters")]);
+      ENH_BESP.push([/^worthier skulls$/i, async (g, u, en, bm) => {
+        const was = /* @__PURE__ */ new Set();
+        g.on("unitSelectedToMove", async (gg, mv, type) => {
+          if (type === "fallback" && mv.owner !== u.owner && U.alive(u).length && gg.engagedWith(u).includes(mv)) was.add(mv);
+        });
+        g.on("unitFellBack", async (gg, mv) => {
+          if (!was.delete(mv) || u.location !== "battlefield" || !U.alive(u).length || gg.engagedWith(u).length) return;
+          await baFreeMove(gg, u, 6, en.name);
+        });
+        return null;
+      }, norm("Infernal Onslaught")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
