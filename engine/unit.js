@@ -15,10 +15,10 @@ function mkUnit(o) {
 const alive = u => u.models.filter(m => !m.destroyed);
 // Apéndice "Mixed keywords": la unidad tiene todas las palabras clave de todos sus modelos; los modelos no ganan las de los demás.
 // 19.03 FAQ: los modelos destruidos no aportan sus palabras clave: en una unidad adjunta, solo cuentan los componentes (bodyguard/líder/apoyo) que conservan algún modelo vivo
-const unitKeywords = u => { let base = u.keywords; if (u.components && u.components.length) { const live = u.components.filter(c => c && c.keywords && c.models && c.models.some(m => !m.destroyed)); if (live.length) base = live.flatMap(c => c.keywords); } return new Set([...base, ...alive(u).flatMap(m => m.keywords)]); };
+const unitKeywords = u => { let base = u.keywords; if (u.components && u.components.length) { const live = u.components.filter(c => c && c.keywords && c.models && c.models.some(m => !m.destroyed)); if (live.length) base = live.flatMap(c => c.keywords); } const ks = new Set([...base, ...alive(u).flatMap(m => m.keywords)]); if (U_B.sc && U_B.sc.boarding) ks.delete('FLY'); return ks; };
 const unitHas = (u, k) => unitKeywords(u).has(k);
 // Palabras clave del modelo: las propias; si la hoja de datos no las reparte por modelo, las de la unidad de origen (un líder adjuntado conserva las suyas, no las del cuerpo de guardia)
-const modelKw = m => { const own = m.keywords || [], u = m.unit; if (!u) return own; const c = (u.components || []).find(x => x && x.models && x.models.includes(m)); const src = (c && c.keywords) || u.keywords || []; return own.length ? [...new Set([...own, ...src])] : src; };
+const modelKw = m => { const own = m.keywords || [], u = m.unit; if (!u) return own; const c = (u.components || []).find(x => x && x.models && x.models.includes(m)); const src = (c && c.keywords) || u.keywords || []; const r = own.length ? [...new Set([...own, ...src])] : src; return U_B.sc && U_B.sc.boarding ? r.filter(k => k !== 'FLY') : r; };   // Boarding Actions (Flying): los modelos pierden FLY y no pueden volar
 const isChar = m => modelKw(m).includes('CHARACTER');
 const isMV = m => { const k = modelKw(m); return k.includes('MONSTER') || k.includes('VEHICLE'); };
 // Apéndice: fuerza inicial y media fuerza
@@ -87,4 +87,4 @@ function regainCoherency(u, choose) {
   }
   return removed;
 }
-module.exports = { modelKw, setBoardingScenario: s => { U_B.sc = s; }, cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
+module.exports = { modelKw, setBoardingScenario: s => { U_B.sc = s; require('./geom').hooks.sc = s && s.boarding ? s : null; }, cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };

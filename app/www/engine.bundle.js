@@ -36,9 +36,14 @@ var WH40K = (() => {
         if (segInter(a, b, c, d)) return 0;
         return Math.min(pointSeg(a, c, d), pointSeg(b, c, d), pointSeg(c, a, b), pointSeg(d, a, b));
       }
-      function hdist(m1, m2) {
+      var hooks = { measure: null, sc: null, ignoreWalls: false };
+      function rawHdist(m1, m2) {
         const [a, b] = segPts(m1), [c, d] = segPts(m2);
         return Math.max(0, segSeg(a, b, c, d) - m1.r - m2.r);
+      }
+      function hdist(m1, m2) {
+        const d = rawHdist(m1, m2);
+        return hooks.sc && hooks.measure && !hooks.ignoreWalls ? hooks.measure(m1, m2, d) : d;
       }
       function vdist(m1, m2) {
         const a0 = m1.z || 0, a1 = a0 + (m1.h || 0), b0 = m2.z || 0, b1 = b0 + (m2.h || 0);
@@ -49,7 +54,7 @@ var WH40K = (() => {
         return segSeg(a, b, c, d) - m1.r - m2.r;
       };
       var within = (m1, m2, H, V) => hdist(m1, m2) <= H + 1e-9 && vdist(m1, m2) <= V + 1e-9;
-      module.exports = { sdist, hdist, vdist, within, segPts, segSeg };
+      module.exports = { hooks, rawHdist, sdist, hdist, vdist, within, segPts, segSeg };
     }
   });
 
@@ -102,7 +107,217 @@ var WH40K = (() => {
         const m = U.alive(u)[0];
         return m ? m.prof.T || 0 : 0;
       };
+      function obstacles(sc) {
+        const o = [];
+        for (const w of sc.walls || []) o.push([[w.x1, w.y1], [w.x2, w.y2]]);
+        for (const h of hs(sc)) if (!h.open) o.push([A(h), B(h)]);
+        return o;
+      }
+      function pathLen(p, q, sc) {
+        const obs = obstacles(sc), o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]), onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9, incl = (a, b, c, d) => {
+          const d1 = o3(a, b, c), d2 = o3(a, b, d), d3 = o3(c, d, a), d4 = o3(c, d, b);
+          if ((d1 > 1e-12 && d2 < -1e-12 || d1 < -1e-12 && d2 > 1e-12) && (d3 > 1e-12 && d4 < -1e-12 || d3 < -1e-12 && d4 > 1e-12)) return true;
+          return Math.abs(d1) <= 1e-12 && onS(a, b, c) || Math.abs(d2) <= 1e-12 && onS(a, b, d) || Math.abs(d3) <= 1e-12 && onS(c, d, a) || Math.abs(d4) <= 1e-12 && onS(c, d, b);
+        }, cross = (a, b) => obs.some(([c, d]) => incl(a, b, c, d));
+        if (!cross(p, q)) return Math.hypot(p[0] - q[0], p[1] - q[1]);
+        const nodes = [p, q], E2 = 0.02;
+        for (const [c, d] of obs) {
+          const l = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1, ux = (d[0] - c[0]) / l, uy = (d[1] - c[1]) / l;
+          for (const [pt, s] of [[c, -1], [d, 1]]) for (const k of [0, 1]) nodes.push([pt[0] + ux * E2 * s - uy * E2 * (k ? 1 : -1), pt[1] + uy * E2 * s + ux * E2 * (k ? 1 : -1)]);
+        }
+        const n = nodes.length, dist2 = new Array(n).fill(Infinity), done = new Array(n).fill(false);
+        dist2[0] = 0;
+        for (let it = 0; it < n; it++) {
+          let i = -1;
+          for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist2[k] < dist2[i])) i = k;
+          if (i < 0 || dist2[i] === Infinity) break;
+          if (i === 1) break;
+          done[i] = true;
+          for (let k = 0; k < n; k++) if (!done[k]) {
+            const w = Math.hypot(nodes[i][0] - nodes[k][0], nodes[i][1] - nodes[k][1]);
+            if (dist2[i] + w < dist2[k] && !cross(nodes[i], nodes[k])) dist2[k] = dist2[i] + w;
+          }
+        }
+        return dist2[1];
+      }
+      function measure(m1, m2, d) {
+        const sc = G.hooks.sc;
+        if (!sc || !sc.boarding || !(sc.walls || sc.hatchways)) return d;
+        const pl = pathLen([m1.x, m1.y], [m2.x, m2.y], sc);
+        return pl === Infinity ? Infinity : Math.max(0, pl - m1.r - m2.r);
+      }
+      G.hooks.measure = measure;
       function install(P, T) {
+        const ba = (g) => !!(g.scenario && g.scenario.boarding);
+        const inEZ = (m, z) => m.x >= z.x - 1e-9 && m.x <= z.x + z.w + 1e-9 && m.y >= z.y - 1e-9 && m.y <= z.y + z.h + 1e-9;
+        const zoneOf = (m, z) => z.poly ? ptInPoly([m.x, m.y], z.poly) : inEZ(m, z);
+        const ptInPoly = (p, poly) => {
+          let c = false;
+          for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const a = poly[i], b = poly[j];
+            if (a[1] > p[1] !== b[1] > p[1] && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+          }
+          return c;
+        };
+        const zoneUnits = (g, z, except) => g.units.filter((x) => x !== except && x.location === "battlefield" && U.alive(x).some((m) => zoneOf(m, z)));
+        P.boardingStart = function() {
+          this.formBoardingSquads();
+          for (const u of this.units) for (const m of u.models) {
+            if (m.prof && m.prof.M > 9) m.prof = { ...m.prof, M: 9 };
+            if (m.mods) delete m.mods.scouts;
+          }
+        };
+        P.formBoardingSquads = function() {
+          for (const u of this.units.slice()) {
+            if (U.alive(u).length !== 10 || (u.startingStrength || 10) !== 10 || u.flags.splitOnce) continue;
+            const pts = u.points != null ? u.points : u.pts != null ? u.pts : null, nu = this.splitUnit(u);
+            if (pts != null && nu) {
+              const h = Math.ceil(pts / 2);
+              for (const x of [u, nu]) {
+                if (u.points != null) x.points = h;
+                else x.pts = h;
+              }
+            }
+          }
+        };
+        P.entryZones = function(p) {
+          return (this.scenario && this.scenario.entryZones || []).filter((z) => p == null || z.owner === p);
+        };
+        P.boardingZoneOccupied = function(z) {
+          return zoneUnits(this, z).length > 0;
+        };
+        P.boardingSetUpError = function(u, o = {}) {
+          if (!ba(this)) return null;
+          const zs = this.entryZones(u.owner);
+          if (!zs.length) return null;
+          const alive = U.alive(u), inf = u.flags && u.flags.infiltrators;
+          const z = zs.find((z2) => alive.every((m) => zoneOf(m, z2) || o.deploy && inf && ezDist(m, z2) <= 6 + 1e-9));
+          if (!z) return "Boarding Actions: la unidad debe quedar \xEDntegramente dentro de una de tus Entry Zones";
+          const other = zoneUnits(this, z, u).filter((x) => !o.deploy || true);
+          if (o.deploy) {
+            const isC = U.alive(u).some((m) => U.modelKw(m).includes("CHARACTER"));
+            const n = (this.entryZones(u.owner).find((zz) => zz === z), (z._deployed ||= []).filter((x) => x !== u && U.alive(x).length));
+            if (n.some((x) => U.alive(x).some((m) => U.modelKw(m).includes("CHARACTER")) === isC)) return "Boarding Actions: m\xE1ximo una unidad no-CHARACTER y una CHARACTER por Entry Zone al desplegar";
+            u._ezPending = z;
+          } else if (other.length) return "Boarding Actions: no se puede colocar una unidad en una Entry Zone en la que ya hay otra unidad";
+          return null;
+        };
+        const ezDist = (m, z) => {
+          if (z.poly) return zoneOf(m, z) ? 0 : 0 + minEdge(m, z.poly);
+          const dx = Math.max(z.x - m.x, 0, m.x - (z.x + z.w)), dy = Math.max(z.y - m.y, 0, m.y - (z.y + z.h));
+          return Math.max(0, Math.hypot(dx, dy) - m.r);
+        };
+        const minEdge = (m, poly) => {
+          let b = Infinity;
+          for (let i = 0; i < poly.length; i++) {
+            const a = poly[i], c = poly[(i + 1) % poly.length];
+            b = Math.min(b, ptSeg([m.x, m.y], a, c));
+          }
+          return Math.max(0, b - m.r);
+        };
+        P.ezCommit = function(u) {
+          if (u._ezPending) {
+            (u._ezPending._deployed ||= []).push(u);
+            delete u._ezPending;
+          }
+        };
+        P.tacticalManoeuvres = async function(p) {
+          if (!ba(this)) return;
+          const cand = this.bf(p).filter((u) => {
+            const f = this.tf(u);
+            return !u.flags.battleShocked && !this.engaged(u) && !f.advanced && !f.fellBack && !f.setUp && !f.arrivedNow;
+          });
+          const used = /* @__PURE__ */ new Set();
+          for (; ; ) {
+            const units = cand.filter((u2) => !used.has(u2));
+            if (!units.length) return;
+            const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
+            if (!u || !units.includes(u)) return;
+            used.add(u);
+            const opts = ["Set to Defend", "Set Overwatch"];
+            const bl = U.unitKeywords(u).has("BATTLELINE"), objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p);
+            if (bl && objs.length) opts.unshift("Secure Site");
+            const mode = await this.ask("tacticalManoeuvre", p, { unit: u, options: opts }, () => opts[0]);
+            if (!mode || !opts.includes(mode)) continue;
+            const f = this.tf(u);
+            f.noShoot = true;
+            f.noCharge = true;
+            f.tacticalManoeuvre = mode;
+            if (mode === "Set to Defend") u.flags.setToDefend = true;
+            if (mode === "Set Overwatch") u.flags.boardingOverwatch = this.turn;
+            if (mode === "Secure Site") {
+              const o = objs.length > 1 ? await this.ask("selectObjective", p, { options: objs }, () => objs[0]) : objs[0];
+              u.flags.secureSite = o;
+            }
+            await this.notify(`Maniobra t\xE1ctica: ${u.name} \u2192 ${mode}. No podr\xE1 disparar ni declarar cargas este turno.`, p);
+          }
+        };
+        P.boardingStartOfCommand = async function(p) {
+          if (!ba(this)) return;
+          for (const u of this.units) if (u.owner === p) {
+            delete u.flags.setToDefend;
+            const o = u.flags.secureSite;
+            if (o) {
+              delete u.flags.secureSite;
+              if (!u.flags.battleShocked && U.alive(u).length && this.objectivesInRange(u).includes(o) && o.controller === p) {
+                o.secured = p;
+                await this.notify(`Secure Site: ${o.name || o.id} queda Secured para el jugador ${p + 1}.`, p);
+              }
+            }
+          }
+        };
+        P.boardingOverwatch = async function(target, p) {
+          if (!ba(this)) return;
+          const opp = 1 - p;
+          for (const w of this.bf(opp)) {
+            if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue;
+            if (this.turn !== w.flags.boardingOverwatch + 1) continue;
+            const used = w.flags._owUsed ||= /* @__PURE__ */ new Set();
+            if (used.has(this.turn)) continue;
+            if (!await this.ask("useOverwatchBA", opp, { unit: w, target }, () => true)) continue;
+            used.add(this.turn);
+            if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true });
+          }
+        };
+        P.boardingClearOverwatch = function(p) {
+          for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch;
+        };
+        P.objectivesInRange = function(u) {
+          const sc = this.scenario;
+          return (sc.objectives || []).filter((o) => U.alive(u).some((m) => T.inRange(m, o, sc)));
+        };
+        P.boardingTurnCheck = function() {
+          const sc = this.scenario;
+          for (const o of sc.objectives || []) o._turnEval = true;
+          this.updateObjectives();
+          for (const o of sc.objectives || []) delete o._turnEval;
+        };
+        P.boardingInstall = function() {
+          if (!ba(this) || this._baInstalled) return;
+          this._baInstalled = true;
+          this.boardingStart();
+          this.on("startOfTurn", async () => this.boardingTurnCheck());
+          this.on("endOfTurn", async () => this.boardingTurnCheck());
+          this.on("startOfCommand", async (g, p) => {
+            await this.boardingStartOfCommand(p);
+          });
+          this.on("startOfPhase", async (g, ph, p) => {
+            if (ph === "shooting") await this.tacticalManoeuvres(p);
+          });
+          this.on("unitMoved", async (g, u, type) => {
+            if (u.owner === this.active) await this.boardingOverwatch(u, u.owner);
+          });
+          this.on("chargeTargetsSelected", async (g, u, ts, p) => {
+            await this.boardingOverwatch(u, p);
+          });
+          this.on("unitSetUp", async (g, u, p) => {
+            await this.ezCommit(u);
+            if (this.phase !== "deploy") await this.boardingOverwatch(u, p);
+          });
+          this.on("hatchwayOpened", async (g, u, h, p) => {
+            await this.boardingOverwatch(u, p);
+          });
+        };
         P.hatchways = function() {
           return hs(this.scenario);
         };
@@ -215,7 +430,9 @@ var WH40K = (() => {
           const live = u.components.filter((c) => c && c.keywords && c.models && c.models.some((m) => !m.destroyed));
           if (live.length) base = live.flatMap((c) => c.keywords);
         }
-        return /* @__PURE__ */ new Set([...base, ...alive(u).flatMap((m) => m.keywords)]);
+        const ks = /* @__PURE__ */ new Set([...base, ...alive(u).flatMap((m) => m.keywords)]);
+        if (U_B.sc && U_B.sc.boarding) ks.delete("FLY");
+        return ks;
       };
       var unitHas = (u, k) => unitKeywords(u).has(k);
       var modelKw = (m) => {
@@ -223,7 +440,8 @@ var WH40K = (() => {
         if (!u) return own;
         const c = (u.components || []).find((x) => x && x.models && x.models.includes(m));
         const src = c && c.keywords || u.keywords || [];
-        return own.length ? [.../* @__PURE__ */ new Set([...own, ...src])] : src;
+        const r = own.length ? [.../* @__PURE__ */ new Set([...own, ...src])] : src;
+        return U_B.sc && U_B.sc.boarding ? r.filter((k) => k !== "FLY") : r;
       };
       var isChar = (m) => modelKw(m).includes("CHARACTER");
       var isMV = (m) => {
@@ -335,6 +553,7 @@ var WH40K = (() => {
       }
       module.exports = { modelKw, setBoardingScenario: (s) => {
         U_B.sc = s;
+        require_geom().hooks.sc = s && s.boarding ? s : null;
       }, cstat, ocHalvers, resetIds: (n) => {
         _id = n || 1;
       }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
@@ -475,7 +694,7 @@ var WH40K = (() => {
         const out = [];
         for (const p of samples(A)) for (const q of samples(B)) {
           if (terrainBlocks(p, q, sc)) continue;
-          if (others.some((c) => c.unit !== A.unit && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c))) continue;
+          if (others.some((c) => (sc && sc.boarding ? c !== A : c.unit !== A.unit) && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c))) continue;
           out.push([p, q]);
         }
         return out;
@@ -532,7 +751,7 @@ var WH40K = (() => {
       function modelFullyVisible(A, B, env) {
         const sc = env.scenario;
         const ps = samples(A), qs = samples(B);
-        return qs.every((q) => ps.some((p) => !terrainBlocks(p, q, sc) && !env.allModels.some((c) => c.unit !== A.unit && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c)) && !crossesObscuring(p, q, sc, A, B)));
+        return qs.every((q) => ps.some((p) => !terrainBlocks(p, q, sc) && !env.allModels.some((c) => (sc.boarding ? c !== A : c.unit !== A.unit) && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c)) && !crossesObscuring(p, q, sc, A, B)));
       }
       function fortBlocked(A, B, forts) {
         if (!forts || !forts.length) return false;
@@ -564,7 +783,7 @@ var WH40K = (() => {
           return inArea(m, ar);
         }
         const mk = { x: o.x, y: o.y, z: 0, h: 0, r: 20 * MM, len: 0, rot: 0 };
-        return G.hdist(m, mk) <= 3 && G.vdist(m, mk) <= 5;
+        return G.hdist(m, mk) <= (sc && sc.boarding ? 1 : 3) && G.vdist(m, mk) <= 5;
       }
       function controlLevels(o, units, sc) {
         const lv = [0, 0];
@@ -608,7 +827,7 @@ var WH40K = (() => {
         else if (lv[1] > lv[0]) o.controller = 1;
         else if (o.secured != null) {
         } else o.controller = null;
-        if (o.secured != null && lv[1 - o.secured] > lv[o.secured]) {
+        if (o.secured != null && (!(sc && sc.boarding) || o._turnEval) && lv[1 - o.secured] > lv[o.secured]) {
           o.secured = null;
           o.controller = lv[0] > lv[1] ? 0 : 1;
         } else if (o.secured != null) o.controller = o.secured;
@@ -56515,8 +56734,10 @@ Change first paragraph to:
         }
         // ---- Estratagemas: ventanas (15) ----
         stratagemsFor(window, player, ctx) {
-          return this.stratagems.filter((s) => s.window === window || s.windows && s.windows.includes(window));
+          const ba = this.scenario && this.scenario.boarding;
+          return this.stratagems.filter((s) => (s.window === window || s.windows && s.windows.includes(window)) && (!ba || /^(COMMAND RE-ROLL|INSANE BRAVERY|COUNTEROFFENSIVE|COUNTER-OFFENSIVE|EXPLOSIVE CLEARANCE|BATTLEFIELD COMMAND)$/i.test(s.name) || s.boarding));
         }
+        // Boarding Actions: solo estas estratagemas (+ las del Detachment de Boarding Actions)
         async offerStratagemWindow(window, player, ctx) {
           const strat = require_strat();
           return strat.offerWindow(this, window, player, ctx);
@@ -56988,6 +57209,10 @@ Change first paragraph to:
           const e = o.after();
           if (e) errs.push(e);
         }
+        if (o.ez && this.boardingSetUpError) {
+          const e = this.boardingSetUpError(u, o);
+          if (e) errs.push(e);
+        }
         if (errs.length) {
           for (const m of U.alive(u)) Object.assign(m, saved.get(m.id));
           u.location = prevLoc;
@@ -57200,6 +57425,11 @@ Change first paragraph to:
       P.canIngress = function(u) {
         if (u.embarkedIn) return false;
         if (u.location !== "reserves") return false;
+        if (this.scenario.boarding && this.entryZones && this.entryZones().length) {
+          const deep = U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods.deepStrike);
+          const freeEZ = this.entryZones(u.owner).some((z) => !this.boardingZoneOccupied(z));
+          return freeEZ && this.round >= 1 || deep && this.round >= 2 && this._baDeepTurn !== this.turn;
+        }
         return this.round + (u.flags.roundPlus1 ? 1 : 0) >= 2 || !!u.flags.ingressRound1 || !!u.flags.inAmbush;
       };
       P.ingressMove = async function(u, p, opts = {}) {
@@ -57262,7 +57492,19 @@ Change first paragraph to:
         };
         const each0 = each;
         const each2 = (m) => banned(m) || each0(m);
-        const ok = await setUp(this, u, p, "ingress", { wholly: opts.whollyFn ? opts.whollyFn : opts.each || awayD != null ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
+        const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length, baDeep = baZ && deep && this.round >= 2 && this._baDeepTurn !== this.turn;
+        if (baZ && !baDeep) opts = { ...opts, each: () => null, whollyFn: () => true, ez: true };
+        const ok = await (async () => {
+          const H = G.hooks;
+          const prevIW = H.ignoreWalls;
+          if (baDeep) H.ignoreWalls = true;
+          try {
+            return await setUp(this, u, p, "ingress", { ez: !!(baZ && !baDeep), wholly: opts.whollyFn ? opts.whollyFn : opts.each || awayD != null ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
+          } finally {
+            H.ignoreWalls = prevIW;
+          }
+        })();
+        if (ok && baDeep) this._baDeepTurn = this.turn;
         if (!ok) return false;
         u.location = "battlefield";
         this.tf(u).setUp = true;
@@ -57588,7 +57830,11 @@ Change first paragraph to:
           const EF = require_effects();
           n += EF.attacksBonus(this, it.unit || it.model && it.model.unit, w, it.model, tgt);
         }
-        const nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;
+        let nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;
+        if (this.scenario.boarding && it.model && !isMelee(w) && !(it.unit || it.model.unit).flags.explosiveClearance) {
+          const envB = this.env();
+          nT = Math.min(nT, U.alive(tgt).filter((t) => T.visible(it.model, t, envB)).length);
+        }
         const siegeUnit = (it.unit || it.model && it.model.unit) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);
         const bl = siegeUnit || (it.unit || it.model && it.model.unit) && (it.unit || it.model.unit).flags.noBlast ? null : params.abil.BLAST;
         if (bl) n += (bl[0].x || 1) * Math.floor((tgt.flags && tgt.flags.blastFewer ? Math.min(nT, 4) : nT) / 5);
@@ -57655,7 +57901,8 @@ Change first paragraph to:
             const ms = new Set(sm.flatMap((f) => f.models));
             return !T.unitFullyVisible(m, tgt, env) && T.unitFullyVisible(m, tgt, { ...env, allModels: (env.allModels || []).filter((x) => !ms.has(x)) });
           })() || !!tgt.flags.benefitCover || !!(tgt.flags.coverFn && tgt.flags.coverFn(this, u, m)) || false) });
-          if (cover) {
+          const coverBA = !cover && this.scenario.boarding && !isMelee(w) && !abil["IGNORES COVER"] && !tgt.flags.noCover && !U.alive(u).some((a) => U.alive(tgt).some((t) => T.modelFullyVisible(a, t, env)));
+          if (cover || coverBA) {
             skill += 1;
             coverBenefit = true;
           }
@@ -57668,6 +57915,7 @@ Change first paragraph to:
           if (fort && !isMelee(w) && !this.engagedWith(u).includes(tgt) && !hasAb(w, fort.exempt)) hitMod -= 1;
           if (tEng && mvT && !(hasAb(w, "CLOSE-QUARTERS") && attackerEng && this.engagedWith(u).includes(tgt))) hitMod -= 1;
           else if (o.kind === "closequarters" && mv && !u.flags.noEngHitPenalty && !(m.mods && m.mods.noEngHitPenalty) && !(hasAb(w, "CLOSE-QUARTERS") && this.engagedWith(u).includes(tgt))) hitMod -= 1;
+          if (this.scenario.boarding && u.flags.setToDefend && isMelee(w)) hitMod += 1;
           if (abil.HEAVY && this.heavyOk(u)) hitMod += 1;
           if (o.kind === "indirect" && hasAb(w, "INDIRECT FIRE")) {
             if (u.flags.indirectNoPenaltyOath && this.oathTarget && this.oathTarget[u.owner] === tgt || u.flags.indirectNoPenaltyFn && u.flags.indirectNoPenaltyFn(w)) {
@@ -57676,7 +57924,9 @@ Change first paragraph to:
               atk.noRerollHit = true;
             }
           }
-          if (o.kind === "snap") {
+          if (o.kind === "snap" && o.ba) {
+            atk.minHit = 6;
+          } else if (o.kind === "snap") {
             let cf = 0;
             const cfa = (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).find((a) => /hits are scored on unmodified hit rolls of 5\+, or on unmodified hit rolls of 4\+ instead if this unit is within 6" of one or more friendly platoon units/i.test(String(a.text || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ")));
             if (cfa) cf = this.units.some((f) => f !== u && f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && (f.keywords || []).includes("PLATOON") && this.unitDist(u, f) <= 6) ? 4 : 5;
@@ -57736,7 +57986,7 @@ Change first paragraph to:
       P.phase_shooting = async function(p) {
         await this.trigger("startOfShooting", p);
         await this.offerStratagemWindow("shooting.startOpp", 1 - p, {});
-        const eligible = () => this.bf(p).filter((u) => !this.pf(u).shotSel && !(this.tf(u).fellBack && !require_effects().eligible(u, "shoot", "fellback")));
+        const eligible = () => this.bf(p).filter((u) => !this.pf(u).shotSel && !this.tf(u).noShoot && !(this.tf(u).fellBack && !require_effects().eligible(u, "shoot", "fellback")));
         for (; ; ) {
           const opts = eligible();
           if (!opts.length) break;
@@ -57874,7 +58124,7 @@ Change first paragraph to:
           return true;
         }
         await this.trigger("snapSelected", u, p);
-        const eligible = this.enemies(p).filter((t) => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, "snap"));
+        const eligible = this.enemies(p).filter((t) => (opts && opts.boarding || this.unitDist(u, t) <= 24) && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, "snap"));
         const entries = [];
         const startCount = /* @__PURE__ */ new Map();
         if (opts && opts.onlyTarget) {
@@ -57897,7 +58147,7 @@ Change first paragraph to:
           e.singleTarget = true;
         });
         if (entries.length && !u.flags.keepHidden) u.flags.rangedAttackedTurn = this.turn;
-        await this.resolveEntries(u, entries, { kind: "snap" });
+        await this.resolveEntries(u, entries, { kind: "snap", ba: !!(opts && opts.boarding) });
         await this.flushDestroyed();
         this.pf(u).noAction = true;
         return true;
@@ -58146,7 +58396,7 @@ Change first paragraph to:
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
-        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack);
+        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
         const poss = this.enemies(p).filter((e) => canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
         if (!poss.length) {
           await this.notify("Carga fallida: sin objetivos posibles.", p);
@@ -61533,6 +61783,7 @@ Change first paragraph to:
       };
       P.chooseAttachments = async function(decl, order) {
         decl.attach ||= [];
+        if (this.scenario && this.scenario.boarding) return;
         for (const p of order) {
           const mine = () => this.units.filter((u) => u.owner === p && u.location === "setup" && U.alive(u).length && !u.merged);
           const roleOf = (u) => u.sheet && /SUPPORT/i.test(u.sheet.role || "") ? "support" : u.sheet && /LEADER/i.test(u.sheet.role || "") ? "leader" : null;
@@ -61672,7 +61923,8 @@ Change first paragraph to:
           for (let t = 0; t < 8 && !placed; t++) {
             const plan = await this.ask("setUpUnit", p, { unit: u, kind: "deploy" }, () => null);
             if (!plan) break;
-            const r = this.validateSetUp(u, plan, { each: (m) => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : "Debe estar totalmente dentro de tu zona de despliegue" });
+            const baEZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
+            const r = this.validateSetUp(u, plan, { each: baEZ ? null : ((m) => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : "Debe estar totalmente dentro de tu zona de despliegue"), ez: baEZ, deploy: true });
             if (r.ok) {
               u.location = "battlefield";
               placed = true;
@@ -61691,6 +61943,7 @@ Change first paragraph to:
       };
       P.setupBattle = async function(attacker = 0) {
         const defender = 1 - attacker;
+        if (this.scenario && this.scenario.boarding && this.boardingStart) this.boardingStart();
         const decl = { attach: [], reserves: [], embark: [] };
         for (const p of [attacker, defender]) {
           const has = (x) => (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a2) => /^during the declare battle formations step, if your army includes this model, select one phobos, gravis or tacticus adeptus astartes infantry unit from your army\. that unit gains the \[ ?deep strike ?\] ability\.?$/i.test(String(a2.text || "").replace(/\s+/g, " ").trim()));
@@ -61760,6 +62013,7 @@ Change first paragraph to:
         return U.alive(u).every((m) => !(z && T.pip([m.x, m.y], z)) && !this.enemies(p).some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 8)));
       };
       P.resolvePreBattle = async function(p) {
+        if (this.scenario && this.scenario.boarding) return;
         for (const u of this.units.filter((x) => x.owner === p && U.alive(x).length && U.alive(x).every((m) => m.mods.scouts || m.scouts))) {
           const X = Math.min(...U.alive(u).map((m) => m.mods.scouts ?? m.scouts));
           const zone = (this.scenario.deployment || [])[p];
@@ -61790,6 +62044,7 @@ Change first paragraph to:
       };
       var baseCtor = Game.prototype.constructor;
       P.initDefaults = function() {
+        if (this.scenario.boarding && this.boardingInstall) this.boardingInstall();
         this.initReserves();
         this.initActions();
         this.initAircraft();
@@ -61867,6 +62122,9 @@ Change first paragraph to:
         useTunnelIngress: { type: "yesno", title: 'TUNNEL: \xBFllegar de Reservas a 9" o menos de un Tunnel Marker?' },
         useYpSwitch: { type: "yesno", title: "RUTHLESS REINVESTMENT: \xBFgastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?" },
         useBaffling: { type: "yesno", title: 'BAFFLING DATA SCREED: \xBFusas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
+        tacticalUnit: { type: "one", from: "units", optional: true, title: "Boarding Actions: Tactical Manoeuvres \u2014 \xBFelegir una unidad (no podr\xE1 disparar ni declarar cargas este turno)?" },
+        tacticalManoeuvre: { type: "one", from: "options", title: "Boarding Actions: elige la maniobra t\xE1ctica (Secure Site / Set to Defend / Set Overwatch)" },
+        useOverwatchBA: { type: "yesno", title: "Boarding Actions: \xBFdisparar Overwatch contra esta unidad? (solo impactos con 6 sin modificar)" },
         operateHatchway: { type: "one", from: "options", optional: true, title: 'Boarding Actions: \xBFoperar un Hatchway (abrirlo o cerrarlo) con una unidad a 1"? (fin de Move Units)' },
         preventHatchway: { type: "one", from: "units", optional: true, title: 'Boarding Actions: \xBFintentas impedir que operen el Hatchway con una unidad al otro lado a 1"? (tirada enfrentada + Resistencia)' },
         selectEnemyUnit: { type: "one", from: "units", title: "Elige una unidad enemiga" },
@@ -62241,6 +62499,12 @@ Change first paragraph to:
                 return self.pick("dsMarker", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => c.score || 0);
               case "placeHomerToken":
                 return self.pick("homerTok", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => 0);
+              case "tacticalUnit":
+                return self.pick("tacUnit", [null, ...pl.units], (x) => x ? "u" : "none", (x) => x ? 0.05 : 0);
+              case "tacticalManoeuvre":
+                return self.pick("tacMan", pl.options, (x) => x, (x) => 0);
+              case "useOverwatchBA":
+                return self.pick("owBA", [true, false], String, (o) => o ? 0.1 : 0);
               case "useUnitAbility":
                 return self.pick("unitAbility", [true, false], String, (o) => o ? 0.1 : 0);
               case "selectWeaponProfile":

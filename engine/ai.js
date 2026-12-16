@@ -93,6 +93,9 @@ class AI {
         case 'selectBaffleTarget': return self.pick('baffleT', pl.options, o => o.id || o.name, o => 0);
         case 'placeDeathstrikeMarker': return self.pick('dsMarker', pl.candidates || [], c => Math.round(c.x) + ',' + Math.round(c.y), c => c.score || 0);
         case 'placeHomerToken': return self.pick('homerTok', pl.candidates || [], c => Math.round(c.x) + ',' + Math.round(c.y), c => 0);
+        case 'tacticalUnit': return self.pick('tacUnit', [null, ...pl.units], x => x ? 'u' : 'none', x => x ? 0.05 : 0);
+        case 'tacticalManoeuvre': return self.pick('tacMan', pl.options, x => x, x => 0);
+        case 'useOverwatchBA': return self.pick('owBA', [true, false], String, o => (o ? 0.1 : 0));
         case 'useUnitAbility': return self.pick('unitAbility', [true, false], String, o => (o ? 0.1 : 0));
         case 'selectWeaponProfile': return self.pick('weaponProfile', pl.options, w => w.name, o => 0);
         case 'throttleChoice': return self.pick('throttle', pl.options, x => x, o => (o === 'Pulse Jet' ? 0.1 : 0));

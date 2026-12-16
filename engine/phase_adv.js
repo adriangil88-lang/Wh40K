@@ -32,6 +32,7 @@ P.validateSetUp = function (u, plan, o = {}) {
     }
   }
   if (o.after) { const e = o.after(); if (e) errs.push(e); }
+  if (o.ez && this.boardingSetUpError) { const e = this.boardingSetUpError(u, o); if (e) errs.push(e); }   // Boarding Actions: Entry Zones
   if (errs.length) { for (const m of U.alive(u)) Object.assign(m, saved.get(m.id)); u.location = prevLoc; return { ok: false, errors: [...new Set(errs)] }; }
   return { ok: true };
 };
@@ -136,7 +137,11 @@ P.emergencyDisembark = async function (t, p) {
   t.embarked = [];
 };
 // ===== 20 Reservas estratégicas =====
-P.canIngress = function (u) { if (u.embarkedIn) return false; if (u.location !== 'reserves') return false; return this.round + (u.flags.roundPlus1 ? 1 : 0) >= 2 || !!u.flags.ingressRound1 || !!u.flags.inAmbush; };   // Cult Ambush (v1.7): las unidades en Cult Ambush pueden entrar por las reglas de Strategic Reserves en un turno posterior, incluso en tu primer turno
+P.canIngress = function (u) { if (u.embarkedIn) return false; if (u.location !== 'reserves') return false;
+  if (this.scenario.boarding && this.entryZones && this.entryZones().length) {   // Boarding Actions: Reinforcements — una unidad por Entry Zone libre; Deep Strike (1 por turno) desde la 2ª ronda
+    const deep = U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || m.mods.deepStrike); const freeEZ = this.entryZones(u.owner).some(z => !this.boardingZoneOccupied(z));
+    return (freeEZ && this.round >= 1) || (deep && this.round >= 2 && this._baDeepTurn !== this.turn); }
+  return this.round + (u.flags.roundPlus1 ? 1 : 0) >= 2 || !!u.flags.ingressRound1 || !!u.flags.inAmbush; };   // Cult Ambush (v1.7): las unidades en Cult Ambush pueden entrar por las reglas de Strategic Reserves en un turno posterior, incluso en tu primer turno
 P.ingressMove = async function (u, p, opts = {}) {
   const sc = this.scenario, B = sc.board || M.BF; const deep = U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || m.mods.deepStrike);
   await this.trigger('beforeIngress', u, p, opts);
@@ -159,7 +164,10 @@ P.ingressMove = async function (u, p, opts = {}) {
   };
   const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.kw || U.unitHas(u, b.kw)) && (!b.when || b.when()) && (b.models ? b.models() : U.alive(b.unit)).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
   const each0 = each; const each2 = m => banned(m) || each0(m);
-  const ok = await setUp(this, u, p, 'ingress', { wholly: opts.whollyFn ? opts.whollyFn : (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
+  const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length, baDeep = baZ && deep && this.round >= 2 && this._baDeepTurn !== this.turn;
+  if (baZ && !baDeep) opts = { ...opts, each: () => null, whollyFn: () => true, ez: true };   // las restricciones de distancia no impiden colocar en una Entry Zone
+  const ok = await (async () => { const H = G.hooks; const prevIW = H.ignoreWalls; if (baDeep) H.ignoreWalls = true; try { return await setUp(this, u, p, 'ingress', { ez: !!(baZ && !baDeep), wholly: opts.whollyFn ? opts.whollyFn : (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } }); } finally { H.ignoreWalls = prevIW; } })();
+  if (ok && baDeep) this._baDeepTurn = this.turn;
   if (!ok) return false;
   u.location = 'battlefield'; this.tf(u).setUp = true; this.tf(u).movedKind = 'ingress'; this.tf(u).ingressDone = true;
   this.tf(u).noOtherMoveUntilCharge = true; u.arrivedRound = this.round; if (opts.noCharge) this.tf(u).noCharge = true; if (opts.noChargeIfWithin && enemy.some(e => U.alive(e).some(o => U.alive(u).some(m => G.hdist(m, o) <= opts.noChargeIfWithin + 1e-9)))) this.tf(u).noCharge = true;                                    // AFTER MOVING

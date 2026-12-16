@@ -126,7 +126,7 @@ class Game {
     await this.trigger('endOfCommand', p); await this.trigger('missionEndOfCommand', p); // 08.05
   }
   // ---- Estratagemas: ventanas (15) ----
-  stratagemsFor(window, player, ctx) { return this.stratagems.filter(s => s.window === window || (s.windows && s.windows.includes(window))); }
+  stratagemsFor(window, player, ctx) { const ba = this.scenario && this.scenario.boarding; return this.stratagems.filter(s => (s.window === window || (s.windows && s.windows.includes(window))) && (!ba || /^(COMMAND RE-ROLL|INSANE BRAVERY|COUNTEROFFENSIVE|COUNTER-OFFENSIVE|EXPLOSIVE CLEARANCE|BATTLEFIELD COMMAND)$/i.test(s.name) || s.boarding)); }   // Boarding Actions: solo estas estratagemas (+ las del Detachment de Boarding Actions)
   async offerStratagemWindow(window, player, ctx) {
     const strat = require('./strat'); return strat.offerWindow(this, window, player, ctx);
   }

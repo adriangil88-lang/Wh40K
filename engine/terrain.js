@@ -51,7 +51,7 @@ function clearRays(A, B, sc, others) {
   const out = [];
   for (const p of samples(A)) for (const q of samples(B)) {
     if (terrainBlocks(p, q, sc)) continue;
-    if (others.some(c => c.unit !== A.unit && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c))) continue;
+    if (others.some(c => (sc && sc.boarding ? c !== A : c.unit !== A.unit) && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c))) continue;   // Boarding Actions: también bloquean los modelos de la propia unidad observadora
     out.push([p, q]);
   }
   return out;
@@ -92,7 +92,7 @@ function visible(A, B, env) {
 }
 function modelFullyVisible(A, B, env) { // solo B se interpone: cada punto del lado visible lo ve algún punto de A
   const sc = env.scenario; const ps = samples(A), qs = samples(B);
-  return qs.every(q => ps.some(p => !terrainBlocks(p, q, sc) && !env.allModels.some(c => c.unit !== A.unit && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c)) && !crossesObscuring(p, q, sc, A, B)));
+  return qs.every(q => ps.some(p => !terrainBlocks(p, q, sc) && !env.allModels.some(c => (sc.boarding ? c !== A : c.unit !== A.unit) && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c)) && !crossesObscuring(p, q, sc, A, B)));
 }
 // Reinforced Cover / Tidewall Cover: B no es totalmente visible para A "por culpa de" las FORTIFICATIONS indicadas (solo cuentan ellas como obstáculo)
 function fortBlocked(A, B, forts) { if (!forts || !forts.length) return false; const ps = samples(A), qs = samples(B); return qs.some(q => ps.every(p => forts.some(c => c.unit !== A.unit && c.unit !== B.unit && !c.destroyed && cylBlock(p, q, c)))); }
@@ -121,7 +121,7 @@ function plunging(A, Tu, env) {
 function inRange(m, o, sc) { // terreno: dentro del área; marcador: 3" horiz y 5" vert del marcador (40 mm de diámetro)
   if (o.areaId) { const ar = sc.areas.find(a => a.id === o.areaId); return inArea(m, ar); }   // 14.02 + 01.04.01: «within that terrain area» = cualquier parte de la peana
   const mk = { x: o.x, y: o.y, z: 0, h: 0, r: 20 * MM, len: 0, rot: 0 };
-  return G.hdist(m, mk) <= 3 && G.vdist(m, mk) <= 5;
+  return G.hdist(m, mk) <= (sc && sc.boarding ? 1 : 3) && G.vdist(m, mk) <= 5;   // Boarding Actions (Objective Markers): dentro de rango = a 1" horizontal del marcador
 }
 function controlLevels(o, units, sc) {
   const lv = [0, 0]; const ctl = [new Set(), new Set()];
@@ -141,7 +141,8 @@ function updateControl(o, units, sc) {
   if (lv[0] > lv[1]) o.controller = 0; else if (lv[1] > lv[0]) o.controller = 1;
   else if (o.secured != null) { /* sigue asegurado */ } else o.controller = null;
   // asegurado: solo se pierde cuando el nivel del oponente es mayor al final de una fase
-  if (o.secured != null && lv[1 - o.secured] > lv[o.secured]) { o.secured = null; o.controller = lv[0] > lv[1] ? 0 : 1; }
+  if (o.secured != null && (!(sc && sc.boarding) || o._turnEval) && lv[1 - o.secured] > lv[o.secured]) {   // Boarding Actions: solo se pierde al inicio o final de un turno
+     o.secured = null; o.controller = lv[0] > lv[1] ? 0 : 1; }
   else if (o.secured != null) o.controller = o.secured;
   o.controlling = [...(o.controller != null ? ctl[o.controller] : [])]; return o;
 }

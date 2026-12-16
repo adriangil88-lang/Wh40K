@@ -167,6 +167,7 @@ P.taktikalSplit = async function () {   // Kommandos · Taktikal Know-wotz: divi
 // 19.01 / 24.22 / 24.34: antes de la batalla cada unidad líder/apoyo elige una unidad guardia que pueda liderar (máx. un líder y un apoyo por guardia); el apoyo debe adjuntarse.
 P.chooseAttachments = async function (decl, order) {
   decl.attach ||= [];
+  if (this.scenario && this.scenario.boarding) return;   // Boarding Actions: los Leaders no se unen a unidades Bodyguard; siguen como unidad independiente toda la batalla
   for (const p of order) {
     const mine = () => this.units.filter(u => u.owner === p && u.location === 'setup' && U.alive(u).length && !u.merged);
     const roleOf = u => (u.sheet && /SUPPORT/i.test(u.sheet.role || '')) ? 'support' : (u.sheet && /LEADER/i.test(u.sheet.role || '')) ? 'leader' : null;
@@ -214,7 +215,8 @@ P.deployArmies = async function (defender) {
     let placed = false;
     for (let t = 0; t < 8 && !placed; t++) {
       const plan = await this.ask('setUpUnit', p, { unit: u, kind: 'deploy' }, () => null); if (!plan) break;
-      const r = this.validateSetUp(u, plan, { each: m => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue' });
+      const baEZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
+      const r = this.validateSetUp(u, plan, { each: baEZ ? null : (m => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue'), ez: baEZ, deploy: true });
       if (r.ok) { u.location = 'battlefield'; placed = true; } else { if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log('INVALID', r.errors, JSON.stringify(plan).slice(0,200)); await this.notify('Despliegue no válido: ' + r.errors.join('; '), p); }
     }
     if (!placed) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); await this.notify(`${u.name} no pudo desplegarse y queda en reservas.`, p); }
@@ -224,7 +226,7 @@ P.deployArmies = async function (defender) {
 };
 // Pasos 8-11 del EC: despliegue, redespliegue (alternan, empieza el Atacante), primer turno (roll-off; gana quien lo obtiene) y reglas previas (alternan, empieza quien jugará primero)
 P.setupBattle = async function (attacker = 0) {
-  const defender = 1 - attacker;
+  const defender = 1 - attacker; if (this.scenario && this.scenario.boarding && this.boardingStart) this.boardingStart();
   const decl = { attach: [], reserves: [], embark: [] };                                    // 7: cada jugador anota en secreto y luego se revelan
   for (const p of [attacker, defender]) {   // Master Of The Fleet (Uriel Ventris): durante Declare Battle Formations, una unidad PHOBOS/GRAVIS/TACTICUS ADEPTUS ASTARTES INFANTRY gana Deep Strike (antes de anotar las reservas)
     const has = x => ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^during the declare battle formations step, if your army includes this model, select one phobos, gravis or tacticus adeptus astartes infantry unit from your army\. that unit gains the \[ ?deep strike ?\] ability\.?$/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()));
@@ -256,6 +258,7 @@ P.infiltratorOk = function (u, p) {
 };
 // 24.31/24.32 Scouts X"
 P.resolvePreBattle = async function (p) {
+  if (this.scenario && this.scenario.boarding) return;   // Boarding Actions (Scouts Ability): todas las unidades pierden Scouts y no pueden ganarlo
   for (const u of this.units.filter(x => x.owner === p && U.alive(x).length && U.alive(x).every(m => m.mods.scouts || m.scouts))) {
     const X = Math.min(...U.alive(u).map(m => m.mods.scouts ?? m.scouts));                       // 24.02: el menor número no compartido por todos
     const zone = (this.scenario.deployment || [])[p];
@@ -278,7 +281,7 @@ P.normalizeStratagem = function (s) {
 };
 // Hooks por defecto (se llama al construir)
 const baseCtor = Game.prototype.constructor;
-P.initDefaults = function () { this.initReserves(); this.initActions(); this.initAircraft(); };
+P.initDefaults = function () { if (this.scenario.boarding && this.boardingInstall) this.boardingInstall(); this.initReserves(); this.initActions(); this.initAircraft(); };
 P.ddResolve = async function (m, dd) {
       if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : (m.ddPre != null ? m.ddPre : this.dice.d6()); if (r >= this.ddThr(m)) {
         await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);

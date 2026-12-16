@@ -115,7 +115,8 @@ P.attackCount = async function (it, params, tgt) {
   { const un = it.unit || (it.model && it.model.unit); if (un && un.flags && un.flags.aBonusFn && isMelee(w)) n += un.flags.aBonusFn(it.model, w); }   // auras: +N a la característica A de armas cuerpo a cuerpo
   const nA = n;   // A del arma (antes de bonificaciones): [RAPID FIRE X] con X = A
   { const EF = require('./effects'); n += EF.attacksBonus(this, it.unit || (it.model && it.model.unit), w, it.model, tgt); }   // efectos activos: +N a Ataques
-  const nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;       // modelos en el objetivo en Select Targets
+  let nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;
+  if (this.scenario.boarding && it.model && !isMelee(w) && !(it.unit || it.model.unit).flags.explosiveClearance) { const envB = this.env(); nT = Math.min(nT, U.alive(tgt).filter(t => T.visible(it.model, t, envB)).length); }   // Boarding Actions (Blast Weapons): solo cuentan los modelos visibles para el modelo atacante       // modelos en el objetivo en Select Targets
   const siegeUnit = (it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);   // Siege Shield (unidad): el arma puede perder [BLAST] contra una unidad enganchada con ella
   const bl = (siegeUnit || ((it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.noBlast)) ? null : params.abil.BLAST; if (bl) n += (bl[0].x || 1) * Math.floor((tgt.flags && tgt.flags.blastFewer ? Math.min(nT, 4) : nT) / 5);                         // 24.05
   const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) {
@@ -147,7 +148,8 @@ P.attackParams = async function (u, it, tgt, o, env) {
     // cobertura 13.08 / plunging 22.05
     const fortModels = this.units.filter(f => f.owner === tgt.owner && f.location === 'battlefield' && U.alive(f).length && ((f.sheet && f.sheet.rules && f.sheet.rules.abilities) || []).some(a => { const tx = String(a.text || ''); if (/while an? (?:[a-z]+ )*?infantry model has the benefit of cover as a result of this (?:fortification|terrain feature)/i.test(tx)) return true; if (!/not fully visible to (?:every model in the attacking unit|the attacking model) because of this (?:fortification|unit|[^.,]*? model)/i.test(tx)) return false; const kw = /allocated to an? ([A-Za-z ]+?) model from your army/i.exec(tx) || /targets a friendly ([A-Za-z ]+?) unit/i.exec(tx); return !kw || U.unitKeywords(tgt).has(kw[1].trim().toUpperCase()); })).flatMap(f => U.alive(f)).concat((this.coverBlockers || []).filter(b => !b.eff.ended && tgt.owner === b.owner && (!b.tgtKw || U.unitKeywords(tgt).has(b.tgtKw)) && U.alive(b.src).length).flatMap(b => U.alive(b.src)));   // Sump-Smog Screen / Stalwart Protector: «no totalmente visible por culpa de» los modelos de la unidad
     const cover = T.hasCover(m, tgt, env, { fortModels, noCover: !!tgt.flags.noCover, ignoresCover: !!abil['IGNORES COVER'] || (tgt._icf || []).some(f => f(u)) || require('./effects').effectsOn(this, tgt, 'def.atk').some(op => op.abil === 'IGNORES COVER' && op._eff && u.owner === op._eff.player && (!op.byKw || U.unitKeywords(u).has(op.byKw))) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && ((this.coverBlockers || []).some(b => b.selfForce && !b.eff.ended && b.src === tgt) || u.flags.wobbled || o.forcedCover || u.flags.attackersGiveCover || (tgt.flags.mastersOfShadow && !U.alive(tgt).some(tm => require('./geom').hdist(m, tm) <= 12 + 1e-9)) || (o.kind === 'indirect' && hasAb(w, 'INDIRECT FIRE')) || (tgt.flags.smokeUntil === this.turn + ':shooting') || (() => { const sm = this.units.filter(f => f !== tgt && f.owner === tgt.owner && f.flags.smokeUntil === this.turn + ':shooting' && U.alive(f).length); if (!sm.length) return false; const ms = new Set(sm.flatMap(f => f.models)); return !T.unitFullyVisible(m, tgt, env) && T.unitFullyVisible(m, tgt, { ...env, allModels: (env.allModels || []).filter(x => !ms.has(x)) }); })() || !!tgt.flags.benefitCover || !!(tgt.flags.coverFn && tgt.flags.coverFn(this, u, m)) || false) });
-    if (cover) { skill += 1; coverBenefit = true; }
+    const coverBA = !cover && this.scenario.boarding && !isMelee(w) && !abil['IGNORES COVER'] && !tgt.flags.noCover && !U.alive(u).some(a => U.alive(tgt).some(t => T.modelFullyVisible(a, t, env)));   // Boarding Actions (Benefit of Cover): salvo que esté totalmente visible para algún modelo de la unidad atacante
+    if (cover || coverBA) { skill += 1; coverBenefit = true; }
     if (T.plunging(m, tgt, env)) skill -= 1;
     // 17.03 / 10.06: -1 al impacto contra MONSTER/VEHICLE enganchados, o MV disparando enganchado
     const tEng = this.engaged(tgt); const mvT = U.unitHas(tgt, 'MONSTER') || U.unitHas(tgt, 'VEHICLE');
@@ -156,9 +158,11 @@ P.attackParams = async function (u, it, tgt, o, env) {
     const fort = this.fortEngaged(tgt); if (fort && !isMelee(w) && !(this.engagedWith(u).includes(tgt)) && !hasAb(w, fort.exempt)) hitMod -= 1;   // Fortification
     if (tEng && mvT && !(hasAb(w, 'CLOSE-QUARTERS') && attackerEng && this.engagedWith(u).includes(tgt))) hitMod -= 1;
     else if (o.kind === 'closequarters' && mv && !u.flags.noEngHitPenalty && !(m.mods && m.mods.noEngHitPenalty) && !(hasAb(w, 'CLOSE-QUARTERS') && this.engagedWith(u).includes(tgt))) hitMod -= 1;
+    if (this.scenario.boarding && u.flags.setToDefend && isMelee(w)) hitMod += 1;   // Boarding Actions: Set to Defend
     if (abil.HEAVY && this.heavyOk(u)) hitMod += 1;                                                    // 24.16
     if (o.kind === 'indirect' && hasAb(w, 'INDIRECT FIRE')) { if ((u.flags.indirectNoPenaltyOath && this.oathTarget && this.oathTarget[u.owner] === tgt) || (u.flags.indirectNoPenaltyFn && u.flags.indirectNoPenaltyFn(w))) { /* Specialised Weapon System: ignora la penalización a las tiradas de impacto */ } else { atk.minHit = (u.turn && this.tf(u).stationary && U.alive(tgt).some(t => this.visibleToAnyFriendly(t, u.owner))) ? 4 : 6; atk.noRerollHit = true; } }
-    if (o.kind === 'snap') { let cf = 0; const cfa = ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).find(a => /hits are scored on unmodified hit rolls of 5\+, or on unmodified hit rolls of 4\+ instead if this unit is within 6" of one or more friendly platoon units/i.test(String(a.text || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ')));
+    if (o.kind === 'snap' && o.ba) { atk.minHit = 6; }   // Boarding Actions (Set Overwatch): impacta una tirada de impacto sin modificar de 6, sea cual sea la BS/modificadores; crítico solo con 6 sin modificar
+    else if (o.kind === 'snap') { let cf = 0; const cfa = ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).find(a => /hits are scored on unmodified hit rolls of 5\+, or on unmodified hit rolls of 4\+ instead if this unit is within 6" of one or more friendly platoon units/i.test(String(a.text || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ')));
       if (cfa) cf = this.units.some(f => f !== u && f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && (f.keywords || []).includes('PLATOON') && this.unitDist(u, f) <= 6) ? 4 : 5;
       atk.minHit = Math.min(u.flags.snapMinHit || 6, cf || 6); atk.noRerollHit = true; atk.snapNoCrit = true; }   // 15.09: esos impactos no son críticos
     if (u.flags.hitMinN) atk.minHit = Math.max(atk.minHit || 0, u.flags.hitMinN);   // Firing Line: hace falta una tirada de impacto sin modificar de 5+
@@ -188,7 +192,7 @@ P.visibleToAnyFriendly = function (t, owner) { const env = this.env(); return th
 P.phase_shooting = async function (p) {
   await this.trigger('startOfShooting', p);                                          // 10.01
   await this.offerStratagemWindow('shooting.startOpp', 1 - p, {});                    // Smokescreen
-  const eligible = () => this.bf(p).filter(u => !this.pf(u).shotSel && !(this.tf(u).fellBack && !require('./effects').eligible(u, 'shoot', 'fellback')));   // 09.07: tras Fall Back la unidad NO es elegible para disparar (ni seleccionable) salvo regla expresa (hallazgo oráculo B)
+  const eligible = () => this.bf(p).filter(u => !this.pf(u).shotSel && !this.tf(u).noShoot && !(this.tf(u).fellBack && !require('./effects').eligible(u, 'shoot', 'fellback')));   // 09.07: tras Fall Back la unidad NO es elegible para disparar (ni seleccionable) salvo regla expresa (hallazgo oráculo B)
   for (;;) {
     const opts = eligible(); if (!opts.length) break;
     const u = await this.ask('selectUnitToShoot', p, { units: opts, canStop: true }, () => null); if (!u) break;
@@ -279,7 +283,7 @@ P.snapShoot = async function (u, p, opts) {
   u.flags.overwatchedTurn = this.turn;   // Firing Line: «has not fired Overwatch this turn»
   if (u.flags.noSnap) { await this.notify(`${u.name} no puede hacer Snap shooting (efecto psíquico).`, p); return true; }
   await this.trigger('snapSelected', u, p);   // «each time an enemy unit is selected to fire Overwatch» (Guerrilla Ambushers)
-  const eligible = this.enemies(p).filter(t => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
+  const eligible = this.enemies(p).filter(t => ((opts && opts.boarding) || this.unitDist(u, t) <= 24) && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
   if (opts && opts.onlyTarget) { const k = eligible.indexOf(opts.onlyTarget); if (k < 0) { await this.notify(`${u.name}: ${opts.onlyTarget.name} no es un objetivo válido para snap shooting.`, p); return true; } eligible.splice(0, eligible.length, opts.onlyTarget); }
   if (!eligible.length) return true;
   const target = await this.ask('selectSnapTarget', p, { unit: u, options: eligible }, () => eligible[0]);
@@ -289,7 +293,7 @@ P.snapShoot = async function (u, p, opts) {
   for (const m of U.alive(u)) for (const w of (m.weapons || []).filter(w => !isMelee(w) && !w.oneShotUsed)) if (this.rangeOk(m, w, target) && U.alive(target).some(t => T.visible(m, t, env))) entries.push({ model: m, weapon: w, targets: [{ unit: target }] });
   startCount.set(target, U.alive(target).length); entries.forEach(e => { e.startCount = startCount; e.singleTarget = true; });
   if (entries.length && !u.flags.keepHidden) u.flags.rangedAttackedTurn = this.turn;
-  await this.resolveEntries(u, entries, { kind: 'snap' }); await this.flushDestroyed(); this.pf(u).noAction = true; return true;
+  await this.resolveEntries(u, entries, { kind: 'snap', ba: !!(opts && opts.boarding) }); await this.flushDestroyed(); this.pf(u).noAction = true; return true;
 };
 // 15.05 Explosives
 P.explosives = async function (u, p) {
