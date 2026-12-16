@@ -1921,6 +1921,10 @@ ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 22)
   [/^each time a melee attack targets your unit, subtract 1 from the hit roll\.?$/i, () => [{ k: 'def.mod', stat: 'to hit', n: -1, scope: 'melee' }]],
   [/^each time an attack is allocated to your unit, subtract 1 from the damage characteristic of that attack(?: \([^)]*\))?\.?$/i, () => [{ k: 'def.dmg', n: -1 }]]
 );
+ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 23)
+  [/^add 1 to the toughness and wounds characteristics of your unit\. your unit has a 4\+ invulnerable save\.?$/i, () => [{ k: 'bearer.T', n: 1 }, { k: 'bearer.W', n: 1 }, { k: 'bearer.Inv', v: 4 }]],
+  [/^add 1 to the strength and damage characteristics of your unit['’]s melee weapons and improve the armour penetration characteristic of those weapons by 2\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 2 }]]
+);
 const fuzz = x => norm(x).replace(/L/g, 'I');   // el OCR confunde I/l
 const BA_ENH_GENERIC = [
   { name: 'Superior Boarding Tactics', text: 'You start the battle with 2CP.' },
@@ -2407,7 +2411,7 @@ function installEnhancements(game) {
     const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
     const ops = r.ops.filter(o => !o.k.startsWith('bearer.')).map(o => ({ ...o, ...(bearerOnly && bm && /^(?:atk\.|wep\.A)/.test(o.k) ? { onlyModel: bm } : {}) })); const eff = { ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' };
     game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
-    for (const o of r.ops) if (o.k.startsWith('bearer.')) { const m = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0]; if (!m) continue; const st = o.k.slice(7); if (st === 'W') { m.prof.W += o.n; m.wounds += o.n; } else if (st === 'T' || st === 'M' || st === 'OC') m.prof[st] = (m.prof[st] || 0) + o.n; else if (st === 'OCset') m.prof.OC = o.v; else if (st === 'Ld' || st === 'Sv') m.prof[st] = o.v; }
+    for (const o of r.ops) if (o.k.startsWith('bearer.')) { const m = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0]; if (!m) continue; const st = o.k.slice(7); if (st === 'W') { m.prof.W += o.n; m.wounds += o.n; } else if (st === 'T' || st === 'M' || st === 'OC') m.prof[st] = (m.prof[st] || 0) + o.n; else if (st === 'OCset') m.prof.OC = o.v; else if (st === 'Inv') { if (m.prof.InSv == null || o.v < m.prof.InSv) m.prof.InSv = o.v; } else if (st === 'Ld' || st === 'Sv') m.prof[st] = o.v; }
     if (r.unparsed.length) u.enhancement.pending = true;
   }
 }
