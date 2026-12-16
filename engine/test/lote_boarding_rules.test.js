@@ -158,3 +158,8 @@ console.log('lote_boarding_rules ok');
   const f = D.parseEnhancement('You can re-roll Advance and Charge rolls made for the bearer, and the bearer is eligible to declare a charge in a turn in which it Advanced.');
   if (!f || !f.ops || f.ops.length < 3) throw new Error('Frenzied no parsea');
   console.log('lote 36 ok'); }
+// lote 37: Pervasive Dread, Ammo Rations
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(PERVASIVE DREAD|AMMO RATIONS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 3) throw new Error('esperaba 3, hay ' + n);
+  console.log('lote 37 ok'); }

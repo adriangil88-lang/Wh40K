@@ -29437,6 +29437,23 @@ ${rows.join("\n")}`, player);
             await game.runMove(u, p, type, { maxFor: () => mx, passMVEnemies: false }, {});
             continue;
           }
+          if (op.k === "pd.arm") {
+            let on = true;
+            const fn = async (g, pl) => {
+              if (!on || pl === p) return;
+              on = false;
+              for (const v of g.units.filter((x) => x.owner === pl && x.location === "battlefield" && U.alive(x).length)) {
+                if (v.flags.bsTestedPhase === g.phaseKey()) continue;
+                v.flags.bsTestedPhase = g.phaseKey();
+                await bsTest(g, v, eff.stratagem, -1);
+              }
+            };
+            game.on("startOfCommand", fn);
+            eff.undo.push(() => {
+              on = false;
+            });
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31869,6 +31886,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, desperate escape tests taken for models in your unit are automatically passed and your unit does not suffer mortal wounds from the lithe killers detachment rule\.$/i, () => [{ k: "unit.flag", flag: "desperateAuto" }, { k: "unit.flag", flag: "baNoLitheMW" }]);
       add(/^until the end of the phase, desperate escape tests taken for models in your unit are automatically passed, and each time your unit makes a normal, advance or fall back move, models in your unit can move through other models as if they were not there\.$/i, () => [{ k: "unit.flag", flag: "desperateAuto" }, { k: "unit.flag", flag: "baPassModels", val: () => true }]);
       add(/^until the end of the phase, improve the armour penetration characteristic of splinter cannons, splinter rifles and splinter pistols equipped by models in your unit by 1\.$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { fn: (g, a, m, t, w) => !!w && /splinter (cannon|rifle|pistol)/i.test(String(w.name || "")) } }]);
+      add(/^in your opponent['’]s next command phase, each enemy unit on the battlefield must take a battle-shock test, subtracting 1 from the result\.$/i, () => [{ k: "pd.arm" }]);
+      add(/^this stratagem cannot cause a unit to take two battle-shock tests in the same phase\.$/i, () => []);
+      add(/^until the end of the phase, each time a model in one of your units makes an attack that targets that enemy unit, improve the armour penetration characteristic of that attack by 1\.$/i, () => [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, onlySel: true }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

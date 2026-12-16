@@ -1932,6 +1932,9 @@ async function applyAsync(game, eff) {
     if (op.k === 'gi.move') {   // Gleeful Invasion: movimiento Normal o Fall Back de hasta D6"
       if (u.location !== 'battlefield' || !U.alive(u).length) continue; const mx = game.dice.d6(), type = game.engaged(u) ? 'fallback' : 'normal';
       await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento ${type === 'normal' ? 'Normal' : 'de retirada'} de hasta ${mx}" (D6).`, p); await game.runMove(u, p, type, { maxFor: () => mx, passMVEnemies: false }, {}); continue; }
+    if (op.k === 'pd.arm') {   // Pervasive Dread: en la siguiente Command phase del rival, cada unidad enemiga en el campo hace un test de Battle-shock (−1)
+      let on = true; const fn = async (g, pl) => { if (!on || pl === p) return; on = false; for (const v of g.units.filter(x => x.owner === pl && x.location === 'battlefield' && U.alive(x).length)) { if (v.flags.bsTestedPhase === g.phaseKey()) continue; v.flags.bsTestedPhase = g.phaseKey(); await bsTest(g, v, eff.stratagem, -1); } };
+      game.on('startOfCommand', fn); eff.undo.push(() => { on = false; }); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3031,6 +3034,9 @@ add(/^if your unit has the \[?battleline\]? keyword, those weapons have the \[?s
 add(/^until the end of the phase, desperate escape tests taken for models in your unit are automatically passed and your unit does not suffer mortal wounds from the lithe killers detachment rule\.$/i, () => [{ k: 'unit.flag', flag: 'desperateAuto' }, { k: 'unit.flag', flag: 'baNoLitheMW' }]);   // Soporific Scent (BA)
 add(/^until the end of the phase, desperate escape tests taken for models in your unit are automatically passed, and each time your unit makes a normal, advance or fall back move, models in your unit can move through other models as if they were not there\.$/i, () => [{ k: 'unit.flag', flag: 'desperateAuto' }, { k: 'unit.flag', flag: 'baPassModels', val: () => true }]);   // Acrobatic Leaps (BA)
 add(/^until the end of the phase, improve the armour penetration characteristic of splinter cannons, splinter rifles and splinter pistols equipped by models in your unit by 1\.$/i, () => [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { fn: (g, a, m, t, w) => !!w && /splinter (cannon|rifle|pistol)/i.test(String(w.name || '')) } }]);   // Deckplate Sweepers (BA)
+add(/^in your opponent['’]s next command phase, each enemy unit on the battlefield must take a battle-shock test, subtracting 1 from the result\.$/i, () => [{ k: 'pd.arm' }]);   // Pervasive Dread (BA)
+add(/^this stratagem cannot cause a unit to take two battle-shock tests in the same phase\.$/i, () => []);
+add(/^until the end of the phase, each time a model in one of your units makes an attack that targets that enemy unit, improve the armour penetration characteristic of that attack by 1\.$/i, () => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: 1, onlySel: true }]);   // Ammo Rations (BA): solo la unidad objetivo del stratagem
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
