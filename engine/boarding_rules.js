@@ -79,7 +79,7 @@ reg('Unstoppable Swarm', { install(g, p) {   // modelos de unidades TYRANIDS pue
 reg('Lithe Killers', { install(g, p) {   // atraviesan cualquier modelo; por cada modelo SLAANESH que atraviesa enemigos: D6, 1-2 → 1 herida mortal a su unidad
   g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => allKw(x, 'SLAANESH', 'INFANTRY', 'LEGIONES DAEMONICA'))) u.flags.baPassModels = () => true; });
   g.on('unitMoved', async (gg, u, type) => { if (u.owner !== p || !u.flags.baPassModels || !['normal', 'advance', 'fallback'].includes(type) || !allKw(u, 'SLAANESH', 'INFANTRY', 'LEGIONES DAEMONICA')) return;
-    const n = u.flags.baThruEnemy || 0; u.flags.baThruEnemy = 0; let mw = 0, rolls = []; for (let i = 0; i < n; i++) { const r = gg.dice.d6(); rolls.push(r); if (r <= 2) mw++; }
+    const n = u.flags.baThruEnemy || 0; u.flags.baThruEnemy = 0; let mw = 0, rolls = []; for (let i = 0; i < n; i++) { const r = gg.dice.d6(); rolls.push(r); if (r <= 2) mw++; } if (u.flags.baNoLitheMW) mw = 0;   // Soporific Scent
     if (n) { await gg.notify(`Lithe Killers: ${u.name} atraviesa modelos enemigos con ${n} modelo(s); tiradas ${rolls.join(',')} → ${mw} herida(s) mortal(es).`, p); if (mw) { await require('./attack').mortalWoundsA(gg.ctx(), u, mw); await gg.flushDestroyed(); } } }); } });
 
 // ---- Lote 6 ----

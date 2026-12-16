@@ -1911,6 +1911,7 @@ function parseEnhancement(text) {
 ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras de destacamento (texto literal Wahapedia)
   [/^add (\d)["”″] to your unit['’]s move characteristic\.?$/i, m => [{ k: 'bearer.M', n: +m[1] }]],
   [/^add (\d+) to the bearers? wounds characteristic\.?$/i, m => [{ k: 'bearer.W', n: +m[1] }]],
+  [/^you can re-roll advance and charge rolls made for (?:the bearer|your unit), and (?:the bearer|your unit) is eligible to declare a charge in a turn in which it advanced\.?$/i, () => [{ k: 'unit.advReroll' }, { k: 'unit.flag', flag: 'rrCharge' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }]],   // Frenzied
   [/^enemy units cannot fire overwatch at your unit\.?$/i, () => [{ k: 'unit.flag', flag: 'baNoOverwatchAt', val: true }]],
   [/^each time your unit makes an attack, re-roll a hit roll of 1, re-roll a wound roll of 1 and re-roll a damage roll of 1\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'damage', v: 1 }]],
   [/^each time your unit makes a melee attack, a critical wound is scored on an unmodified wound roll of 5\+\.?$/i, () => [{ k: 'atk.crit', scope: 'melee', what: 'wound', n: 5 }]]

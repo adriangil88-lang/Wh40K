@@ -31866,6 +31866,9 @@ ${rows.join("\n")}`, player);
       add(/^roll one d6: on a 2\+, until the end of the turn, enemy units cannot fire overwatch at your unit\.$/i, () => [{ k: "va.roll" }]);
       add(/^your unit can make a normal or fall back move of up to d6["”″]\.$/i, () => [{ k: "gi.move" }]);
       add(/^if your unit has the \[?battleline\]? keyword, those weapons have the \[?sustained hits 2\]? ability instead\.$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 2", cond: { fn: (g, a, m) => !!m && U.unitKeywords(m.unit).has("BATTLELINE") } }]);
+      add(/^until the end of the phase, desperate escape tests taken for models in your unit are automatically passed and your unit does not suffer mortal wounds from the lithe killers detachment rule\.$/i, () => [{ k: "unit.flag", flag: "desperateAuto" }, { k: "unit.flag", flag: "baNoLitheMW" }]);
+      add(/^until the end of the phase, desperate escape tests taken for models in your unit are automatically passed, and each time your unit makes a normal, advance or fall back move, models in your unit can move through other models as if they were not there\.$/i, () => [{ k: "unit.flag", flag: "desperateAuto" }, { k: "unit.flag", flag: "baPassModels", val: () => true }]);
+      add(/^until the end of the phase, improve the armour penetration characteristic of splinter cannons, splinter rifles and splinter pistols equipped by models in your unit by 1\.$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { fn: (g, a, m, t, w) => !!w && /splinter (cannon|rifle|pistol)/i.test(String(w.name || "")) } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -58194,6 +58197,8 @@ Change first paragraph to:
         // Boarding Actions 11e: mejoras de destacamento (texto literal Wahapedia)
         [/^add (\d)["”″] to your unit['’]s move characteristic\.?$/i, (m) => [{ k: "bearer.M", n: +m[1] }]],
         [/^add (\d+) to the bearers? wounds characteristic\.?$/i, (m) => [{ k: "bearer.W", n: +m[1] }]],
+        [/^you can re-roll advance and charge rolls made for (?:the bearer|your unit), and (?:the bearer|your unit) is eligible to declare a charge in a turn in which it advanced\.?$/i, () => [{ k: "unit.advReroll" }, { k: "unit.flag", flag: "rrCharge" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }]],
+        // Frenzied
         [/^enemy units cannot fire overwatch at your unit\.?$/i, () => [{ k: "unit.flag", flag: "baNoOverwatchAt", val: true }]],
         [/^each time your unit makes an attack, re-roll a hit roll of 1, re-roll a wound roll of 1 and re-roll a damage roll of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 }, { k: "atk.rr", scope: "all", what: "damage", v: 1 }]],
         [/^each time your unit makes a melee attack, a critical wound is scored on an unmodified wound roll of 5\+\.?$/i, () => [{ k: "atk.crit", scope: "melee", what: "wound", n: 5 }]]
@@ -61824,6 +61829,7 @@ Change first paragraph to:
             rolls.push(r);
             if (r <= 2) mw++;
           }
+          if (u.flags.baNoLitheMW) mw = 0;
           if (n) {
             await gg.notify(`Lithe Killers: ${u.name} atraviesa modelos enemigos con ${n} modelo(s); tiradas ${rolls.join(",")} \u2192 ${mw} herida(s) mortal(es).`, p);
             if (mw) {
