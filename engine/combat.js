@@ -32,6 +32,7 @@ P.targetError = function (u, m, w, target, ctxShoot) {
     if (u.flags.engTarget === target && !isMelee(w)) { if (hasAb(w, 'BLAST') && !blastOk) return 'BLAST no puede apuntar a una unidad enganchada'; return null; }   // Acceptable Losses
     if (ownEng && ctxShoot.kind === 'closequarters') { if (hasAb(w, 'BLAST') && !blastOk) return 'BLAST no puede apuntar a una unidad enganchada'; return null; }
     if (mvTarget) { if (hasAb(w, 'BLAST') && !blastOk) return 'BLAST no puede apuntar a un MONSTER/VEHICLE enganchado'; return null; } // 17.03
+    if (u.flags.baLivingFlame && !isMelee(w) && !hasAb(w, 'BLAST') && this.engagedWith(target).some(x => x !== u && x.owner === u.owner && U.unitKeywords(x).has('TZEENTCH') && U.unitKeywords(x).has('LEGIONES DAEMONICA'))) return null;   // BA Living Flame
     if (u.flags.lineOfFire && !isMelee(w) && !hasAb(w, 'BLAST') && U.alive(target).some(t => G.hdist(m, t) <= u.flags.lineOfFire + 1e-9)) return null;   // Line of Fire
     return 'El objetivo está enganchado';
   }

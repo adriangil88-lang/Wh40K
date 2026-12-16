@@ -166,7 +166,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.kw || U.unitHas(u, b.kw)) && (!b.when || b.when()) && (b.models ? b.models() : U.alive(b.unit)).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
   const each0 = each; const each2 = m => banned(m) || each0(m);
   const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
-  let baMode = null; if (baZ && opts.baForceDeep) baMode = 'deep'; else if (baZ) { const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some(z => !this.boardingZoneOccupied(z));
+  let baMode = null; if (baZ && opts.baForceDeep) baMode = 'deep'; else if (baZ && opts.baForceEZ) baMode = 'ez'; else if (baZ) { const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some(z => !this.boardingZoneOccupied(z));
     baMode = dsOK && freeEZ ? ((await this.ask('boardingIngressMode', p, { unit: u, options: ['ez', 'deep'] }, () => 'ez')) === 'deep' ? 'deep' : 'ez') : (dsOK ? 'deep' : 'ez'); }
   const baDeep = baMode === 'deep';
   if (baZ && !baDeep) opts = { ...opts, each: () => null, whollyFn: () => true, ez: true };   // las restricciones de distancia no impiden colocar en una Entry Zone

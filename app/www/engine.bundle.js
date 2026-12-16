@@ -6305,6 +6305,7 @@ var WH40K = (() => {
             rl.push(r);
             if (r < fnp) lost++;
           }
+          if (ctx.game && ctx.game.baFnpSucc) ctx.game.baFnpSucc(m, n - lost);
           const TR = ctx.game && ctx.game.atkTrace;
           if (TR) TR.push({ t: "fnp", fnp, rolls: rl, lost, n, mortal, tu: m.unit });
         }
@@ -61995,6 +61996,119 @@ Change first paragraph to:
           if (ok) await gg.notify(`Pre-Emptive Strike: ${u.name} llega por Deep Strike y no es elegible para declarar cargas este turno.`, p);
         });
       } });
+      reg("Living Flame", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => allKw(x, "TZEENTCH", "LEGIONES DAEMONICA"))) {
+            u.flags.baLivingFlame = true;
+            D.mkEff(gg, p, "Living Flame", u, [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { fn: (g3, a, m, t) => !!t && g3.engagedWith(t).some((x) => x.owner === p) } }], "battle");
+          }
+        });
+      } });
+      reg("Transdimensional Reinforcement", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (hasFaction(u, "Reanimation Protocols")) {
+          BD.loseAbility(u, "Reanimation Protocols");
+          if (!kw(u, "CHARACTER")) u.flags.baTransdim = { used: false };
+        }
+        const request = async (gg, u, why) => {
+          const t = u.flags.baTransdim;
+          if (!t || t.used) return;
+          t.used = true;
+          const dead = u.models.filter((m) => m.destroyed);
+          if (!dead.length) return;
+          const rolls = dead.map(() => gg.dice.d6()), n = rolls.filter((x) => x >= 5).length;
+          await gg.notify(`Transdimensional Reinforcement (${why}): ${u.name} tira ${rolls.join(", ")} \u2192 ${n} modelo(s) devuelto(s).`, p);
+          if (!n) return;
+          const wasDestroyed = !!u.destroyed || !U.alive(u).length, prev = U.alive(u).map((m) => ({ m, x: m.x, y: m.y, on: m.onBattlefield })), back = dead.slice(0, n);
+          for (const m of back) {
+            m.destroyed = false;
+            m.wounds = m.prof.W;
+            m.pendingRemoval = false;
+            m.onBattlefield = false;
+          }
+          const prevLoc = u.location;
+          if (wasDestroyed) u.destroyed = false;
+          if (!gg.units.includes(u)) gg.units.push(u);
+          const keep = wasDestroyed ? [] : prev.map((x) => x.m);
+          if (!wasDestroyed) for (const x of prev) x.m.onBattlefield = false;
+          u.location = "reserves";
+          const ok = await gg.ingressMove(u, p, { baForceEZ: true });
+          if (!ok) {
+            for (const m of back) {
+              m.destroyed = true;
+              m.wounds = 0;
+              m.onBattlefield = false;
+            }
+            for (const x of prev) {
+              x.m.x = x.x;
+              x.m.y = x.y;
+              x.m.onBattlefield = x.on;
+            }
+            u.location = prevLoc;
+            if (wasDestroyed) u.destroyed = true;
+            await gg.notify(`Transdimensional Reinforcement: no se pudo colocar a ${u.name} en una Entry Zone; permanece destruida/sin cambios.`, p);
+          }
+        };
+        g.on("unitDestroyed", async (gg, u) => {
+          if (u.owner === p && u.flags.baTransdim && !u.flags.baTransdim.used) await request(gg, u, "unidad destruida");
+        });
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p) return;
+          for (const u of ownerUnits(gg, p)) {
+            const t = u.flags.baTransdim;
+            if (!t || t.used || u.location !== "battlefield" || !U.alive(u).length || !u.models.some((m) => m.destroyed)) continue;
+            if ((await choose(gg, p, ["No solicitar", "Solicitar refuerzo"], `Transdimensional Reinforcement: ${u.name} (una vez por batalla)`)).startsWith("Solicitar")) await request(gg, u, "fase de Mando");
+          }
+        });
+      } });
+      reg("Regenerative Agony", { install(g, p) {
+        let key = null, cnt = 0, paid = false;
+        const roundDone = /* @__PURE__ */ new Set();
+        const prev = g.baFnpSucc;
+        g.baFnpSucc = (m, k) => {
+          if (prev) prev(m, k);
+          const u = m && m.unit;
+          if (!u || u.owner !== p || !kw(u, "HAEMONCULUS COVENS") || !(k > 0)) return;
+          const pk = g.phaseKey();
+          if (key !== pk) {
+            key = pk;
+            cnt = 0;
+            paid = false;
+          }
+          cnt += k;
+          if (cnt >= 4 && !paid) {
+            paid = true;
+            const pl = g.players[p];
+            pl.res = pl.res || {};
+            pl.res.PAIN = (pl.res.PAIN || 0) + 1;
+            g.notify(`Regenerative Agony: 4 o m\xE1s tiradas de Feel No Pain superadas en esta fase \u2192 ganas 1 Pain token.`, p);
+          }
+        };
+        g.on("unitEmpowered", async (gg, u) => {
+          if (u.owner !== p || !kw(u, "HAEMONCULUS COVENS") || roundDone.has(gg.round)) return;
+          roundDone.add(gg.round);
+          const r = gg.dice.d6();
+          await gg.notify(`Regenerative Agony: D6 = ${r} para ${u.name}${r === 1 ? " \u2192 sin efecto" : ""}.`, p);
+          if (r === 1) return;
+          const wracks = kw(u, "WRACKS"), heal = r === 6 ? 2 : 1, hurt = U.alive(u).filter((m) => m.wounds < m.prof.W), dead = u.models.filter((m) => m.destroyed);
+          if (wracks && dead.length) {
+            const m = dead[0], pos = require_effects().returnSlot(gg, u, m);
+            if (pos) {
+              m.x = pos.x;
+              m.y = pos.y;
+              m.destroyed = false;
+              m.wounds = m.prof.W;
+              m.onBattlefield = true;
+              m.pendingRemoval = false;
+              await gg.notify(`Regenerative Agony: vuelve un modelo destruido de ${u.name} con todas sus heridas.`, p);
+            }
+          } else if (!wracks && hurt.length) {
+            const m = hurt[0];
+            const h = Math.min(heal, m.prof.W - m.wounds);
+            m.wounds += h;
+            await gg.notify(`Regenerative Agony: un modelo de ${u.name} recupera ${h} herida(s).`, p);
+          }
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -65609,6 +65723,7 @@ Change first paragraph to:
         const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
         let baMode = null;
         if (baZ && opts.baForceDeep) baMode = "deep";
+        else if (baZ && opts.baForceEZ) baMode = "ez";
         else if (baZ) {
           const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some((z) => !this.boardingZoneOccupied(z));
           baMode = dsOK && freeEZ ? await this.ask("boardingIngressMode", p, { unit: u, options: ["ez", "deep"] }, () => "ez") === "deep" ? "deep" : "ez" : dsOK ? "deep" : "ez";
@@ -65788,6 +65903,7 @@ Change first paragraph to:
             if (hasAb(w, "BLAST") && !blastOk) return "BLAST no puede apuntar a un MONSTER/VEHICLE enganchado";
             return null;
           }
+          if (u.flags.baLivingFlame && !isMelee(w) && !hasAb(w, "BLAST") && this.engagedWith(target).some((x) => x !== u && x.owner === u.owner && U.unitKeywords(x).has("TZEENTCH") && U.unitKeywords(x).has("LEGIONES DAEMONICA"))) return null;
           if (u.flags.lineOfFire && !isMelee(w) && !hasAb(w, "BLAST") && U.alive(target).some((t) => G.hdist(m, t) <= u.flags.lineOfFire + 1e-9)) return null;
           return "El objetivo est\xE1 enganchado";
         }
