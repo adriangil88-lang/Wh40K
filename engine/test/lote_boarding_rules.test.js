@@ -233,3 +233,9 @@ console.log('lote 52 ok');
   console.log('lote 53 ok'); }
 // lote 54: Hypersurge Gland (bespoke registrada)
 console.log('lote 54 ok');
+// lote 55: Seeping Corrosion (parseo + ventana hatchway.attempt)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^SEEPING CORROSION$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'sc.mw') || !r.ops.some(o => o.k === 'sc.rr')) throw new Error('Seeping Corrosion sin parsear'); n++; }
+  if (n !== 1) throw new Error('Seeping Corrosion no encontrada');
+  if (!/hatchway\.attempt/.test(require('fs').readFileSync(require('path').join(__dirname, '../strat_catalog.js'), 'utf8'))) throw new Error('ventana hatchway.attempt sin registrar');
+  console.log('lote 55 ok'); }

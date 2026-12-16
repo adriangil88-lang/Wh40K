@@ -260,10 +260,12 @@ function install(P, T) {
     const sc = this.scenario, opp = 1 - p;
     const blockers = opts.explicit ? [] : this.units.filter(e => e.owner === opp && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(m => dist(m, h) <= 1 + 1e-9) && U.alive(e).some(m => U.alive(u).some(o => opposite(m, o, h))));
     let prevented = false;
+    if (!h.open && !opts.explicit) await this.offerStratagemWindow('hatchway.attempt', p, { unit: u, hatchway: h, active: p });   // Seeping Corrosion: «attempts to open a Hatchway»
     if (this.baHatchRoll && !(await this.baHatchRoll(u, h, p))) return false;
     if (blockers.length) { const c = await this.ask('preventHatchway', opp, { hatch: h, units: blockers }, () => blockers[0]);
       if (c && blockers.includes(c)) { let a, b; do { a = this.dice.d6() + toughness(u) + ((this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u)) || 0); b = this.dice.d6() + toughness(c) + ((this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c)) || 0); } while (a === b);
-        await this.notify(`Hatchway ${h.id || ''}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p); prevented = b > a; } }
+        await this.notify(`Hatchway ${h.id || ''}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p); if (a < b && this.baHatchReroll && this.baHatchReroll[p] && this.baHatchReroll[p].h === h && this.baHatchReroll[p].turn === this.turn) { const yes = await this.ask('selectAbilityMode', p, { options: ['No repetir', 'Repetir mi resultado'], reason: 'Seeping Corrosion: repetir tu resultado en la tirada enfrentada' }, () => 'Repetir mi resultado'); if (String(yes).startsWith('Repetir')) { const a2 = this.dice.d6() + toughness(u) + ((this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u)) || 0); await this.notify(`Seeping Corrosion: ${u.name} repite su resultado: ${a} → ${a2}.`, p); a = a2; while (a === b) { a = this.dice.d6() + toughness(u) + ((this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u)) || 0); b = this.dice.d6() + toughness(c) + ((this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c)) || 0); } } }
+        prevented = b > a; } }
     if (prevented) { await this.notify(`Hatchway ${h.id || ''}: ${u.name} no consigue operarlo.`, p); return false; }
     return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
   };

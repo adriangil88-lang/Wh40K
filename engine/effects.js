@@ -1988,6 +1988,12 @@ async function applyAsync(game, eff) {
       const B = require('./boarding'), prevH = u.flags.baHuntFn, prevB = u.flags.baBreak; u.flags.baBreak = { h: null };
       u.flags.baHuntFn = e2 => (prevH ? prevH(e2) : false) || (U.alive(e2).length > 0 && (game.scenario.hatchways || []).some(h => !h.open && U.alive(e2).every(t => B.dist(t, h) <= 1 + 1e-9) && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, h)))));
       eff.undo.push(() => { u.flags.baHuntFn = prevH; u.flags.baBreak = prevB; }); await game.notify(`${eff.stratagem}: ${u.name} puede atravesar un Hatchway cerrado (quedará abierto para siempre).`, p); continue; }
+    if (op.k === 'sc.mw') {   // Seeping Corrosion: enemigo a ≤1" y al otro lado del Hatchway; D6: 2-4 → 1 mortal; 5+ → 2
+      const B = require('./boarding'), h = cx && cx.hatchway; const pool = game.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && h && U.alive(e).some(m => B.dist(m, h) <= 1 + 1e-9) && U.alive(e).some(m => U.alive(u).some(o => B.opposite(m, o, h))));
+      if (!pool.length) { await game.notify(`${eff.stratagem}: no hay unidades enemigas a ≤1" y al otro lado del Hatchway.`, p); continue; }
+      const t0 = pool.length > 1 ? await game.ask('selectEnemyUnit', p, { options: pool, reason: eff.stratagem }, () => pool[0]) : pool[0], tg = pool.includes(t0) ? t0 : pool[0]; const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0;
+      await game.notify(`${eff.stratagem}: D6 = ${r} → ${tg.name} sufre ${n} herida(s) mortal(es).`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), tg, n); await game.flushDestroyed(); } continue; }
+    if (op.k === 'sc.rr') { if (!cx || !cx.hatchway) continue; (game.baHatchReroll ||= {})[p] = { h: cx.hatchway, turn: game.turn }; eff.undo.push(() => { if (game.baHatchReroll && game.baHatchReroll[p] && game.baHatchReroll[p].h === cx.hatchway) delete game.baHatchReroll[p]; }); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3122,6 +3128,8 @@ add(/^until the end of the phase, your unit can declare a charge that includes o
 add(/^until the end of the phase, when making ?a normal, advance or charge move, your unit can move through a single closed hatchway as if it was open\.$/i, () => [{ k: 'brute.arm' }]);   // Unstoppable Brutes (BA)
 add(/^when doing so, that hatchway is opened and cannot be closed for the rest of the battle\.$/i, () => []);
 add(/^this can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1["”″] of that hatchway and wholly on the opposite side of it from your unit\.$/i, () => []);
+add(/^select one enemy unit within 1["”″] of your unit and on the opposite side of that hatchway from your unit, and roll one d6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.$/i, () => [{ k: 'sc.mw' }]);   // Seeping Corrosion (BA)
+add(/^until the end of the phase, if an enemy unit attempts to prevent that hatchway from being opened, when rolling off, you can re-roll your result\.$/i, () => [{ k: 'sc.rr' }]);
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

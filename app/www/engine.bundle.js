@@ -29650,6 +29650,30 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${u.name} puede atravesar un Hatchway cerrado (quedar\xE1 abierto para siempre).`, p);
             continue;
           }
+          if (op.k === "sc.mw") {
+            const B = require_boarding(), h = cx && cx.hatchway;
+            const pool = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && h && U.alive(e).some((m) => B.dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => B.opposite(m, o, h))));
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: no hay unidades enemigas a \u22641" y al otro lado del Hatchway.`, p);
+              continue;
+            }
+            const t0 = pool.length > 1 ? await game.ask("selectEnemyUnit", p, { options: pool, reason: eff.stratagem }, () => pool[0]) : pool[0], tg = pool.includes(t0) ? t0 : pool[0];
+            const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0;
+            await game.notify(`${eff.stratagem}: D6 = ${r} \u2192 ${tg.name} sufre ${n} herida(s) mortal(es).`, p);
+            if (n) {
+              await require_attack().mortalWoundsA(game.ctx(), tg, n);
+              await game.flushDestroyed();
+            }
+            continue;
+          }
+          if (op.k === "sc.rr") {
+            if (!cx || !cx.hatchway) continue;
+            (game.baHatchReroll ||= {})[p] = { h: cx.hatchway, turn: game.turn };
+            eff.undo.push(() => {
+              if (game.baHatchReroll && game.baHatchReroll[p] && game.baHatchReroll[p].h === cx.hatchway) delete game.baHatchReroll[p];
+            });
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32130,6 +32154,8 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, when making ?a normal, advance or charge move, your unit can move through a single closed hatchway as if it was open\.$/i, () => [{ k: "brute.arm" }]);
       add(/^when doing so, that hatchway is opened and cannot be closed for the rest of the battle\.$/i, () => []);
       add(/^this can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1["”″] of that hatchway and wholly on the opposite side of it from your unit\.$/i, () => []);
+      add(/^select one enemy unit within 1["”″] of your unit and on the opposite side of that hatchway from your unit, and roll one d6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.$/i, () => [{ k: "sc.mw" }]);
+      add(/^until the end of the phase, if an enemy unit attempts to prevent that hatchway from being opened, when rolling off, you can re-roll your result\.$/i, () => [{ k: "sc.rr" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -63430,6 +63456,7 @@ Change first paragraph to:
           const sc = this.scenario, opp = 1 - p;
           const blockers = opts.explicit ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
           let prevented = false;
+          if (!h.open && !opts.explicit) await this.offerStratagemWindow("hatchway.attempt", p, { unit: u, hatchway: h, active: p });
           if (this.baHatchRoll && !await this.baHatchRoll(u, h, p)) return false;
           if (blockers.length) {
             const c = await this.ask("preventHatchway", opp, { hatch: h, units: blockers }, () => blockers[0]);
@@ -63440,6 +63467,18 @@ Change first paragraph to:
                 b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
               } while (a === b);
               await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
+              if (a < b && this.baHatchReroll && this.baHatchReroll[p] && this.baHatchReroll[p].h === h && this.baHatchReroll[p].turn === this.turn) {
+                const yes = await this.ask("selectAbilityMode", p, { options: ["No repetir", "Repetir mi resultado"], reason: "Seeping Corrosion: repetir tu resultado en la tirada enfrentada" }, () => "Repetir mi resultado");
+                if (String(yes).startsWith("Repetir")) {
+                  const a2 = this.dice.d6() + toughness(u) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
+                  await this.notify(`Seeping Corrosion: ${u.name} repite su resultado: ${a} \u2192 ${a2}.`, p);
+                  a = a2;
+                  while (a === b) {
+                    a = this.dice.d6() + toughness(u) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
+                    b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
+                  }
+                }
+              }
               prevented = b > a;
             }
           }
@@ -64370,6 +64409,7 @@ Change first paragraph to:
         if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
+        if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ["hatchway.attempt"];
         if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
@@ -64550,6 +64590,10 @@ Change first paragraph to:
                   if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || U.modelKw(dm).includes("TITANIC") || U.unitKeywords(dm.unit).has("TITANIC")) return [];
                   const G3 = require_geom();
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && U.unitKeywords(x).has("CHARACTER") && U.alive(x).some((o) => G3.hdist(dm, o) <= 18 + 1e-9));
+                }
+                if (NMo === "SEEPING CORROSION") {
+                  const cu = ctx.unit, kw = cu && U.unitKeywords(cu);
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && !ctx.hatchway.open && kw.has("DEATH GUARD") && !kw.has("CULTISTS") && !kw.has("POXWALKERS") ? [cu] : [];
                 }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;
