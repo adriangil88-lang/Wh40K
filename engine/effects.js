@@ -10,6 +10,7 @@ function durationOf(s) {
   if (/until the end of the battle/i.test(s)) return 'battle';
   if (/until the end of the battle round/i.test(s)) return 'round';
   if (/until the end of your opponent['’]s next turn/i.test(s)) return 'endOppTurn';
+  if (/until the end of your next \[?command phase/i.test(s)) return 'endNextCommand';   // hasta el FINAL de tu próxima Command phase
   if (/until the start of your next (?:command phase|turn)/i.test(s)) return 'nextCommand';
   if (/until the start of the next command phase/i.test(s)) return 'nextAnyCommand';   // la siguiente fase de Mando de cualquiera de los dos jugadores
   if (/until the end of the turn|until the end of your next \[?fight phase|eligible to shoot and declare a charge this turn/i.test(s)) return 'turn';   // tu siguiente fase de Combate es del mismo turno
@@ -1361,6 +1362,7 @@ function expire0(game, when, player) {   // when: 'phase' | 'turn' | 'round' | '
     if (when === 'nextShoot') { if (e.duration === 'nextShoot' && e.player === player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'endOppTurn') { if (e.duration === 'endOppTurn' && e.player !== player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'nextAnyCommand') { if (e.duration === 'nextAnyCommand' && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
+    if (when === 'endNextCommand') { if (e.duration === 'endNextCommand' && e.player === player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'nextCommand') { if (e.duration === 'nextCommand' && e.player === player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (e.duration === when || (when === 'turn' && e.duration === 'phase') || (when === 'round' && ['turn', 'phase'].includes(e.duration))) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; }
   }
@@ -3067,6 +3069,7 @@ add(/^your unit can make an advance move\.$/i, () => [{ k: 'ad.move' }]);   // E
 add(/^in addition, after your unit has shot this phase, if it is within 1["”″] of an open hatchway and is not within engagement range of one or more enemy units, you can close that hatchway\.$/i, () => [{ k: 'iw.hook' }]);   // Integrative Withdrawal (BA)
 add(/^if that enemy unit is within 9["”″] of and visible to your unit, roll one d6: on a 2-5, that enemy unit suffers 1 \[?mortal wound\]?; on a 6, that enemy unit suffers 2 \[?mortal wounds\]?\.$/i, () => [{ k: 'ra.mw' }]);   // Rapid Ambush (BA)
 add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: 'ra.move' }]);
+add(/^until the end of your next \[?command phase\]?, add (\d) to the objective control characteristic of models in your unit\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);   // Tower of Strength (BA): duración 'endNextCommand'
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

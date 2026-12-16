@@ -24999,6 +24999,7 @@ ${rows.join("\n")}`, player);
         if (/until the end of the battle/i.test(s)) return "battle";
         if (/until the end of the battle round/i.test(s)) return "round";
         if (/until the end of your opponent['’]s next turn/i.test(s)) return "endOppTurn";
+        if (/until the end of your next \[?command phase/i.test(s)) return "endNextCommand";
         if (/until the start of your next (?:command phase|turn)/i.test(s)) return "nextCommand";
         if (/until the start of the next command phase/i.test(s)) return "nextAnyCommand";
         if (/until the end of the turn|until the end of your next \[?fight phase|eligible to shoot and declare a charge this turn/i.test(s)) return "turn";
@@ -27439,6 +27440,13 @@ ${rows.join("\n")}`, player);
           }
           if (when === "nextAnyCommand") {
             if (e.duration === "nextAnyCommand" && e.turn !== game.turn) {
+              e.undo.slice().reverse().forEach((f) => f());
+              e.ended = true;
+            }
+            continue;
+          }
+          if (when === "endNextCommand") {
+            if (e.duration === "endNextCommand" && e.player === player && e.turn !== game.turn) {
               e.undo.slice().reverse().forEach((f) => f());
               e.ended = true;
             }
@@ -31976,6 +31984,7 @@ ${rows.join("\n")}`, player);
       add(/^in addition, after your unit has shot this phase, if it is within 1["”″] of an open hatchway and is not within engagement range of one or more enemy units, you can close that hatchway\.$/i, () => [{ k: "iw.hook" }]);
       add(/^if that enemy unit is within 9["”″] of and visible to your unit, roll one d6: on a 2-5, that enemy unit suffers 1 \[?mortal wound\]?; on a 6, that enemy unit suffers 2 \[?mortal wounds\]?\.$/i, () => [{ k: "ra.mw" }]);
       add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: "ra.move" }]);
+      add(/^until the end of your next \[?command phase\]?, add (\d) to the objective control characteristic of models in your unit\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -65435,6 +65444,7 @@ Change first paragraph to:
             await this.trigger("endOfPhase", ph, p);
             await require_effects().processEndGains(this);
             require_effects().expire(this, "phase");
+            if (ph === "command") require_effects().expire(this, "endNextCommand", p);
             if (this.clearLingering) this.clearLingering();
             if (this.resolveDeferredDD) await this.resolveDeferredDD();
             this.updateObjectives();
