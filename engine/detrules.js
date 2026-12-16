@@ -2479,6 +2479,7 @@ ENH_BESP.push([/^seal of indomitability$/i, async (g, u, en, bm) => {   // una v
     mkEff(gg, p, en.name, u, [{ k: 'unit.inv', x: 3, models: [bm] }], 'phase'); await gg.notify(`${en.name}: ${bm.label || 'el portador'} tiene salvación invulnerable 3+ hasta el final de la fase.`, p); };
   g.on('targetsSelected', async (gg, att, targets) => { if ((targets || []).includes(u)) await ask(gg, att); });
   g.on('meleeTargeted', async (gg, att, tu) => { if (tu === u) await ask(gg, att); }); return null; }, norm('Terminator Assault')]);
+ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

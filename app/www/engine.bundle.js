@@ -31893,6 +31893,7 @@ ${rows.join("\n")}`, player);
         const G = require_geom();
         return !!m && !!t && U.alive(t).some((o) => G.hdist(m, o) <= 6 + 1e-9);
       } } }]);
+      add(/^in addition, until the end of the phase, each time you roll to determine the number of attacks made with a weapon equipped by a model in your unit, you can re-roll the result\.$/i, () => [{ k: "unit.flag", flag: "rrAttCountAll" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -60097,6 +60098,11 @@ Change first paragraph to:
         });
         return null;
       }, norm("Terminator Assault")]);
+      ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
+        bm.mods = bm.mods || {};
+        bm.mods.rrAttCountPsy = true;
+        return null;
+      }, norm("Chosen Cabal")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
@@ -66540,6 +66546,17 @@ Change first paragraph to:
             if (await this.ask("rerollAttackCount", un0.owner, { unit: un0, weapon: w, roll: n }, () => n < avg)) {
               const n2 = this.dice.expr(w.A);
               await this.notify(`Point-Blank Devastation: ${un0.name} repite el n\xFAmero de ataques de ${w.name}: ${n} \u2192 ${n2}.`, un0.owner);
+              n = n2;
+            }
+          }
+        }
+        {
+          const un0 = it.unit || it.model && it.model.unit, anyRr = un0 && un0.flags && un0.flags.rrAttCountAll, psyRr = it.model && it.model.mods && it.model.mods.rrAttCountPsy && require_weapons().has(w, "PSYCHIC").length > 0;
+          if ((anyRr || psyRr) && /d/i.test(String(w.A))) {
+            const dm = /d(\d)(?:\s*\+\s*(\d+))?/i.exec(String(w.A)), avg = dm ? (+dm[1] + 1) / 2 + (dm[2] ? +dm[2] : 0) : 3.5;
+            if (await this.ask("rerollAttackCount", un0.owner, { unit: un0, weapon: w, roll: n }, () => n < avg)) {
+              const n2 = this.dice.expr(w.A);
+              await this.notify(`${anyRr ? "Repel Boarders" : "Warp Mastery"}: ${un0.name} repite el n\xFAmero de ataques de ${w.name}: ${n} \u2192 ${n2}.`, un0.owner);
               n = n2;
             }
           }
