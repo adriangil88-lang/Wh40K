@@ -206,9 +206,12 @@ function install(game) {
     // «Before making a dice roll for a model or unit … with the Acts of Faith ability, if you have one or more dice in your Miracle dice pool, that unit can perform an Act of Faith… only a single dice can be substituted… Each unit can perform one Act of Faith per phase.»
     if (allHave(game, p, 'ADEPTA SORORITAS')) {
       const pl0 = game.players[p]; pl0.miracle = [];
-      const gainM = async (why, dead) => { let v = (why === 'inicio de turno' && game.units.some(f => f.owner === p && f.location === 'battlefield' && U.alive(f).length && f.flags.solemnProcession)) ? 6 : game.dice.d6();   // Solemn Procession: el dado del inicio de turno vale 6
+      const gainM = async (why, dead) => { if (why === 'inicio de turno' && game.baMinorMiracles && game.baMinorMiracles[p] && game.active !== p) return;   // BA «Minor Miracles»: solo en tu turno
+        let v = (why === 'inicio de turno' && game.units.some(f => f.owner === p && f.location === 'battlefield' && U.alive(f).length && f.flags.solemnProcession)) ? 6 : game.dice.d6();   // Solemn Procession: el dado del inicio de turno vale 6
         if (dead) { const G3 = require('./geom'); const lit = game.units.find(f => f.owner === p && f.location === 'battlefield' && U.alive(f).length && ((f.sheet && f.sheet.rules && f.sheet.rules.abilities) || []).some(x => /^litany of deeds$/i.test(x.name)) && (dead.models || []).some(dm => dm.x != null && U.alive(f).some(fm => G3.hdist(fm, dm) <= 12 + 1e-9)));
           if (lit && await game.ask('useUnitAbility', p, { unit: lit, ability: 'Litany Of Deeds', text: `Dado de milagro = ${v}: ¿repetir la tirada antes de añadirlo a la reserva?` }, () => v < 4)) { const v0 = v; v = game.dice.d6(); await game.notify(`Litany Of Deeds: repites el dado de milagro (${v0} → ${v}).`, p); } }
+         if (dead && game.baBloodyRedemption && game.baBloodyRedemption[p] && /^(ARCO-FLAGELLANTS|REPENTIA SQUAD)$/.test([...U.unitKeywords(dead)].find(k => /^(ARCO-FLAGELLANTS|REPENTIA SQUAD)$/.test(k)) || '') && game.baBloodyRedemption[p].turn !== game.turn) { game.baBloodyRedemption[p].turn = game.turn; v = 6; await game.notify('Bloody Redemption: el dado de milagro vale 6 (sin tirar).', p); }   // BA
+         if (game.baMinorMiracles && game.baMinorMiracles[p]) v = Math.min(6, v + 1);   // BA «Minor Miracles»: +1 al valor (máx. 6)
          pl0.miracle.push(v); await game.notify(`Acts of Faith: ganas 1 dado de milagro (${why}) con valor ${v}. Reserva: ${pl0.miracle.join(', ')}.`, p); };
       pl0.gainMiracle = gainM;
       game.on('startOfTurn', async () => { await gainM('inicio de turno'); });

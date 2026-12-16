@@ -10,7 +10,7 @@ const reg = (name, o) => { REG[norm(name)] = o; };
 const kw = (u, ...ks) => ks.some(k => U.unitKeywords(u).has(norm(k)));
 const allKw = (u, ...ks) => ks.every(k => U.unitKeywords(u).has(norm(k)));
 // regla que aplica ops permanentes a las unidades propias que cumplen `sel`
-const persistent = (name, sel, ops) => reg(name, { install(g, p) { g.on('startOfBattle', async gg => { for (const u of gg.units.filter(x => x.owner === p && sel(x))) D.mkEff(gg, p, name, u, ops.map(o => ({ ...o })), 'battle'); }); } });
+const persistent = (name, sel, ops) => reg(name, { install(g, p) { g.on('startOfBattle', async gg => { for (const u of gg.units.filter(x => x.owner === p && sel(x))) D.mkEff(gg, p, name, u, ops.map(o => ({ ...o })), 'battle'); }); } }) || REG[norm(name)];
 const ownerUnits = (g, p) => g.units.filter(u => u.owner === p && u.location !== 'destroyed');
 
 // ---- Lote 1: efectos persistentes ----
@@ -68,6 +68,13 @@ reg('Toxic Miasma', { install(g, p) {
   g.on('endOfPhase', async gg => { for (const f of gg._toxicUndo || []) f(); gg._toxicUndo = []; }); } });
 reg('Sacred Oath', { install(g, p) { let used = false; g.on('oathTargetChosen', async (gg, who) => { if (who !== p || used) return; if ((await choose(gg, p, ['No usar', 'Usar Sacred Oath (1 vez por batalla)'], 'Sacred Oath')) === 'No usar') return; used = true;
   for (const u of ownerUnits(gg, p).filter(x => kw(x, 'ADEPTUS ASTARTES'))) D.mkEff(gg, p, 'Sacred Oath', u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { oath: true } }], 'nextCommand'); await gg.notify('Sacred Oath: repites la tirada de herida contra tu objetivo de Oath of Moment hasta tu próxima fase de Mando.', p); }); } });
+
+// ---- Lote 5 ----
+reg('Minor Miracles', { install(g, p) { (g.baMinorMiracles ||= {})[p] = true; } });
+reg('Bloody Redemption', { install(g, p) { (g.baBloodyRedemption ||= {})[p] = { turn: -1 }; } });
+reg('Relentless Spread', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'DEATH GUARD'))) { let key = null, val = 3; Object.defineProperty(u.flags, 'consolDist', { configurable: true, enumerable: true, get() { const k = gg.turn + ':' + gg.phase; if (gg.phase !== 'fight') return undefined; if (key !== k) { key = k; val = 3 + gg.dice.expr('D3'); } return val; }, set(v) { Object.defineProperty(u.flags, 'consolDist', { value: v, writable: true, configurable: true, enumerable: true }); } }); } }); } });   // D3+3" en lugar de 3" (una tirada por fase y unidad). Pendiente: «mover en cualquier dirección» si no puede terminar en Engagement Range
+reg('Unstoppable Swarm', { install(g, p) { persistent('Unstoppable Swarm', u => kw(u, 'TYRANIDS'), [{ k: 'unit.moveThrough' }]).install(g, p); } });
+reg('Lithe Killers', { install(g, p) { persistent('Lithe Killers', u => allKw(u, 'SLAANESH', 'INFANTRY', 'LEGIONES DAEMONICA'), [{ k: 'unit.moveThrough' }]).install(g, p); } });
 
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;

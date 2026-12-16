@@ -32486,6 +32486,7 @@ ${rows.join("\n")}`, player);
             const pl0 = game.players[p];
             pl0.miracle = [];
             const gainM = async (why, dead) => {
+              if (why === "inicio de turno" && game.baMinorMiracles && game.baMinorMiracles[p] && game.active !== p) return;
               let v = why === "inicio de turno" && game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && f.flags.solemnProcession) ? 6 : game.dice.d6();
               if (dead) {
                 const G3 = require_geom();
@@ -32496,6 +32497,12 @@ ${rows.join("\n")}`, player);
                   await game.notify(`Litany Of Deeds: repites el dado de milagro (${v0} \u2192 ${v}).`, p);
                 }
               }
+              if (dead && game.baBloodyRedemption && game.baBloodyRedemption[p] && /^(ARCO-FLAGELLANTS|REPENTIA SQUAD)$/.test([...U.unitKeywords(dead)].find((k) => /^(ARCO-FLAGELLANTS|REPENTIA SQUAD)$/.test(k)) || "") && game.baBloodyRedemption[p].turn !== game.turn) {
+                game.baBloodyRedemption[p].turn = game.turn;
+                v = 6;
+                await game.notify("Bloody Redemption: el dado de milagro vale 6 (sin tirar).", p);
+              }
+              if (game.baMinorMiracles && game.baMinorMiracles[p]) v = Math.min(6, v + 1);
               pl0.miracle.push(v);
               await game.notify(`Acts of Faith: ganas 1 dado de milagro (${why}) con valor ${v}. Reserva: ${pl0.miracle.join(", ")}.`, p);
             };
@@ -61259,7 +61266,7 @@ Change first paragraph to:
         g.on("startOfBattle", async (gg) => {
           for (const u of gg.units.filter((x) => x.owner === p && sel(x))) D.mkEff(gg, p, name, u, ops.map((o) => ({ ...o })), "battle");
         });
-      } });
+      } }) || REG[norm(name)];
       var ownerUnits = (g, p) => g.units.filter((u) => u.owner === p && u.location !== "destroyed");
       persistent("Canticles of the Omnissiah", (u) => kw(u, "TECH-PRIEST", "ELECTRO-PRIESTS"), [{ k: "unit.advRollBonus", n: 1 }, { k: "unit.chargeMod", n: 1 }, { k: "unit.stat", stat: "Ld", n: -1 }]);
       persistent("Witchsight", (u) => kw(u, "THOUSAND SONS"), [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);
@@ -61413,6 +61420,36 @@ Change first paragraph to:
           for (const u of ownerUnits(gg, p).filter((x) => kw(x, "ADEPTUS ASTARTES"))) D.mkEff(gg, p, "Sacred Oath", u, [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { oath: true } }], "nextCommand");
           await gg.notify("Sacred Oath: repites la tirada de herida contra tu objetivo de Oath of Moment hasta tu pr\xF3xima fase de Mando.", p);
         });
+      } });
+      reg("Minor Miracles", { install(g, p) {
+        (g.baMinorMiracles ||= {})[p] = true;
+      } });
+      reg("Bloody Redemption", { install(g, p) {
+        (g.baBloodyRedemption ||= {})[p] = { turn: -1 };
+      } });
+      reg("Relentless Spread", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "DEATH GUARD"))) {
+            let key = null, val = 3;
+            Object.defineProperty(u.flags, "consolDist", { configurable: true, enumerable: true, get() {
+              const k = gg.turn + ":" + gg.phase;
+              if (gg.phase !== "fight") return void 0;
+              if (key !== k) {
+                key = k;
+                val = 3 + gg.dice.expr("D3");
+              }
+              return val;
+            }, set(v) {
+              Object.defineProperty(u.flags, "consolDist", { value: v, writable: true, configurable: true, enumerable: true });
+            } });
+          }
+        });
+      } });
+      reg("Unstoppable Swarm", { install(g, p) {
+        persistent("Unstoppable Swarm", (u) => kw(u, "TYRANIDS"), [{ k: "unit.moveThrough" }]).install(g, p);
+      } });
+      reg("Lithe Killers", { install(g, p) {
+        persistent("Lithe Killers", (u) => allKw(u, "SLAANESH", "INFANTRY", "LEGIONES DAEMONICA"), [{ k: "unit.moveThrough" }]).install(g, p);
       } });
       function install(g) {
         if (g._baRulesInstalled) return;
