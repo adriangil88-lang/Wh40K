@@ -228,6 +228,7 @@ P.deployArmies = async function (defender) {
 // Pasos 8-11 del EC: despliegue, redespliegue (alternan, empieza el Atacante), primer turno (roll-off; gana quien lo obtiene) y reglas previas (alternan, empieza quien jugará primero)
 P.setupBattle = async function (attacker = 0) {
   const defender = 1 - attacker; if (this.scenario && this.scenario.boarding && this.boardingStart) this.boardingStart();
+  if (this.scenario && this.scenario.baMission) await require('./boarding_missions').assign(this, attacker);
   const decl = { attach: [], reserves: [], embark: [] };                                    // 7: cada jugador anota en secreto y luego se revelan
   for (const p of [attacker, defender]) {   // Master Of The Fleet (Uriel Ventris): durante Declare Battle Formations, una unidad PHOBOS/GRAVIS/TACTICUS ADEPTUS ASTARTES INFANTRY gana Deep Strike (antes de anotar las reservas)
     const has = x => ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^during the declare battle formations step, if your army includes this model, select one phobos, gravis or tacticus adeptus astartes infantry unit from your army\. that unit gains the \[ ?deep strike ?\] ability\.?$/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()));
@@ -248,8 +249,10 @@ P.setupBattle = async function (attacker = 0) {
   }
   await this.deployArmies(defender);                                                      // 8
   await this.trigger('redeploy', attacker); await this.trigger('redeploy', defender);     // 9: cada jugador resuelve sus reglas de redespliegue
+  const baFirst = this.scenario && this.scenario.baMission ? require('./boarding_missions').firstTurn(this, attacker) : null;   // misiones asimétricas: el primer turno lo fija la misión
+  if (baFirst != null) { this.first = baFirst; this.active = baFirst; await this.notify(`Primer turno fijado por la misión: J${baFirst + 1}.`); } else {
   let a, b; do { a = this.dice.d6(); b = this.dice.d6(); await this.notify(`Tirada para el primer turno: J${attacker + 1} ${a} · J${defender + 1} ${b}`); } while (a === b);   // 10
-  this.first = a > b ? attacker : defender; this.active = this.first;
+  this.first = a > b ? attacker : defender; this.active = this.first; }
   for (const p of [this.first, 1 - this.first]) { await this.resolvePreBattle(p); await this.trigger('preBattle', p); }   // 11
 };
 // 24.20 Infiltrators: >8" de la zona de despliegue enemiga y de todas las unidades enemigas

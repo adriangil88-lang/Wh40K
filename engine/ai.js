@@ -99,6 +99,11 @@ class AI {
         case 'boardingIngressMode': return self.pick('baIngressMode', pl.options, x => x, x => 0);
         case 'tacticalUnit': return self.pick('tacUnit', [null, ...pl.units], x => x ? 'u' : 'none', x => x ? 0.05 : 0);
         case 'tacticalManoeuvre': return self.pick('tacMan', pl.options, x => x, x => 0);
+        case 'unlockOverrides': return self.pick('unlockOv', [true, false], String, o => (o ? 0.1 : 0));
+        case 'corruptObjective': return self.pick('corruptObj', [true, false], String, o => (o ? 0.2 : 0));
+        case 'corruptConsequence': return self.pick('corruptCons', pl.options, x => x, x => 0);
+        case 'changeLevelUnit': return self.pick('chgLevel', [null, ...pl.units], x => x ? 'u' : 'none', x => x ? 0.05 : 0);
+        case 'selectHatchway': return self.pick('doorCtl', [null, ...pl.options], x => x ? 'h' : 'none', x => 0);
         case 'useOverwatchBA': return self.pick('owBA', [true, false], String, o => (o ? 0.1 : 0));
         case 'useUnitAbility': return self.pick('unitAbility', [true, false], String, o => (o ? 0.1 : 0));
         case 'selectWeaponProfile': return self.pick('weaponProfile', pl.options, w => w.name, o => 0);
@@ -245,8 +250,8 @@ class AI {
     const B = game.scenario.board || { w: 60, h: 44 };
     if (t === 'obj' && objs.length) { const near = objs.slice().sort((a, b) => Math.hypot(a.x - c[0], a.y - c[1]) - Math.hypot(b.x - c[0], b.y - c[1])).slice(0, 4);   // objetivo concreto: decisión aprendida (etiqueta = cuadrante del tablero)
       const o = this.pick('destObj', near, x => (x.x < B.w / 2 ? 'W' : 'E') + (x.y < B.h / 2 ? 'N' : 'S'), x => -Math.hypot(x.x - c[0], x.y - c[1]) / 200); return [o.x, o.y]; }
-    const es = game.enemies(p).filter(x => U.alive(x).length).sort((a, b) => game.unitDist(u, a) - game.unitDist(u, b)).slice(0, 3);
-    const e = es.length ? this.pick('destEnemy', es, x => (U.unitHas(x, 'VEHICLE') || U.unitHas(x, 'MONSTER')) ? 'big' : U.unitHas(x, 'CHARACTER') ? 'char' : 'troop', x => -game.unitDist(u, x) / 200) : null; const em = e && U.alive(e)[0]; return em ? [em.x, em.y] : null;
+    const es = game.enemies(p).filter(x => U.alive(x).length).sort((a, b) => Math.min(game.unitDist(u, a), 999) - Math.min(game.unitDist(u, b), 999)).slice(0, 3);
+    const e = es.length ? this.pick('destEnemy', es, x => (U.unitHas(x, 'VEHICLE') || U.unitHas(x, 'MONSTER')) ? 'big' : U.unitHas(x, 'CHARACTER') ? 'char' : 'troop', x => -Math.min(game.unitDist(u, x), 999) / 200) : null; const em = e && U.alive(e)[0]; return em ? [em.x, em.y] : null;
   }
   // Despliegue: busca una formación en rejilla totalmente dentro de la zona propia
   planDeploy(game, pl) {
