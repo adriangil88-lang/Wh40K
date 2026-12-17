@@ -55286,6 +55286,7 @@ Change first paragraph to:
       add(/^your unit can then attempt to operate that hatchway\.?$/i, () => []);
       add(/^select one objective marker that your unit or the destroyed unit was within range of at the start of the phase\.?$/i, () => [{ k: "obj.secureStartPhase" }]);
       add(/^that objective marker is secured by your army\.?$/i, () => []);
+      add(/^select one objective marker secured by your opponent['’]s army that is within 6["”″] of and visible to your model, then roll one d6: on a 2\+, that objective marker is no longer considered secured by your opponent['’]s army\.?$/i, () => [{ k: "obj.unsecure", dist: 6, need: 2 }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60089,6 +60090,20 @@ Change first paragraph to:
             const ob = objs.includes(o) ? o : objs[0];
             ob.secured = p;
             await game.notify(`${eff.stratagem}: ${ob.name || "el objetivo"} queda Secured por tu ej\xE9rcito.`, p);
+            continue;
+          }
+          if (op.k === "obj.unsecure") {
+            const T2 = require_terrain(), env = game.env ? game.env() : null, G0 = require_geom();
+            const objs = (game.scenario.objectives || []).filter((o) => o.secured === 1 - p && U.alive(u).some((m) => G0.hdist(m, { x: o.x, y: o.y, r: 0 }) <= op.dist + 1e-9 && T2.visible(m, { x: o.x, y: o.y, z: 0, h: 0, r: 0.8, len: 0, keywords: [] }, env)));
+            if (!objs.length) {
+              await game.notify(`${eff.stratagem}: no hay objetivo Secured por el oponente a \u2264${op.dist}" y visible; sin efecto.`, p);
+              continue;
+            }
+            const c = objs.length > 1 ? await game.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]) : objs[0];
+            const ob = objs.includes(c) ? c : objs[0];
+            const r = game.dice.d6();
+            await game.notify(`${eff.stratagem}: D6 = ${r}${r >= op.need ? " \u2192 el objetivo deja de estar Secured por el oponente" : " \u2192 sin efecto"}.`, p);
+            if (r >= op.need) ob.secured = null;
             continue;
           }
           if (op.k === "sq.arm") {

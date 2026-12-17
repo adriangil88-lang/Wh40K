@@ -282,6 +282,7 @@ add(/^if your unit is not within engagement range of one or more enemy units, un
 add(/^your unit can then attempt to operate that hatchway\.?$/i, () => []);   // lo resuelve consolidate (phase_fight.js)
 add(/^select one objective marker that your unit or the destroyed unit was within range of at the start of the phase\.?$/i, () => [{ k: 'obj.secureStartPhase' }]);   // Bathed in Blood / Blood Rite (BA)
 add(/^that objective marker is secured by your army\.?$/i, () => []);   // lo resuelve obj.secureStartPhase
+add(/^select one objective marker secured by your opponent['’]s army that is within 6["”″] of and visible to your model, then roll one d6: on a 2\+, that objective marker is no longer considered secured by your opponent['’]s army\.?$/i, () => [{ k: 'obj.unsecure', dist: 6, need: 2 }]);   // Empyric Desecration (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2146,6 +2147,12 @@ async function applyAsync(game, eff) {
       if (!objs.length) { await game.notify(`${eff.stratagem}: ni ${u.name} ni la unidad destruida estaban al alcance de un objetivo al inicio de la fase; sin efecto.`, p); continue; }
       const o = objs.length > 1 ? await game.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]) : objs[0]; const ob = objs.includes(o) ? o : objs[0];
       ob.secured = p; await game.notify(`${eff.stratagem}: ${ob.name || 'el objetivo'} queda Secured por tu ejército.`, p); continue; }
+    if (op.k === 'obj.unsecure') {   // Empyric Desecration: objetivo Secured por el oponente a ≤6" y visible para el modelo; D6 2+ → deja de estar Secured
+      const T = require('./terrain'), env = game.env ? game.env() : null, G0 = require('./geom');
+      const objs = (game.scenario.objectives || []).filter(o => o.secured === 1 - p && U.alive(u).some(m => G0.hdist(m, { x: o.x, y: o.y, r: 0 }) <= op.dist + 1e-9 && T.visible(m, { x: o.x, y: o.y, z: 0, h: 0, r: 0.8, len: 0, keywords: [] }, env)));
+      if (!objs.length) { await game.notify(`${eff.stratagem}: no hay objetivo Secured por el oponente a ≤${op.dist}" y visible; sin efecto.`, p); continue; }
+      const c = objs.length > 1 ? await game.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]) : objs[0]; const ob = objs.includes(c) ? c : objs[0];
+      const r = game.dice.d6(); await game.notify(`${eff.stratagem}: D6 = ${r}${r >= op.need ? ' → el objetivo deja de estar Secured por el oponente' : ' → sin efecto'}.`, p); if (r >= op.need) ob.secured = null; continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;
