@@ -348,3 +348,10 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^INESCAPABLE VENGEANCE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'iv.arm')) throw new Error('Inescapable Vengeance sin parsear'); n++; }
   if (n !== 1) throw new Error('Inescapable Vengeance no encontrada');
   console.log('lote 76 ok'); }
+// lote 77: Serpent Strike (Aeldari): consolidar hasta D3+3" y, si no puede acabar enganchada con enemigos visibles, en cualquier dirección
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^SERPENT STRIKE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ss.arm')) throw new Error('Serpent Strike sin parsear'); n++; }
+  if (n !== 1) throw new Error('Serpent Strike no encontrada');
+  require('child_process'); const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'phase_fight.js'), 'utf8');
+  if (!/baSerpent/.test(src) || !/mode = 'free'/.test(src)) throw new Error('consolidate sin soporte Serpent Strike');
+  console.log('lote 77 ok'); }

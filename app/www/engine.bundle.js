@@ -29840,7 +29840,7 @@ ${rows.join("\n")}`, player);
               done = true;
               g.off && g.off("endOfPhase", h);
               if (!U.alive(u).length) return;
-              const d = g.dice.roll(3);
+              const d = g.dice.d3();
               await g.notify(`${eff.stratagem}: ${u.name} sufre D3 = ${d} herida(s) mortal(es) al final de la fase.`, p);
               await require_attack().mortalWoundsA(g.ctx(), u, d);
               await g.flushDestroyed();
@@ -29957,6 +29957,14 @@ ${rows.join("\n")}`, player);
               delete u.flags.baPileVisAll;
             });
             await game.notify(`${eff.stratagem}: los modelos de ${u.name} ignoran Walls y otros modelos para saber qu\xE9 enemigos son visibles en Pile-in y Consolidaci\xF3n hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "ss.arm") {
+            u.flags.baSerpent = true;
+            eff.undo.push(() => {
+              delete u.flags.baSerpent;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} consolidar\xE1 hasta D3+3" y podr\xE1 hacerlo en cualquier direcci\xF3n si no puede acabar enganchada con enemigos visibles, hasta el final de la fase.`, p);
             continue;
           }
           if (op.k === "noob.arm") {
@@ -32485,6 +32493,7 @@ ${rows.join("\n")}`, player);
       add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next movement phase, that enemy unit is stunned\.$/i, () => [{ k: "ds.stun", until: "move" }]);
       add(/^until the end of the phase, models in your unit can ignore enemy models for the purposes of determining visibility\.?$/i, () => [{ k: "vis.enemy" }]);
       add(/^until the end of the phase, each time a model in your unit makes a pile-in or consolidation move, it can ignore walls and other models for the purposes of determining which enemy units are visible to its own\.?$/i, () => [{ k: "iv.arm" }]);
+      add(/^until the end of the phase, each time your unit makes a consolidation move, it can move up to d3\+3["”″] instead of up to 3["”″] and, if it cannot end that move within engagement range of one or more enemy units that are visible to it \(and in unit coherency\), it can still make that consolidation move, and when doing so can move in any direction\.?$/i, () => [{ k: "ss.arm" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -68388,9 +68397,11 @@ Change first paragraph to:
           Object.assign(this.tf(u), keep);
           return ok2;
         }
+        const serp = !!(u.flags.baSerpent && this.scenario.boarding), serpD = serp ? 3 + this.dice.d3() : null;
+        if (serp) await this.notify(`Serpent Strike: ${u.name} puede consolidar hasta ${serpD}".`, p);
         const eng = this.engagedWith(u);
         let mode, targets, obj;
-        const near = this.enemies(p).filter((e) => this.unitDist(u, e) <= 3);
+        const near = this.enemies(p).filter((e) => this.unitDist(u, e) <= (serp ? serpD : 3));
         const objs = (this.scenario.objectives || []).filter((o) => U.alive(u).some((m) => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));
         let dpObj = false;
         if (this.scenario.boarding && u.flags.baDarkPurpose && !eng.length && (this.scenario.objectives || []).length) {
@@ -68430,7 +68441,9 @@ Change first paragraph to:
           mode = "objective";
           obj = await this.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]);
           if (!objs.includes(obj)) obj = objs[0];
-        } else return false;
+        } else if (serp) mode = "free";
+        else return false;
+        if (mode === "objective" && serp && this.scenario.boarding && !dpObj) mode = "free";
         if (mode === "objective" && this.scenario.boarding && !dpObj) {
           await this.notify(`${u.name}: Boarding Actions \u2014 si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo m\xE1s cercano.`, p);
           return false;
@@ -68443,9 +68456,10 @@ Change first paragraph to:
         };
         const startPos = new Map(U.alive(u).map((m) => [m.id, { x: m.x, y: m.y }]));
         const spec = {
-          maxFor: (m) => mode === "ongoing" && baseContact(m, allEnemy) ? 0 : Math.max(0, (u.flags.consolDist || u.flags.pileDist || 3) - (this.units.some((x) => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0)),
+          maxFor: (m) => mode === "ongoing" && baseContact(m, allEnemy) ? 0 : Math.max(0, (serp ? serpD : u.flags.consolDist || u.flags.pileDist || 3) - (this.units.some((x) => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0)),
           passMVEnemies: true,
           while: (saved) => {
+            if (mode === "free") return null;
             for (const m of U.alive(u)) {
               const s = saved.get(m.id);
               if (s.x === m.x && s.y === m.y) continue;

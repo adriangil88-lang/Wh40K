@@ -263,8 +263,10 @@ P.consolidate = async function (u, p) {
     const f = this.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
     const ok = await this.runMove(u, p, 'normal', { maxFor: () => 6, passMVEnemies: true, after: () => (this.engagedNoAir && this.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false });
     Object.assign(this.tf(u), keep); return ok; }
+  const serp = !!(u.flags.baSerpent && this.scenario.boarding), serpD = serp ? 3 + this.dice.d3() : null;   // Serpent Strike: D3+3" en lugar de 3"
+  if (serp) await this.notify(`Serpent Strike: ${u.name} puede consolidar hasta ${serpD}".`, p);
   const eng = this.engagedWith(u); let mode, targets, obj;
-  const near = this.enemies(p).filter(e => this.unitDist(u, e) <= 3);
+  const near = this.enemies(p).filter(e => this.unitDist(u, e) <= (serp ? serpD : 3));
   const objs = (this.scenario.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));
   let dpObj = false;   // BA Dark Purpose: la unidad HERETIC ASTARTES no enganchada puede consolidar hacia el objetivo más cercano
   if (this.scenario.boarding && u.flags.baDarkPurpose && !eng.length && (this.scenario.objectives || []).length) {
@@ -277,14 +279,16 @@ P.consolidate = async function (u, p) {
   else if (eng.length) { mode = 'ongoing'; targets = eng; }
   else if (near.length) { mode = 'engaging'; const s = await this.ask('selectConsolidateTargets', p, { unit: u, options: near }, () => near.slice(0, 1)); targets = (s || []).filter(x => near.includes(x)); if (!targets.length) return false; }
   else if (objs.length) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
+  else if (serp) mode = 'free';   // Serpent Strike: si no puede terminar enganchada con enemigos visibles, aun así consolida en cualquier dirección
   else return false;
+  if (mode === 'objective' && serp && this.scenario.boarding && !dpObj) mode = 'free';
   if (mode === 'objective' && this.scenario.boarding && !dpObj) { await this.notify(`${u.name}: Boarding Actions — si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo más cercano.`, p); return false; }
   const allEnemy = this.enemies(p);
   const startEng = new Map(U.alive(u).map(m => [m.id, new Set((targets || []).filter(t => U.alive(t).some(o => G.within(m, o, 2, 5))).map(t => t.id))]));
   const lc = mv => { const l = u.flags.looseCloser; return l && l.moves.includes(mv) ? l : null; };
   const startPos = new Map(U.alive(u).map(m => [m.id, { x: m.x, y: m.y }]));
-  const spec = { maxFor: m => (mode === 'ongoing' && baseContact(m, allEnemy)) ? 0 : Math.max(0, (u.flags.consolDist || u.flags.pileDist || 3) - (this.units.some(x => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0)), passMVEnemies: true,
-    while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); if (s.x === m.x && s.y === m.y) continue; if (mode === 'objective') { const inR = T.inRange(m, obj, this.scenario); if (!inR) { const d0 = Math.hypot(s.x - obj.x, s.y - obj.y), d1 = Math.hypot(m.x - obj.x, m.y - obj.y); if (!(d1 < d0)) return 'Cada modelo debe terminar dentro del alcance del objetivo o más cerca de él'; } continue; } const cl = targets.reduce((b, t) => { const d = nearestTarget(m, [t]); return !b || d < b.d ? { t, d } : b; }, null).t; const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, [cl]), after = nearestTarget(m, [cl]); if (!(after < before - 1e-9) && !(lc('consolidate') && (!lc('consolidate').strict || after <= before + 1e-9))) return 'Cada modelo movido debe terminar más cerca de la unidad enemiga seleccionada más cercana'; } return null; },
+  const spec = { maxFor: m => (mode === 'ongoing' && baseContact(m, allEnemy)) ? 0 : Math.max(0, (serp ? serpD : (u.flags.consolDist || u.flags.pileDist || 3)) - (this.units.some(x => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0)), passMVEnemies: true,
+    while: saved => { if (mode === 'free') return null; for (const m of U.alive(u)) { const s = saved.get(m.id); if (s.x === m.x && s.y === m.y) continue; if (mode === 'objective') { const inR = T.inRange(m, obj, this.scenario); if (!inR) { const d0 = Math.hypot(s.x - obj.x, s.y - obj.y), d1 = Math.hypot(m.x - obj.x, m.y - obj.y); if (!(d1 < d0)) return 'Cada modelo debe terminar dentro del alcance del objetivo o más cerca de él'; } continue; } const cl = targets.reduce((b, t) => { const d = nearestTarget(m, [t]); return !b || d < b.d ? { t, d } : b; }, null).t; const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, [cl]), after = nearestTarget(m, [cl]); if (!(after < before - 1e-9) && !(lc('consolidate') && (!lc('consolidate').strict || after <= before + 1e-9))) return 'Cada modelo movido debe terminar más cerca de la unidad enemiga seleccionada más cercana'; } return null; },
     after: () => {
       if (u.flags.consolReqAcq && U.alive(u).some(m => { const s0 = startPos.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; })) { const aq = this.players[p].acquisition, acs = aq ? (aq.all ? aq.all() : [aq.obj].filter(Boolean)) : []; if (!(acs.some(ac => U.alive(u).some(m => T.inRange(m, ac, this.scenario))))) return 'Priority Reclamation: para mover hasta 6" la unidad debe terminar la Consolidación dentro del alcance de tu Acquisition objective marker'; }
       if (mode === 'ongoing') { for (const m of U.alive(u)) for (const id of startEng.get(m.id)) { const t = targets.find(x => x.id === id); if (t && !U.alive(t).some(o => G.within(m, o, 2, 5))) return 'Cada modelo que empezó enganchado debe seguir enganchado'; } }
