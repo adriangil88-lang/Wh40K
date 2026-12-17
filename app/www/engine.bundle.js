@@ -61277,6 +61277,54 @@ Change first paragraph to:
         });
         return null;
       }, norm("Ramship Raiders")]);
+      var baAfterShotPick = (en, bm, u, mkOps, kind) => async (gg, su) => {
+        if (su !== u || bm.destroyed || !U.alive(u).includes(bm)) return;
+        const p = u.owner;
+        const tg = [...su.flags.hitUnits || []].filter((t) => t.owner !== p && U.alive(t).length);
+        if (!tg.length) return;
+        const c = tg.length === 1 ? tg[0] : await gg.ask("selectEnemyUnit", p, { options: tg, units: tg, reason: en.name + ": unidad enemiga impactada" }, () => tg[0]);
+        const e = tg.includes(c) ? c : tg[0];
+        mkEff(gg, p, en.name, e, mkOps(), kind);
+        await gg.notify(`${en.name}: efecto sobre ${e.name}.`, p);
+      };
+      ENH_BESP.push([/^mutagenic flames$/i, async (g, u, en, bm) => {
+        g.on("afterShooting", baAfterShotPick(en, bm, u, () => [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }], "nextShoot"));
+        return null;
+      }, norm("Pandaemoniac Inferno")]);
+      ENH_BESP.push([/^omni-structural auspex$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        g.on("afterShooting", async (gg, su) => {
+          if (su !== u || bm.destroyed || !U.alive(u).includes(bm)) return;
+          const tg = [...su.flags.hitUnits || []].filter((t) => t.owner !== p && U.alive(t).length);
+          if (!tg.length) return;
+          const c = tg.length === 1 ? tg[0] : await gg.ask("selectEnemyUnit", p, { options: tg, units: tg, reason: en.name + ": unidad enemiga impactada" }, () => tg[0]);
+          const e = tg.includes(c) ? c : tg[0];
+          for (const x of gg.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && kwHas(y, "ADEPTUS ASTARTES"))) mkEff(gg, p, en.name, x, [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: { fn: (g2, att, mod, tgt) => tgt === e && !U.modelKw(mod).includes("CHARACTER") } }], "phase");
+          await gg.notify(`${en.name}: los modelos ADEPTUS ASTARTES (no CHARACTER) mejoran 1 el AP de sus ataques contra ${e.name} hasta el final de la fase.`, p);
+        });
+        return null;
+      }, norm("Pilum Strike Team")]);
+      ENH_BESP.push([/^dark majesty$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let cur = null;
+        g.on("startOfPhase", async (gg, ph, who) => {
+          if (ph === "charge" && who === p && cur) {
+            cur.forEach(endEff);
+            cur = null;
+          }
+        });
+        g.on("chargeMoveEnded", async (gg, cu) => {
+          if (cu !== u || bm.destroyed || !U.alive(u).includes(bm)) return;
+          const es = gg.engagedWith(u).filter((e2) => e2.owner !== p && U.alive(e2).length);
+          if (!es.length) return;
+          const c = es.length === 1 ? es[0] : await gg.ask("selectEnemyUnit", p, { options: es, units: es, reason: en.name + ": unidad enemiga a aturdir (\u22121 a impactar)" }, () => es[0]);
+          const e = es.includes(c) ? c : es[0];
+          const ef = mkEff(gg, p, en.name, e, [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }], "battle");
+          (cur ||= []).push(ef || (gg.activeEffects || [])[gg.activeEffects.length - 1]);
+          await gg.notify(`${en.name}: ${e.name} queda aturdida (\u22121 a impactar) hasta el inicio de tu pr\xF3xima fase de Carga.`, p);
+        });
+        return null;
+      }, norm("Champions of Chaos")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
