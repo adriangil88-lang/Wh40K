@@ -272,3 +272,8 @@ console.log('lote 54 ok');
     if (r.unparsed.length || !r.ops.some(o => o.k === (nm === 'ADAPTIVE PURGE' ? 'pp.select' : 'atk.rr'))) throw new Error('mal parseada: ' + s.name); n++; }
   if (n !== 2) throw new Error('faltan estratagemas lote 61: ' + n);
   console.log('lote 61 ok'); }
+// lote 62: Terrifying Screams (duración hasta el final de la próxima Command phase del rival)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^TERRIFYING SCREAMS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'game.bsEnemyMinus')) throw new Error('Terrifying Screams sin parsear'); if (E.durationOf(s.effect) !== 'endOppCommand') throw new Error('duración errónea: ' + E.durationOf(s.effect)); n++; }
+  if (n !== 1) throw new Error('Terrifying Screams no encontrada');
+  console.log('lote 62 ok'); }

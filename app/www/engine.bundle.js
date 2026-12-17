@@ -24999,6 +24999,7 @@ ${rows.join("\n")}`, player);
         if (/until the end of the battle/i.test(s)) return "battle";
         if (/until the end of the battle round/i.test(s)) return "round";
         if (/until the end of your opponent['’]s next turn/i.test(s)) return "endOppTurn";
+        if (/until the end of your opponent['’]s next \[?command phase/i.test(s)) return "endOppCommand";
         if (/until the end of your next \[?command phase/i.test(s)) return "endNextCommand";
         if (/until the start of your next (?:command phase|turn)/i.test(s)) return "nextCommand";
         if (/until the start of the next command phase/i.test(s)) return "nextAnyCommand";
@@ -27440,6 +27441,13 @@ ${rows.join("\n")}`, player);
           }
           if (when === "nextAnyCommand") {
             if (e.duration === "nextAnyCommand" && e.turn !== game.turn) {
+              e.undo.slice().reverse().forEach((f) => f());
+              e.ended = true;
+            }
+            continue;
+          }
+          if (when === "endOppCommand") {
+            if (e.duration === "endOppCommand" && e.player !== player && e.turn !== game.turn) {
               e.undo.slice().reverse().forEach((f) => f());
               e.ended = true;
             }
@@ -32249,6 +32257,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, ranged weapons equipped by models in your unit have that ability\.$/i, () => []);
       add(/^until the end of the phase, each time a model in your unit makes an attack, if your unit is within 6["”″] of a friendly cryptek unit, you can re-roll the hit roll\.$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g, a) => !!a && g.units.some((f) => f !== a && f.owner === a.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("CRYPTEK") && g.unitDist(a, f) <= 6 + 1e-9) } }]);
       add(/^if your unit has the cryptek keyword, you can re-roll the wound roll as well\.$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g, a) => !!a && U.unitKeywords(a).has("CRYPTEK") } }]);
+      add(/^until the end of your opponent['’]s next command phase, subtract 1 from battle-shock and leadership tests taken for all enemy units\.$/i, () => [{ k: "game.bsEnemyMinus", n: 1 }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -65809,7 +65818,10 @@ Change first paragraph to:
             await this.trigger("endOfPhase", ph, p);
             await require_effects().processEndGains(this);
             require_effects().expire(this, "phase");
-            if (ph === "command") require_effects().expire(this, "endNextCommand", p);
+            if (ph === "command") {
+              require_effects().expire(this, "endNextCommand", p);
+              require_effects().expire(this, "endOppCommand", p);
+            }
             if (this.clearLingering) this.clearLingering();
             if (this.resolveDeferredDD) await this.resolveDeferredDD();
             this.updateObjectives();

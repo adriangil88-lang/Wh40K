@@ -10,6 +10,7 @@ function durationOf(s) {
   if (/until the end of the battle/i.test(s)) return 'battle';
   if (/until the end of the battle round/i.test(s)) return 'round';
   if (/until the end of your opponent['’]s next turn/i.test(s)) return 'endOppTurn';
+  if (/until the end of your opponent['’]s next \[?command phase/i.test(s)) return 'endOppCommand';   // hasta el FINAL de la próxima Command phase del rival
   if (/until the end of your next \[?command phase/i.test(s)) return 'endNextCommand';   // hasta el FINAL de tu próxima Command phase
   if (/until the start of your next (?:command phase|turn)/i.test(s)) return 'nextCommand';
   if (/until the start of the next command phase/i.test(s)) return 'nextAnyCommand';   // la siguiente fase de Mando de cualquiera de los dos jugadores
@@ -1362,6 +1363,7 @@ function expire0(game, when, player) {   // when: 'phase' | 'turn' | 'round' | '
     if (when === 'nextShoot') { if (e.duration === 'nextShoot' && e.player === player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'endOppTurn') { if (e.duration === 'endOppTurn' && e.player !== player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'nextAnyCommand') { if (e.duration === 'nextAnyCommand' && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
+    if (when === 'endOppCommand') { if (e.duration === 'endOppCommand' && e.player !== player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'endNextCommand') { if (e.duration === 'endNextCommand' && e.player === player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (when === 'nextCommand') { if (e.duration === 'nextCommand' && e.player === player && e.turn !== game.turn) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } continue; }
     if (e.duration === when || (when === 'turn' && e.duration === 'phase') || (when === 'round' && ['turn', 'phase'].includes(e.duration))) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; }
@@ -3171,6 +3173,7 @@ add(/^select one of the following abilities: \[?lethal hits\]?, \[?ignores cover
 add(/^until the end of the phase, ranged weapons equipped by models in your unit have that ability\.$/i, () => []);   // Adaptive Purge (aplicado por pp.select)
 add(/^until the end of the phase, each time a model in your unit makes an attack, if your unit is within 6["”″] of a friendly cryptek unit, you can re-roll the hit roll\.$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (g, a) => !!a && g.units.some(f => f !== a && f.owner === a.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('CRYPTEK') && g.unitDist(a, f) <= 6 + 1e-9) } }]);   // Hologyric Simulation (BA)
 add(/^if your unit has the cryptek keyword, you can re-roll the wound roll as well\.$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (g, a) => !!a && U.unitKeywords(a).has('CRYPTEK') } }]);
+add(/^until the end of your opponent['’]s next command phase, subtract 1 from battle-shock and leadership tests taken for all enemy units\.$/i, () => [{ k: 'game.bsEnemyMinus', n: 1 }]);   // Terrifying Screams (BA): duración 'endOppCommand'
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
