@@ -25252,6 +25252,8 @@ ${rows.join("\n")}`, player);
       add(/^if you do:?\s*your unit can re-roll \[?charge rolls?\]?\.?$/i, () => []);
       add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit engaged with a friendly \[?character\]? unit\.?$/i, () => []);
       add(/^that enemy unit must take a leadership test, subtracting 1 from the result: if failed, that enemy unit does not perform that tactical manoeuvre and it cannot perform another ?tactical manoeuvre this turn \(but can otherwise act normally\)\.?$/i, () => [{ k: "sel.tmLdTest", mod: -1 }]);
+      add(/^your unit can make a normal move of up to 3["”], provided at least one of its models ends that move on the opposite side of that hatchway from when your unit opened it\.?$/i, () => [{ k: "move", type: "normal", dist: "3", hatchHop: true }]);
+      add(/^after that enemy unit ends that fall back move, if your unit is not within engagement range of one or more enemy units, your unit can make a normal move\.?$/i, () => [{ k: "afterFB.move" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -28026,6 +28028,13 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "afterFB.move") {
+            const foe = eff.ctx && eff.ctx.mover;
+            if (!foe) continue;
+            (game.pendingAfterFB ||= []).push({ unit: u, player: p, foe, name: eff.stratagem });
+            await game.notify(`${eff.stratagem}: cuando ${foe.name} termine su movimiento de retirada, ${u.name} podr\xE1 hacer un movimiento normal si no est\xE1 en Engagement Range de unidades enemigas.`, p);
+            continue;
+          }
           if (op.k === "obj.pickVisUncontrolled") {
             const T9 = require_terrain(), sc2 = game.scenario;
             if (game.updateObjectives) game.updateObjectives();
@@ -30255,7 +30264,15 @@ ${rows.join("\n")}`, player);
             if (op.type === "surge") await game.surgeMove(u, p, dist2);
             else if (op.type === "fallback" && dist == null) await game.moveFallback(u, p);
             else if (op.type === "fallback") await game.runMove(u, p, "fallback", { maxFor: (m) => dist, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
-            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist, eff.selObj) : op.towardSel ? towardWhile(game, u, dist, eff.selected || eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy)) : void 0, after: () => {
+            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: op.hatchHop ? ((saved) => {
+              const hw = eff.ctx && eff.ctx.hatchway;
+              if (!hw) return null;
+              const B9 = require_boarding();
+              return U.alive(u).some((m) => {
+                const s0 = saved.get(m.id);
+                return s0 && B9.side(m, hw) !== B9.side(s0, hw);
+              }) ? null : "Al menos un modelo debe acabar el movimiento al otro lado del Hatchway";
+            }) : eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist, eff.selObj) : op.towardSel ? towardWhile(game, u, dist, eff.selected || eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy)) : void 0, after: () => {
               if (game.engagedNoAir && game.engagedNoAir(u).length) return "Tras mover, la unidad debe estar sin enganchar";
               if (op.endNear) {
                 const G0 = require_geom(), fr = game.units.filter((f2) => f2 !== u && f2.owner === p && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has(op.endNear.kw));
@@ -67383,6 +67400,26 @@ Change first paragraph to:
           } finally {
             this._actor = prev;
           }
+        };
+      }
+      {
+        const _mf = P.moveFallback;
+        P.moveFallback = async function(u, p) {
+          const r = await _mf.call(this, u, p);
+          const jobs = (this.pendingAfterFB || []).filter((j) => j.foe === u);
+          this.pendingAfterFB = (this.pendingAfterFB || []).filter((j) => j.foe !== u);
+          for (const j of jobs) {
+            if (!U.alive(j.unit).length || j.unit.location !== "battlefield") continue;
+            if (this.engaged(j.unit)) {
+              await this.notify(`${j.name}: ${j.unit.name} est\xE1 en Engagement Range de unidades enemigas; no puede hacer el movimiento normal.`, j.player);
+              continue;
+            }
+            const f = this.tf(j.unit), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+            await this.notify(`${j.name}: ${j.unit.name} puede hacer un movimiento normal.`, j.player);
+            await this.runMove(j.unit, j.player, "normal", { maxFor: (m) => m.prof.M, passMVEnemies: true, after: () => this.engagedNoAir && this.engagedNoAir(j.unit).length ? "Tras mover, la unidad debe quedar sin enganchar" : null }, { mode: "normal", skies: false });
+            Object.assign(f, keep);
+          }
+          return r;
         };
       }
       module.exports = {};

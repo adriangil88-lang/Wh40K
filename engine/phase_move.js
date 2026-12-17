@@ -209,4 +209,13 @@ P._runMove = async function (u, p, type, spec, extra = {}) {
 };
 
 { const _o = P.runMove; P.runMove = async function (...a) { const prev = this._actor, u = a[0]; if (u && u.models) this._actor = u; try { return await _o.apply(this, a); } finally { this._actor = prev; } }; }   // unidad que actúa (origen de heridas mortales)
+{ const _mf = P.moveFallback; P.moveFallback = async function (u, p) {   // Shambling Onslaught (BA): «After that enemy unit ends that Fall Back move, if your unit is not within Engagement Range of one or more enemy units, your unit can make a Normal move»
+  const r = await _mf.call(this, u, p); const jobs = (this.pendingAfterFB || []).filter(j => j.foe === u); this.pendingAfterFB = (this.pendingAfterFB || []).filter(j => j.foe !== u);
+  for (const j of jobs) { if (!U.alive(j.unit).length || j.unit.location !== 'battlefield') continue;
+    if (this.engaged(j.unit)) { await this.notify(`${j.name}: ${j.unit.name} está en Engagement Range de unidades enemigas; no puede hacer el movimiento normal.`, j.player); continue; }
+    const f = this.tf(j.unit), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+    await this.notify(`${j.name}: ${j.unit.name} puede hacer un movimiento normal.`, j.player);
+    await this.runMove(j.unit, j.player, 'normal', { maxFor: m => m.prof.M, passMVEnemies: true, after: () => (this.engagedNoAir && this.engagedNoAir(j.unit).length) ? 'Tras mover, la unidad debe quedar sin enganchar' : null }, { mode: 'normal', skies: false });
+    Object.assign(f, keep); }
+  return r; }; }
 module.exports = {};
