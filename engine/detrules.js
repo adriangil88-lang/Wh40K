@@ -2642,6 +2642,14 @@ ENH_BESP.push([/^mindshackle scarabs$/i, async (g, u, en, bm) => {   // «In you
     await gg.notify(`${en.name}: test de Liderazgo de ${c.name}: ${roll} → ${ok ? 'superado' : 'fallado: −2" Move y −2 a Advance y carga hasta tu próxima fase de Mando'}.`, p); if (ok) return;
     mkEff(gg, p, en.name, c, [{ k: 'unit.stat', stat: 'M', n: -2 }, { k: 'unit.advBonus', n: -2 }, { k: 'unit.chargeMod', n: -2 }], 'nextCommand'); });
   return null; }, norm('Tomb Ship Complement')]);
+ENH_BESP.push([/^song of renewal$/i, async (g, u, en, bm) => {   // «In your Command phase, the bearer can use this: select one friendly WRAITH CONSTRUCT unit within 6" of and visible to the bearer; return one destroyed model to it with full wounds. Up to two times»
+  const p = u.owner, G9 = require('./geom'), T9 = require('./terrain'), E9 = require('./effects'); let n = 0;
+  g.on('startOfCommand', async (gg, who) => { if (who !== p || n >= 2 || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return;
+    const cs = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'WRAITH CONSTRUCT') && x.models.some(m => m.destroyed) && U.alive(x).some(m => G9.hdist(m, bm) <= 6 + 1e-9 && T9.visible(bm, m, gg.env()))); if (!cs.length) return;
+    const c = await gg.ask('selectFriendlyUnit', p, { units: cs, reason: en.name + ` (usos: ${n}/2): unidad WRAITH CONSTRUCT que recupera un modelo destruido`, optional: true }, () => cs[0]); if (!c || !cs.includes(c)) return;
+    n++; await gg.notify(`${en.name}: se devuelve un modelo destruido a ${c.name} con todas sus heridas (uso ${n}/2).`, p);
+    await E9.applyAsync(gg, { ops: [{ k: 'returnModels', n: 1 }], target: c, player: p, stratagem: en.name, undo: [], duration: 'phase', turn: gg.turn, round: gg.round, phase: gg.phase }); });
+  return null; }, norm('Wraiths of the Void')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
