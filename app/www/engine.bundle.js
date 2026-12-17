@@ -29745,6 +29745,7 @@ ${rows.join("\n")}`, player);
               h = cands[Math.max(0, names.indexOf(c))];
             }
             h.noClose = true;
+            eff.hatch = h;
             await game.openHatch(h, p, u);
             continue;
           }
@@ -29874,6 +29875,18 @@ ${rows.join("\n")}`, player);
               delete u.flags.ingressFocus;
             });
             await game.notify(`${eff.stratagem}: ${u.name} podr\xE1 llegar por Deep Strike a m\xE1s de 6" horizontales de todos los modelos enemigos hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "ds.stun") {
+            const h = eff.hatch, B = require_boarding();
+            if (!h) continue;
+            const foes = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => B.dist(m, h) <= 3 + 1e-9) && U.alive(e).every((m) => U.alive(u).some((o) => B.opposite(o, m, h))));
+            for (const e of foes) {
+              const child = { target: e, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }], duration: "nextShoot", undo: [], text: "Stunned: \u22121 a impactar" };
+              (game.activeEffects ||= []).push(child);
+              applyOps(game, child);
+            }
+            await game.notify(`${eff.stratagem}: ${foes.length ? foes.map((e) => e.name).join(", ") + " queda(n) stunned (\u22121 a impactar) hasta el inicio de tu pr\xF3xima fase de disparo" : "ninguna unidad enemiga queda stunned"}.`, p);
             continue;
           }
           if (op.k === "noob.arm") {
@@ -32392,6 +32405,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility\.?$/i, () => [{ k: "vis.own" }]);
       add(/^in addition, if your unit is within synapse range of your army, each time a model in your unit makes an attack, you can re-roll the hit roll\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g, att) => !!(g.synapseRange && g.synapseRange(att)) } }]);
       add(/^until the end of the phase, when setting up your unit on the battlefield using its deep strike ability, you can set it up unit anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy models \(measure this distance as you would normally for the deep strike ability, ignoring walls and closed hatchways\)\.?$/i, () => [{ k: "fs.arm" }]);
+      add(/^select one closed hatchway that is visible to and within range of one or more of the ranged weapons equipped by models in your unit\.$/i, () => [{ k: "hatch.force", weapons: true }]);
+      add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next shooting phase, that enemy unit is stunned\.$/i, () => [{ k: "ds.stun" }]);
+      add(/^while a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the hit roll\.$/i, () => []);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

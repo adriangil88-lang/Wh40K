@@ -2014,7 +2014,7 @@ async function applyAsync(game, eff) {
       const cands = ((sc && sc.hatchways) || []).filter(h => !h.open && B.hatchVisibleTo(u, h, sc) && (op.weapons ? U.alive(u).some(m => (m.weapons || []).some(w => w.type !== 'melee' && typeof w.range === 'number' && B.dist(m, h) <= w.range + 1e-9)) : U.alive(u).some(m => B.dist(m, h) <= rng + 1e-9)));
       if (!cands.length) { await game.notify(`${eff.stratagem}: no hay ningún Hatchway cerrado visible y a alcance.`, p); continue; }
       let h = cands[0]; if (cands.length > 1) { const names = cands.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await game.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem }, () => names[0]); h = cands[Math.max(0, names.indexOf(c))]; }
-      h.noClose = true; await game.openHatch(h, p, u); continue; }
+      h.noClose = true; eff.hatch = h; await game.openHatch(h, p, u); continue; }
     if (op.k === 'hatch.noClose') { const h = cx && cx.hatchway; if (h) { h.noClose = true; await game.notify(`${eff.stratagem}: el Hatchway ${h.id || ''} no podrá cerrarse el resto de la batalla.`, p); } continue; }
     if (op.k === 'hatch.openNear') {   // Psychic Ingress: abre todos los Hatchways a ≤3" de tu modelo (ignorando Walls y Hatchways cerrados al medir)
       const B = require('./boarding'), sc = game.scenario; const near = ((sc && sc.hatchways) || []).filter(h => !h.open && U.alive(u).some(m => B.dist(m, h) <= 3 + 1e-9)); if (!near.length) { await game.notify(`${eff.stratagem}: no hay Hatchways cerrados a ≤3".`, p); continue; }
@@ -2051,6 +2051,11 @@ async function applyAsync(game, eff) {
       const f = (A, c) => !!A.unit && A.unit === u && c.unit === u && c !== A; (game.baIgnoreVisFns ||= []).push(f);
       eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); }); await game.notify(`${eff.stratagem}: ${u.name} ignora a los demás modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p); continue; }
     if (op.k === 'fs.arm') { u.flags.ingressFocus = true; eff.undo.push(() => { delete u.flags.ingressFocus; }); await game.notify(`${eff.stratagem}: ${u.name} podrá llegar por Deep Strike a más de 6" horizontales de todos los modelos enemigos hasta el final de la fase.`, p); continue; }
+    if (op.k === 'ds.stun') {   // D-Strike: cada unidad enemiga a ≤3" del Hatchway y totalmente al otro lado queda «stunned» (−1 a impactar) hasta el inicio de tu próxima fase de disparo
+      const h = eff.hatch, B = require('./boarding'); if (!h) continue;
+      const foes = game.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(m => B.dist(m, h) <= 3 + 1e-9) && U.alive(e).every(m => U.alive(u).some(o => B.opposite(o, m, h))));
+      for (const e of foes) { const child = { target: e, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1 }], duration: 'nextShoot', undo: [], text: 'Stunned: −1 a impactar' }; (game.activeEffects ||= []).push(child); applyOps(game, child); }
+      await game.notify(`${eff.stratagem}: ${foes.length ? foes.map(e => e.name).join(', ') + ' queda(n) stunned (−1 a impactar) hasta el inicio de tu próxima fase de disparo' : 'ninguna unidad enemiga queda stunned'}.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3217,6 +3222,9 @@ add(/^that enemy unit must take a leadership test; if failed, that usage of that
 add(/^until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility\.?$/i, () => [{ k: 'vis.own' }]);   // Omnissiah's Guidance / Swarm Hunters (BA)
 add(/^in addition, if your unit is within synapse range of your army, each time a model in your unit makes an attack, you can re-roll the hit roll\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (g, att) => !!(g.synapseRange && g.synapseRange(att)) } }]);   // Swarm Hunters (BA)
 add(/^until the end of the phase, when setting up your unit on the battlefield using its deep strike ability, you can set it up unit anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy models \(measure this distance as you would normally for the deep strike ability, ignoring walls and closed hatchways\)\.?$/i, () => [{ k: 'fs.arm' }]);   // Focusing Shrine (BA)
+add(/^select one closed hatchway that is visible to and within range of one or more of the ranged weapons equipped by models in your unit\.$/i, () => [{ k: 'hatch.force', weapons: true }]);   // D-Strike (BA)
+add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next shooting phase, that enemy unit is stunned\.$/i, () => [{ k: 'ds.stun' }]);
+add(/^while a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the hit roll\.$/i, () => []);
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
