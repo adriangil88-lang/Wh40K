@@ -60826,6 +60826,38 @@ Change first paragraph to:
         });
         return null;
       }, norm("Tempestus Boarding Regiment")]);
+      ENH_BESP.push([/^admonissor shunt$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("startOfPhase", async (gg) => {
+          if (used || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const pool = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.battleShocked && kwHas(x, "SKITARII"));
+          if (!pool.length) return;
+          const yes = await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: "Una unidad SKITARII en Battle-shock deja de estarlo." }, () => true);
+          if (!yes) return;
+          const c = pool.length === 1 ? pool[0] : await gg.ask("selectFriendlyUnit", p, { units: pool, reason: en.name + ": unidad SKITARII en Battle-shock" }, () => pool[0]);
+          const t = pool.includes(c) ? c : pool[0];
+          used = true;
+          t.battleShocked = false;
+          await gg.notify(`${en.name}: ${t.name} deja de estar Battle-shocked.`, p);
+        });
+        return null;
+      }, norm("Response Clade")]);
+      ENH_BESP.push([/^hand of nurgle$/i, async (g, u, en, bm) => {
+        const p = u.owner, T = require_terrain();
+        g.on("startOfPhase", async (gg, ph, who) => {
+          if (ph !== "command" || who !== p || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const sc = gg.scenario;
+          const obs = (sc && sc.objectives || []).filter((o) => o.controller === p && T.inRange(bm, o, sc));
+          if (!obs.length) return;
+          const c = obs.length === 1 ? obs[0] : await gg.ask("selectObjective", p, { unit: u, options: obs }, () => obs[0]);
+          const ob = obs.includes(c) ? c : obs[0];
+          const r = gg.dice.d6();
+          await gg.notify(`${en.name}: tirada ${r} \u2192 ${r >= 2 ? (ob.name || ob.id || "el marcador") + " queda Secured por tu ej\xE9rcito" : "sin efecto"}.`, p);
+          if (r >= 2) ob.secured = p;
+        });
+        return null;
+      }, norm("Unclean Uprising")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
