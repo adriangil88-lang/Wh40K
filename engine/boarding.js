@@ -206,7 +206,7 @@ function install(P, T) {
   P.boardingInstall = function () {
     if (!ba(this) || this._baInstalled) return; this._baInstalled = true;
     this.boardingStart(); require('./boarding_rules').install(this);
-    this.on('startOfTurn', async () => this.boardingTurnCheckA()); this.on('endOfTurn', async () => this.boardingTurnCheckA());
+    this.on('startOfTurn', async () => { this._baTurnPos = new Map(); for (const u of this.units) for (const m of U.alive(u)) this._baTurnPos.set(m.id, { x: m.x, y: m.y }); await this.boardingTurnCheckA(); }); this.on('endOfTurn', async () => this.boardingTurnCheckA());
     this.on('startOfCommand', async (g, p) => { await this.boardingExpireBC(p); await this.boardingStartOfCommand(p);  });
     this.on('startOfPhase', async (g, ph, p) => { if (ph === 'shooting') await this.tacticalManoeuvres(p); });
     this.on('unitMoved', async (g, u, type) => { if (u.owner === this.active) await this.boardingOverwatch(u, u.owner); });
@@ -262,6 +262,7 @@ function install(P, T) {
     let h = reach[0]; if (reach.length > 1) { const names = reach.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await this.ask('selectAbilityMode', p, { options: names, reason: 'Hatchway a operar' }, () => names[0]); h = reach[Math.max(0, names.indexOf(c))]; }
     await this.operateHatchway(u, p, h);
   };
+  P.baHatchSide = function (pt, h) { const a = A(h), c = B(h); return Math.sign((c[0] - a[0]) * (pt.y - a[1]) - (c[1] - a[1]) * (pt.x - a[0])); };   // lado del Hatchway en el que está un punto (Breach and Clear)
   P.baHatchDist = function (m, h) { return dist(m, h); };   // distancia de un modelo a un Hatchway (Monstrous Momentum)
   P.hatchesNear = function (u, d) { return hs(this.scenario).filter(h => U.alive(u).some(m => dist(m, h) <= d + 1e-9)); };
   P.operateHatchway = async function (u, p, h, opts = {}) {

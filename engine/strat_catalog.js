@@ -54,7 +54,7 @@ function windowsOf(when, target) {
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
   if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ['hatchway.attempt'];   // Seeping Corrosion
   if (/just after an? .*unit from your army \(excluding [^)]*\) opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Unstoppable Rage
-  if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];
+  if (/just after an? .*unit from your ?army opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];
   if (/just after an? .*unit from your army has opened an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Living Avalanche / Next Prize / Terrifying Ambush
   if (/^your opponent['’]s \[?movement phase\]?, just after an enemy unit opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Predatory Pounce   // Brute Force / Responsive Volley
   if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ['disembark.selected'];   // Aggressive Disembarkation (Gauntlet Task Force)

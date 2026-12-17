@@ -291,6 +291,7 @@ add(/^until the end of the phase, arbites shotpistols equipped by models in your
 add(/^select one objective marker within 9["”″] of and visible to your unit\.?$/i, () => [{ k: 'obj.sanctic', dist: 9 }]);   // Sanctic Circle (BA)
 add(/^if that objective marker does not have any enemy models within range of it \(excluding battle-shocked models\), your unit must take a leadership test, subtracting 1 from the result if that objective marker is secured by your opponent['’]s army\.?$/i, () => []);   // lo resuelve obj.sanctic
 add(/^if that test is passed, that objective marker is no longer considered secured by your opponent['’]s army and is secured by your army\.?$/i, () => []);   // lo resuelve obj.sanctic
+add(/^until the end of the turn, each time a model in your unit makes an attack, if that model is on the opposite side of the hatchway from the side it started the turn on, add 1 to the hit roll and add 1 to the wound roll\.?$/i, () => [{ k: 'ba.breachClear' }]);   // Breach and Clear (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -607,6 +608,7 @@ function condOk(game, c, target, model, w, attacker) {
   if (c.unitIs && target !== c.unitIs) return false;
   if (c.minModels != null && U.alive(target).length < c.minModels) return false;
   if (c.zoneT && !(game.unitWithin && game.areaPred && game.unitWithin(U.alive(target), game.areaPred('zone', target.owner)))) return false;
+  if (c.baFn && !c.baFn(game, target, model, w, attacker)) return false;   // condición programática (Breach and Clear)
   if (c.synapseSelf && !(game.synapseRange && attacker && game.synapseRange(attacker))) return false;
   if (c.blNearSelf && !blNear(game, attacker)) return false;
   if (c.wAbil && !(w && require('./weapons').has(w, c.wAbil).length)) return false;
@@ -2186,6 +2188,11 @@ async function applyAsync(game, eff) {
       const mod = ob.secured === 1 - p ? -1 : 0, d = game.dice.twoD6() + mod, r = U.leadershipRoll(u, { twoD6: () => d });
       await game.notify(`${eff.stratagem}: test de Liderazgo de ${u.name}${mod ? ' (−1)' : ''}: ${r.roll} → ${r.success ? 'superado; el objetivo queda Secured por tu ejército' : 'fallado'}.`, p);
       if (r.success) ob.secured = p; continue; }
+    if (op.k === 'ba.breachClear') {   // Breach and Clear: modelo al otro lado del Hatchway respecto al lado con el que empezó el turno → +1 impactar y +1 herir
+      const hh = eff.ctx && eff.ctx.hatchway; if (!hh) continue;
+      const fn = (g, tg, m) => { const s0 = g._baTurnPos && g._baTurnPos.get(m.id); if (!s0 || !g.baHatchSide) return false; const a = g.baHatchSide(s0, hh), b = g.baHatchSide(m, hh); return a !== 0 && b !== 0 && a !== b; };
+      const child = { target: u, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (lado opuesto)', ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { baFn: fn } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { baFn: fn } }], duration: 'turn', undo: [] };
+      (game.activeEffects ||= []).push(child); applyOps(game, child); await game.notify(`${eff.stratagem}: los modelos de ${u.name} que estén al otro lado del Hatchway respecto a su lado al inicio del turno suman +1 a impactar y a herir.`, p); continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;

@@ -55300,6 +55300,7 @@ Change first paragraph to:
       add(/^select one objective marker within 9["”″] of and visible to your unit\.?$/i, () => [{ k: "obj.sanctic", dist: 9 }]);
       add(/^if that objective marker does not have any enemy models within range of it \(excluding battle-shocked models\), your unit must take a leadership test, subtracting 1 from the result if that objective marker is secured by your opponent['’]s army\.?$/i, () => []);
       add(/^if that test is passed, that objective marker is no longer considered secured by your opponent['’]s army and is secured by your army\.?$/i, () => []);
+      add(/^until the end of the turn, each time a model in your unit makes an attack, if that model is on the opposite side of the hatchway from the side it started the turn on, add 1 to the hit roll and add 1 to the wound roll\.?$/i, () => [{ k: "ba.breachClear" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -55725,6 +55726,7 @@ Change first paragraph to:
         if (c.unitIs && target !== c.unitIs) return false;
         if (c.minModels != null && U.alive(target).length < c.minModels) return false;
         if (c.zoneT && !(game.unitWithin && game.areaPred && game.unitWithin(U.alive(target), game.areaPred("zone", target.owner)))) return false;
+        if (c.baFn && !c.baFn(game, target, model, w, attacker)) return false;
         if (c.synapseSelf && !(game.synapseRange && attacker && game.synapseRange(attacker))) return false;
         if (c.blNearSelf && !blNear(game, attacker)) return false;
         if (c.wAbil && !(w && require_weapons().has(w, c.wAbil).length)) return false;
@@ -60177,6 +60179,21 @@ Change first paragraph to:
             const mod = ob.secured === 1 - p ? -1 : 0, d = game.dice.twoD6() + mod, r = U.leadershipRoll(u, { twoD6: () => d });
             await game.notify(`${eff.stratagem}: test de Liderazgo de ${u.name}${mod ? " (\u22121)" : ""}: ${r.roll} \u2192 ${r.success ? "superado; el objetivo queda Secured por tu ej\xE9rcito" : "fallado"}.`, p);
             if (r.success) ob.secured = p;
+            continue;
+          }
+          if (op.k === "ba.breachClear") {
+            const hh = eff.ctx && eff.ctx.hatchway;
+            if (!hh) continue;
+            const fn = (g, tg, m) => {
+              const s0 = g._baTurnPos && g._baTurnPos.get(m.id);
+              if (!s0 || !g.baHatchSide) return false;
+              const a = g.baHatchSide(s0, hh), b = g.baHatchSide(m, hh);
+              return a !== 0 && b !== 0 && a !== b;
+            };
+            const child = { target: u, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (lado opuesto)", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { baFn: fn } }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { baFn: fn } }], duration: "turn", undo: [] };
+            (game.activeEffects ||= []).push(child);
+            applyOps(game, child);
+            await game.notify(`${eff.stratagem}: los modelos de ${u.name} que est\xE9n al otro lado del Hatchway respecto a su lado al inicio del turno suman +1 a impactar y a herir.`, p);
             continue;
           }
           if (op.k === "sq.arm") {
@@ -64781,7 +64798,11 @@ Change first paragraph to:
           this._baInstalled = true;
           this.boardingStart();
           require_boarding_rules().install(this);
-          this.on("startOfTurn", async () => this.boardingTurnCheckA());
+          this.on("startOfTurn", async () => {
+            this._baTurnPos = /* @__PURE__ */ new Map();
+            for (const u of this.units) for (const m of U.alive(u)) this._baTurnPos.set(m.id, { x: m.x, y: m.y });
+            await this.boardingTurnCheckA();
+          });
           this.on("endOfTurn", async () => this.boardingTurnCheckA());
           this.on("startOfCommand", async (g, p) => {
             await this.boardingExpireBC(p);
@@ -64907,6 +64928,10 @@ Change first paragraph to:
             h = reach[Math.max(0, names.indexOf(c))];
           }
           await this.operateHatchway(u, p, h);
+        };
+        P.baHatchSide = function(pt, h) {
+          const a = A(h), c = B(h);
+          return Math.sign((c[0] - a[0]) * (pt.y - a[1]) - (c[1] - a[1]) * (pt.x - a[0]));
         };
         P.baHatchDist = function(m, h) {
           return dist(m, h);
@@ -65897,7 +65922,7 @@ Change first paragraph to:
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ["hatchway.attempt"];
         if (/just after an? .*unit from your army \(excluding [^)]*\) opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
-        if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
+        if (/just after an? .*unit from your ?army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/just after an? .*unit from your army has opened an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/^your opponent['’]s \[?movement phase\]?, just after an enemy unit opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];

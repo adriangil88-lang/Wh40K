@@ -427,3 +427,5 @@ console.log('lote 126 ok');   // estratagema Malign Will
 console.log('lote 127 ok');   // estratagema Arbitrary Execution
 { const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'SANCTIC CIRCLE') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'obj.sanctic')) throw new Error('Sanctic Circle sin parsear'); } if (!f) throw new Error('no existe Sanctic Circle'); }
 console.log('lote 128 ok');   // estratagema Sanctic Circle
+{ const E = require('../effects'), BDx = require('../boarding_det'), SC = require('../strat_catalog'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'BREACH AND CLEAR') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ba.breachClear')) throw new Error('Breach and Clear sin parsear'); if (!SC.windowsOf(s.when).includes('hatchway.opened')) throw new Error('Breach and Clear sin ventana'); } if (!f) throw new Error('no existe Breach and Clear'); }
+console.log('lote 129 ok');   // estratagema Breach and Clear
