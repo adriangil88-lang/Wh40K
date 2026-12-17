@@ -94,6 +94,9 @@ async function use(game, player, def, target, ctx, choice = {}) {
   await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : '—'}.`, player);
   if (ctx && typeof ctx === 'object') ctx.cpPaid = c;
   if (typeof game.trigger === 'function') await game.trigger('stratagemUsed', def, player, target, ctx);
+  if (target && game.scenario && game.scenario.boarding && !/^INFERNAL PATRONS$/i.test(def.name) && game.offerStratagemWindow && game.stratagems.some(x => /^INFERNAL PATRONS$/i.test(x.name))) {   // Infernal Patrons: «just after your opponent targets a unit from their army with a Stratagem»
+    const c2 = { enemyUnit: target, stratUser: player, stratDef: def, stratCancel: false }; await game.offerStratagemWindow('stratagem.targeted', 1 - player, c2);
+    if (c2.stratCancel) { await game.notify(`Infernal Patrons: el uso de ${def.name} no tiene efecto.`, player); return false; } }
   const res = await def.apply(game, player, target, ctx, choice);                      // paso 3
   if (typeof game.trigger === 'function') await game.trigger('stratagemResolved', def, player, target, ctx);
   return res;
@@ -107,6 +110,7 @@ async function offerWindow(game, window, player, ctx) {
     if (def.source === 'catalog' && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some(x => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;   // estratagemas de destacamento: solo para quien lo usa
     if (def.source === 'catalog' && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
     if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
+    if (game._stratBlock && game._stratBlock.some(x => x.player === player && x.name === def.name && x.key === game.turn + ':' + game.phase)) continue;   // Infernal Patrons: no puede volver a usarla esta fase
     if (def.cooldownNextCmd) { const last = game.stratUse.filter(s => s.player === player && s.name === def.name).slice(-1)[0]; if (last) { const t0 = +String(last.phaseKey).split(':')[0], nextOwn = last.active === player ? t0 + 2 : t0 + 1; if (game.turn < nextOwn || (game.turn === nextOwn && game.active === player && ['start', 'command'].includes(game.phase))) continue; } }   // Psi Surge: «hasta el final de tu próxima fase de Mando no puedes volver a usarlo»
     if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some(t => !(game._stratTgt || new Set()).has(def.name + ':' + player + ':' + t.id))) continue;
     if (def.notRound1 && game.round === 1) continue;

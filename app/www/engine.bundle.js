@@ -7178,6 +7178,14 @@ ${rows.join("\n")}`, player);
         await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : "\u2014"}.`, player);
         if (ctx && typeof ctx === "object") ctx.cpPaid = c;
         if (typeof game.trigger === "function") await game.trigger("stratagemUsed", def, player, target, ctx);
+        if (target && game.scenario && game.scenario.boarding && !/^INFERNAL PATRONS$/i.test(def.name) && game.offerStratagemWindow && game.stratagems.some((x) => /^INFERNAL PATRONS$/i.test(x.name))) {
+          const c2 = { enemyUnit: target, stratUser: player, stratDef: def, stratCancel: false };
+          await game.offerStratagemWindow("stratagem.targeted", 1 - player, c2);
+          if (c2.stratCancel) {
+            await game.notify(`Infernal Patrons: el uso de ${def.name} no tiene efecto.`, player);
+            return false;
+          }
+        }
         const res = await def.apply(game, player, target, ctx, choice);
         if (typeof game.trigger === "function") await game.trigger("stratagemResolved", def, player, target, ctx);
         return res;
@@ -7191,6 +7199,7 @@ ${rows.join("\n")}`, player);
           if (def.source === "catalog" && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some((x) => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;
           if (def.source === "catalog" && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
           if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
+          if (game._stratBlock && game._stratBlock.some((x) => x.player === player && x.name === def.name && x.key === game.turn + ":" + game.phase)) continue;
           if (def.cooldownNextCmd) {
             const last = game.stratUse.filter((s) => s.player === player && s.name === def.name).slice(-1)[0];
             if (last) {
@@ -29839,6 +29848,17 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${u.name} sufrir\xE1 D3 heridas mortales al final de la fase.`, p);
             continue;
           }
+          if (op.k === "ip.test") {
+            const e = cx.enemyUnit, def = cx.stratDef;
+            if (!e || !def) continue;
+            const roll = game.dice.twoD6(), lds = U.alive(e).map((m) => m.prof.Ld).filter((v) => v != null), ok = lds.some((l) => roll >= l);
+            await game.notify(`${eff.stratagem}: ${e.name} hace un test de Liderazgo: ${roll} \u2192 ${ok ? "superado" : "fallado; el uso de " + def.name + " no tiene efecto"}.`, p);
+            if (!ok) {
+              cx.stratCancel = true;
+              (game._stratBlock ||= []).push({ player: cx.stratUser, name: def.name, key: game.turn + ":" + game.phase });
+            }
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32351,6 +32371,7 @@ ${rows.join("\n")}`, player);
       add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, () => []);
       add(/^until the end of the phase, your model has a 3\+ invulnerable save\.?$/i, () => [{ k: "unit.inv", x: 3 }]);
       add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => [{ k: "cb.arm" }]);
+      add(/^that enemy unit must take a leadership test; if failed, that usage of that stratagem has no effect \(your opponent cannot use that stratagem again this phase\)\.?$/i, () => [{ k: "ip.test" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64630,6 +64651,7 @@ Change first paragraph to:
         }
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
+        if (/^\s*any phase, just after your opponent targets a unit from their army with a stratagem/i.test(t)) return ["stratagem.targeted"];
         if (/^\s*fight phase, just after an enemy unit has selected its targets/i.test(t)) return ["fight.targetsSelected"];
         if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
         if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
@@ -64792,6 +64814,12 @@ Change first paragraph to:
                 if (NMo === "SEEPING CORROSION") {
                   const cu = ctx.unit, kw = cu && U.unitKeywords(cu);
                   return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && !ctx.hatchway.open && kw.has("DEATH GUARD") && !kw.has("CULTISTS") && !kw.has("POXWALKERS") ? [cu] : [];
+                }
+                if (NMo === "INFERNAL PATRONS") {
+                  const e = ctx.enemyUnit;
+                  if (!e || !U.alive(e).length) return [];
+                  const T4 = require_terrain(), env4 = game.env();
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.unitDist(x, e) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(e).some((o) => T4.visible(m, o, env4))));
                 }
                 if (NMo === "COSTLY BLESSING") {
                   if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];

@@ -2043,6 +2043,10 @@ async function applyAsync(game, eff) {
     if (op.k === 'cb.arm') {   // Costly Blessing: al final de la fase sufre D3 heridas mortales
       let done = false; const h = async g => { if (done) return; done = true; g.off && g.off('endOfPhase', h); if (!U.alive(u).length) return; const d = g.dice.roll(3); await g.notify(`${eff.stratagem}: ${u.name} sufre D3 = ${d} herida(s) mortal(es) al final de la fase.`, p); await require('./attack').mortalWoundsA(g.ctx(), u, d); await g.flushDestroyed(); };
       game.on('endOfPhase', h); await game.notify(`${eff.stratagem}: ${u.name} sufrirá D3 heridas mortales al final de la fase.`, p); continue; }
+    if (op.k === 'ip.test') {   // Infernal Patrons: la unidad enemiga hace un test de Liderazgo; si falla, ese uso de la estratagema no tiene efecto y no puede volver a usarse esta fase
+      const e = cx.enemyUnit, def = cx.stratDef; if (!e || !def) continue; const roll = game.dice.twoD6(), lds = U.alive(e).map(m => m.prof.Ld).filter(v => v != null), ok = lds.some(l => roll >= l);
+      await game.notify(`${eff.stratagem}: ${e.name} hace un test de Liderazgo: ${roll} → ${ok ? 'superado' : 'fallado; el uso de ' + def.name + ' no tiene efecto'}.`, p);
+      if (!ok) { cx.stratCancel = true; (game._stratBlock ||= []).push({ player: cx.stratUser, name: def.name, key: game.turn + ':' + game.phase }); } continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3205,6 +3209,7 @@ add(/^until the end of the phase, each time your unit is selected to make a norm
 add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, () => []);
 add(/^until the end of the phase, your model has a 3\+ invulnerable save\.?$/i, () => [{ k: 'unit.inv', x: 3 }]);   // Costly Blessing (BA)
 add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => [{ k: 'cb.arm' }]);
+add(/^that enemy unit must take a leadership test; if failed, that usage of that stratagem has no effect \(your opponent cannot use that stratagem again this phase\)\.?$/i, () => [{ k: 'ip.test' }]);   // Infernal Patrons (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

@@ -302,3 +302,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^COSTLY BLESSING$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'cb.arm') || !r.ops.some(o => o.k === 'unit.inv' && o.x === 3)) throw new Error('Costly Blessing sin parsear'); if (C.windowsOf(s.when, s.target).join() !== 'fight.targetsSelected') throw new Error('Costly Blessing ventana'); n++; }
   if (n !== 1) throw new Error('Costly Blessing no encontrada');
   console.log('lote 67 ok'); }
+// lote 68: Infernal Patrons (test de Liderazgo del rival tras usar una estratagema; si falla, sin efecto)
+{ const BD = require('../boarding_det'), E = require('../effects'), C = require('../strat_catalog'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^INFERNAL PATRONS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ip.test')) throw new Error('Infernal Patrons sin parsear'); if (C.windowsOf(s.when, s.target).join() !== 'stratagem.targeted') throw new Error('Infernal Patrons ventana'); n++; }
+  if (n !== 1) throw new Error('Infernal Patrons no encontrada');
+  console.log('lote 68 ok'); }
