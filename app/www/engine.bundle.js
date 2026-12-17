@@ -29942,6 +29942,15 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "vis.enemy") {
+            const f = (A, c) => !!A.unit && A.unit === u && !!c.unit && c.unit.owner !== u.owner;
+            (game.baIgnoreVisFns ||= []).push(f);
+            eff.undo.push(() => {
+              game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter((x) => x !== f);
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} ignora los modelos enemigos para determinar la visibilidad hasta el final de la fase.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32466,6 +32475,7 @@ ${rows.join("\n")}`, player);
       add(/^each target of that charge must take a battle-shock test\.?$/i, () => [{ k: "vr.bs" }]);
       add(/^for each open hatchway within 3["”″] of your unit, you can close that hatchway\.?$/i, () => [{ k: "nv.close" }]);
       add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next movement phase, that enemy unit is stunned\.$/i, () => [{ k: "ds.stun", until: "move" }]);
+      add(/^until the end of the phase, models in your unit can ignore enemy models for the purposes of determining visibility\.?$/i, () => [{ k: "vis.enemy" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

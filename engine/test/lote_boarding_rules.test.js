@@ -338,3 +338,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^UNSTOPPABLE RAGE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ds.stun' && o.until === 'move')) throw new Error('Unstoppable Rage sin parsear'); if (C.windowsOf(s.when, s.target).join() !== 'hatchway.opened') throw new Error('Unstoppable Rage ventana'); n++; }
   if (n !== 1) throw new Error('Unstoppable Rage no encontrada');
   console.log('lote 74 ok'); }
+// lote 75: Phantasmic Munitions (Thousand Sons): ignorar modelos enemigos para la visibilidad
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^PHANTASMIC MUNITIONS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'vis.enemy')) throw new Error('Phantasmic Munitions sin parsear'); n++; }
+  if (n !== 1) throw new Error('Phantasmic Munitions no encontrada');
+  console.log('lote 75 ok'); }
