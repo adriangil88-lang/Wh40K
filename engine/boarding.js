@@ -162,6 +162,8 @@ function install(P, T) {
     for (const w of this.bf(opp)) { if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue; if (this.turn !== w.flags.boardingOverwatch + 1) continue; if (w.flags.baNoOwTurn === this.turn) continue; if (w.flags.baNoFireOW) continue; if (target.flags.baNoOverwatchAt) continue;   // BA Xeno-Terror
       const used = (w.flags._owUsed ||= new Set()); if (used.has(this.turn)) continue;
       if (!(await this.ask('useOverwatchBA', opp, { unit: w, target }, () => true))) continue; used.add(this.turn);
+      await this.offerStratagemWindow('overwatch.selected', p, { active: p, unit: target, overwatcher: w });   // Shocking Onslaught
+      { let blocked = false; for (const op of require('./effects').effectsOn(this, target, 'def.owLd')) { const d = this.dice.twoD6() + op.mod, r = U.leadershipRoll(w, { twoD6: () => d }); await this.notify(`Shocking Onslaught: test de Liderazgo de ${w.name} ${r.roll} → ${r.success ? 'superado' : 'fallado: no puede disparar Overwatch contra ' + target.name + ' esta fase'}.`, p); if (!r.success) { blocked = true; break; } } if (blocked) continue; }
       if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;   // BA Guerrilla Ambushers
       if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true }); }
   };
