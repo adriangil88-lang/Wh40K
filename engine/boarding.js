@@ -215,7 +215,8 @@ function install(P, T) {
   P.boardingGuard = function (u, spec, kind) {
     const sc = this.scenario; if (!sc || !sc.boarding) return;
     const enemies = this.enemies(u.owner).filter(e => e.location === 'battlefield' && U.alive(e).length);
-    const env = this.env(); const visibleTo = e => U.alive(u).some(m => U.alive(e).some(o => T.visible(m, o, env)));
+    const env0 = this.env(), env = u.flags.baPileVisAll ? Object.assign({}, env0, { allModels: [], scenario: Object.assign({}, env0.scenario, { walls: [] }) }) : env0;   // Inescapable Vengeance: ignora Walls y otros modelos para saber qué enemigos son visibles
+    const visibleTo = e => U.alive(u).some(m => U.alive(e).some(o => T.visible(m, o, env)));
     const vis = new Set(enemies.filter(visibleTo)); let sweep = null;
     if (kind === 'consolidate' && u.flags.sweepAmbush) { const cl = enemies.slice().sort((a, b) => this.unitDist(u, a) - this.unitDist(u, b))[0]; if (cl && !vis.has(cl)) sweep = cl; }   // Sweeping Ambush
     const prev = spec.after;

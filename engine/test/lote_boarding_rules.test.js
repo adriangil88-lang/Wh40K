@@ -343,3 +343,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^PHANTASMIC MUNITIONS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'vis.enemy')) throw new Error('Phantasmic Munitions sin parsear'); n++; }
   if (n !== 1) throw new Error('Phantasmic Munitions no encontrada');
   console.log('lote 75 ok'); }
+// lote 76: Inescapable Vengeance (Custodes): ignorar Walls y otros modelos para saber qué enemigos son visibles en Pile-in/Consolidación
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^INESCAPABLE VENGEANCE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'iv.arm')) throw new Error('Inescapable Vengeance sin parsear'); n++; }
+  if (n !== 1) throw new Error('Inescapable Vengeance no encontrada');
+  console.log('lote 76 ok'); }

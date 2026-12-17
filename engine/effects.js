@@ -2073,6 +2073,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'vis.enemy') {   // Phantasmic Munitions: los modelos de tu unidad ignoran los modelos enemigos para determinar la visibilidad
       const f = (A, c) => !!A.unit && A.unit === u && !!c.unit && c.unit.owner !== u.owner; (game.baIgnoreVisFns ||= []).push(f);
       eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); }); await game.notify(`${eff.stratagem}: ${u.name} ignora los modelos enemigos para determinar la visibilidad hasta el final de la fase.`, p); continue; }
+    if (op.k === 'iv.arm') { u.flags.baPileVisAll = true; eff.undo.push(() => { delete u.flags.baPileVisAll; }); await game.notify(`${eff.stratagem}: los modelos de ${u.name} ignoran Walls y otros modelos para saber qué enemigos son visibles en Pile-in y Consolidación hasta el final de la fase.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3248,6 +3249,7 @@ add(/^each target of that charge must take a battle-shock test\.?$/i, () => [{ k
 add(/^for each open hatchway within 3["”″] of your unit, you can close that hatchway\.?$/i, () => [{ k: 'nv.close' }]);   // Nanoscarab Virus (BA)
 add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next movement phase, that enemy unit is stunned\.$/i, () => [{ k: 'ds.stun', until: 'move' }]);   // Unstoppable Rage (BA)
 add(/^until the end of the phase, models in your unit can ignore enemy models for the purposes of determining visibility\.?$/i, () => [{ k: 'vis.enemy' }]);   // Phantasmic Munitions (BA)
+add(/^until the end of the phase, each time a model in your unit makes a pile-in or consolidation move, it can ignore walls and other models for the purposes of determining which enemy units are visible to its own\.?$/i, () => [{ k: 'iv.arm' }]);   // Inescapable Vengeance (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
