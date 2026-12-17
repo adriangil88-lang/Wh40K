@@ -405,3 +405,5 @@ console.log('lote 115 ok');   // estratagemas Next Prize, Bestial Surge, Living 
 console.log('lote 116 ok');   // estratagemas Invisible Assailants, Shocking Onslaught
 { const E = require('../effects'), BDx = require('../boarding_det'), SC = require('../strat_catalog'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'FELL SACRIFICE') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length) throw new Error('Fell Sacrifice sin parsear'); if (!SC.windowsOf(s.when).includes('command.battleshockStep')) throw new Error('Fell Sacrifice: ventana no mapeada'); } if (!f) throw new Error('no existe Fell Sacrifice'); }
 console.log('lote 117 ok');   // estratagema Fell Sacrifice
+{ const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'SLICK WITH GORE') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ba.slick')) throw new Error('Slick with Gore sin parsear'); } if (!f) throw new Error('no existe Slick with Gore'); }
+console.log('lote 118 ok');   // estratagema Slick with Gore

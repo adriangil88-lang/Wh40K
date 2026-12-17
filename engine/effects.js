@@ -271,6 +271,9 @@ add(/^select one enemy unit below its starting strength that is within engagemen
 add(/^that enemy unit must take a battle-shock test\.?$/i, () => [{ k: 'sel.battleshock', mod: 0, belowHalfMod: -1, noRepeat: true }]);   // Fell Sacrifice (BA): −1 si además está Below Half-strength (siguiente frase); noRepeat evita un segundo test en la misma fase
 add(/^if that enemy unit is also below half-strength, subtract 1 from that test\.?$/i, () => []);   // Fell Sacrifice (BA): lo resuelve belowHalfMod
 add(/^this enhancement cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);   // Fell Sacrifice (BA): lo resuelve noRepeat (la unidad no repite el test en el paso de Battle-shock de esa fase)
+add(/^until the end of the battle, your unit is slick with gore\.?$/i, () => [{ k: 'ba.slick' }]);   // Slick with Gore (BA)
+add(/^in the battle-shock step of your opponent['’]s command phase, if an enemy unit that is below its starting strength is within 6["”] of and visible to a unit from your army that is slick with gore, that enemy unit must take a battle-shock test\.?$/i, () => []);   // lo resuelve ba.slick (hook bsExtraFns)
+add(/^this cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);   // lo resuelve game.js (bsFXTurn)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -1977,6 +1980,12 @@ async function applyAsync(game, eff) {
       if (!sel) continue; const d = game.dice.twoD6() + op.mod, r = U.leadershipRoll(sel, { twoD6: () => d }), n = r.success ? op.pass : op.fail;
       await game.notify(`${eff.stratagem}: test de Liderazgo de ${sel.name} ${r.roll} → ${r.success ? 'superado' : 'fallado'}: ${n}" de Move y ${n} a las tiradas de Advance y de carga hasta el inicio de su próximo Movement phase.`, p);
       const child = { target: sel, player: sel.owner, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (Liderazgo)', ops: [{ k: 'unit.stat', stat: 'M', n }, { k: 'unit.advBonus', n }, { k: 'unit.chargeMod', n }], duration: 'nextMovement', undo: [] }; (game.activeEffects ||= []).push(child); applyOps(game, child); continue; }
+    if (op.k === 'ba.slick') {   // Slick with Gore: «if an enemy unit below its Starting Strength is within 6" of and visible to a unit slick with gore → Battle-shock test (−1 si Below Half-strength)»
+      const T = require('./terrain'); u.flags.baSlick = true; const fl = new Set();
+      (game.bsExtraFns ||= []).push(act => { fl.clear(); if (act === u.owner || u.location !== 'battlefield' || !U.alive(u).length || !u.flags.baSlick) return []; const env = game.env ? game.env() : null;
+        const r = game.units.filter(e => e.owner === act && e.location === 'battlefield' && U.alive(e).length && U.strengthState(e).belowStart && game.unitDist(u, e) <= 6 + 1e-9 && U.alive(u).some(m => U.alive(e).some(o => T.visible(m, o, env)))); for (const e of r) fl.add(e); return r; });
+      (game.bsModFns ||= []).push(e => (fl.has(e) && U.strengthState(e).belowHalf) ? -1 : 0);
+      continue; }
     if (op.k === 'hatch.ambush') {   // Terrifying Ambush: por cada unidad enemiga a ≤3" del Hatchway, para la que es visible y que está totalmente al otro lado: Ld −2; si falla, no puede disparar Overwatch hasta el final de la fase
       const hw = eff.ctx && eff.ctx.hatchway, B = require('./boarding'); if (!hw) continue;
       const ts = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && U.alive(x).some(m => B.dist(m, hw) <= 3 + 1e-9) && B.hatchVisibleTo(x, hw, game.scenario) && B.unitsWhollyOpposite(x, u, hw));
