@@ -2572,6 +2572,13 @@ ENH_BESP.push([/^fountaining filth$/i, async (g, u, en, bm) => {   // «When the
     const c = foes.length === 1 ? foes[0] : await gg.ask('selectEnemyUnit', p, { options: foes, units: foes, reason: en.name + ': unidad enemiga en Engagement Range' }, () => foes[0]); const e = foes.includes(c) ? c : foes[0];
     const r = gg.dice.d6(), mw = r === 6 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0; await gg.notify(`${en.name}: tirada ${r} → ${e.name} sufre ${mw} herida(s) mortal(es).`, p); if (mw) { await require('./attack').mortalWoundsA(gg.ctx(), e, mw); await gg.flushDestroyed(); } });
   return null; }, norm('Vectors of Decay')]);
+ENH_BESP.push([/^spite made manifest$/i, async (g, u, en, bm) => { u.flags.spiteHaz = true; return null; }, norm('Daemonic Incursion')]);   // «Each time an enemy unit is selected to fight, melee weapons equipped by models in that unit have [HAZARDOUS] while targeting the bearer's unit» (phase_fight: ataques con objetivo = unidad con spiteHaz)
+ENH_BESP.push([/^power and greed$/i, async (g, u, en, bm) => {   // «The first time in each turn that the bearer is Empowered, roll one D6: on a 3+, you gain 1 Pain token»
+  const p = u.owner; let last = null;
+  g.on('unitEmpowered', async (gg, x) => { if (x !== u || !U.alive(u).includes(bm) || last === gg.turn + ':' + gg.round) return; last = gg.turn + ':' + gg.round; const r = gg.dice.d6();
+    await gg.notify(`${en.name}: ${u.name} queda Empowered; tirada ${r} → ${r >= 3 ? 'ganas 1 Pain token' : 'sin Pain token'}.`, p);
+    if (r >= 3) { const pl = gg.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + 1; } });
+  return null; }, norm('Space Lane Raiders')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

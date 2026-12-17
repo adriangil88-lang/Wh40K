@@ -60912,6 +60912,26 @@ Change first paragraph to:
         });
         return null;
       }, norm("Vectors of Decay")]);
+      ENH_BESP.push([/^spite made manifest$/i, async (g, u, en, bm) => {
+        u.flags.spiteHaz = true;
+        return null;
+      }, norm("Daemonic Incursion")]);
+      ENH_BESP.push([/^power and greed$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let last = null;
+        g.on("unitEmpowered", async (gg, x) => {
+          if (x !== u || !U.alive(u).includes(bm) || last === gg.turn + ":" + gg.round) return;
+          last = gg.turn + ":" + gg.round;
+          const r = gg.dice.d6();
+          await gg.notify(`${en.name}: ${u.name} queda Empowered; tirada ${r} \u2192 ${r >= 3 ? "ganas 1 Pain token" : "sin Pain token"}.`, p);
+          if (r >= 3) {
+            const pl = gg.players[p];
+            pl.res = pl.res || {};
+            pl.res.PAIN = (pl.res.PAIN || 0) + 1;
+          }
+        });
+        return null;
+      }, norm("Space Lane Raiders")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -68557,7 +68577,7 @@ Change first paragraph to:
             }
           }
         }
-        const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length || u.flags.hazardMelee || W.has(e.weapon, "PSYCHIC").length && (e.targets || []).some((t) => t.unit && t.unit.flags && t.unit.flags.psyDominion === this.turn + ":" + this.phase)).length;
+        const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length || u.flags.hazardMelee || (e.targets || []).some((t) => t.unit && t.unit.flags && t.unit.flags.spiteHaz && U.alive(t.unit).length) || W.has(e.weapon, "PSYCHIC").length && (e.targets || []).some((t) => t.unit && t.unit.flags && t.unit.flags.psyDominion === this.turn + ":" + this.phase)).length;
         await this.resolveEntries(u, entries, { kind: "fight" });
         if (hazardous) {
           const h = await A.hazardRollsA(this.ctx(), u, hazardous);
