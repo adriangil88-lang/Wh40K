@@ -29823,6 +29823,22 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${u.name} podr\xE1 intentar operar un Hatchway al inicio o al final de cada movimiento Normal o de Avance de esta fase.`, p);
             continue;
           }
+          if (op.k === "cb.arm") {
+            let done = false;
+            const h = async (g) => {
+              if (done) return;
+              done = true;
+              g.off && g.off("endOfPhase", h);
+              if (!U.alive(u).length) return;
+              const d = g.dice.roll(3);
+              await g.notify(`${eff.stratagem}: ${u.name} sufre D3 = ${d} herida(s) mortal(es) al final de la fase.`, p);
+              await require_attack().mortalWoundsA(g.ctx(), u, d);
+              await g.flushDestroyed();
+            };
+            game.on("endOfPhase", h);
+            await game.notify(`${eff.stratagem}: ${u.name} sufrir\xE1 D3 heridas mortales al final de la fase.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32333,6 +32349,8 @@ ${rows.join("\n")}`, player);
       add(/^after that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is secured by your army\.$/i, () => [{ k: "tt.secure" }]);
       add(/^until the end of the phase, each time your unit is selected to make a normal or advance move, it can attempt to operate one hatchway it is within 1["”″] of either at the start or end of that move\.$/i, () => [{ k: "ee.arm" }]);
       add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, () => []);
+      add(/^until the end of the phase, your model has a 3\+ invulnerable save\.?$/i, () => [{ k: "unit.inv", x: 3 }]);
+      add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => [{ k: "cb.arm" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64612,6 +64630,7 @@ Change first paragraph to:
         }
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
+        if (/^\s*fight phase, just after an enemy unit has selected its targets/i.test(t)) return ["fight.targetsSelected"];
         if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
         if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
         if (/just after a saving throw is failed for/i.test(t)) return ["save.failed"];
@@ -64773,6 +64792,10 @@ Change first paragraph to:
                 if (NMo === "SEEPING CORROSION") {
                   const cu = ctx.unit, kw = cu && U.unitKeywords(cu);
                   return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && !ctx.hatchway.open && kw.has("DEATH GUARD") && !kw.has("CULTISTS") && !kw.has("POXWALKERS") ? [cu] : [];
+                }
+                if (NMo === "COSTLY BLESSING") {
+                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
+                  return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("THOUSAND SONS") && U.unitKeywords(x).has("PSYKER") && U.unitKeywords(x).has("CHARACTER"));
                 }
                 if (NMo === "TERRIFYING AURA") {
                   if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];

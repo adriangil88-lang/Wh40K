@@ -297,3 +297,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^ENHANCED EFFICIENCY$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ee.arm')) throw new Error('Enhanced Efficiency sin parsear'); n++; }
   if (n !== 1) throw new Error('Enhanced Efficiency no encontrada');
   console.log('lote 66 ok'); }
+// lote 67: Costly Blessing (inv 3+ y D3 heridas mortales al final de la fase)
+{ const BD = require('../boarding_det'), E = require('../effects'), C = require('../strat_catalog'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^COSTLY BLESSING$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'cb.arm') || !r.ops.some(o => o.k === 'unit.inv' && o.x === 3)) throw new Error('Costly Blessing sin parsear'); if (C.windowsOf(s.when, s.target).join() !== 'fight.targetsSelected') throw new Error('Costly Blessing ventana'); n++; }
+  if (n !== 1) throw new Error('Costly Blessing no encontrada');
+  console.log('lote 67 ok'); }

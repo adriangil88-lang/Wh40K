@@ -2040,6 +2040,9 @@ async function applyAsync(game, eff) {
         if (String(c).includes('inicio')) await attempt(); else if (String(c).includes('final')) pendEnd = true; });
       (game.baAfterMoveFns ||= []).push(async (g, mu, mp, type) => { if (on && pendEnd && mu === u) { pendEnd = false; await attempt(); } });
       eff.undo.push(() => { on = false; }); await game.notify(`${eff.stratagem}: ${u.name} podrá intentar operar un Hatchway al inicio o al final de cada movimiento Normal o de Avance de esta fase.`, p); continue; }
+    if (op.k === 'cb.arm') {   // Costly Blessing: al final de la fase sufre D3 heridas mortales
+      let done = false; const h = async g => { if (done) return; done = true; g.off && g.off('endOfPhase', h); if (!U.alive(u).length) return; const d = g.dice.roll(3); await g.notify(`${eff.stratagem}: ${u.name} sufre D3 = ${d} herida(s) mortal(es) al final de la fase.`, p); await require('./attack').mortalWoundsA(g.ctx(), u, d); await g.flushDestroyed(); };
+      game.on('endOfPhase', h); await game.notify(`${eff.stratagem}: ${u.name} sufrirá D3 heridas mortales al final de la fase.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3200,6 +3203,8 @@ add(/^select one enemy unit that had one or more models destroyed as a result of
 add(/^after that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is secured by your army\.$/i, () => [{ k: 'tt.secure' }]);   // Talon-Tip Swarm (BA)
 add(/^until the end of the phase, each time your unit is selected to make a normal or advance move, it can attempt to operate one hatchway it is within 1["”″] of either at the start or end of that move\.$/i, () => [{ k: 'ee.arm' }]);   // Enhanced Efficiency (BA)
 add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, () => []);
+add(/^until the end of the phase, your model has a 3\+ invulnerable save\.?$/i, () => [{ k: 'unit.inv', x: 3 }]);   // Costly Blessing (BA)
+add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => [{ k: 'cb.arm' }]);
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
