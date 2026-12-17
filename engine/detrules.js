@@ -2705,6 +2705,8 @@ ENH_BESP.push([/^resurrection protocols$/i, async (g, u, en, bm) => {   // «The
   g.on('modelDestroyed', async (gg, dm) => { if (done || dm !== bm) return; done = true;
     (gg.endPhaseGains ||= []).push({ revive: dm, unit: u, player: u.owner, name: en.name, th: 2, wounds: null, wExpr: 'D3' }); await gg.notify(`${en.name}: ${bm.name || u.name} ha sido destruido por primera vez; al final de la fase tirarás D6 (2+) para volver a colocarlo con D3 heridas.`, u.owner); });
   return null; }, norm('Tomb Ship Complement')]);
+ENH_BESP.push([/^psi-spoor sensitivity$/i, async (g, u, en, bm) => {   // «Each time the bearer declares a charge, it can target enemy units that are not visible to it» (baHuntFn: objetivos de carga adicionales aunque no sean visibles)
+  const prev = u.flags.baHuntFn; u.flags.baHuntFn = e => (prev ? prev(e) : false) || (!bm.destroyed && U.alive(u).includes(bm) && e.owner !== u.owner); return null; }, norm('Infestation Swarm')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

@@ -61216,6 +61216,11 @@ Change first paragraph to:
         });
         return null;
       }, norm("Tomb Ship Complement")]);
+      ENH_BESP.push([/^psi-spoor sensitivity$/i, async (g, u, en, bm) => {
+        const prev = u.flags.baHuntFn;
+        u.flags.baHuntFn = (e) => (prev ? prev(e) : false) || !bm.destroyed && U.alive(u).includes(bm) && e.owner !== u.owner;
+        return null;
+      }, norm("Infestation Swarm")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
