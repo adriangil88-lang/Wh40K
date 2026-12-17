@@ -251,3 +251,8 @@ console.log('lote 54 ok');
     if (r.unparsed.length || !r.ops.some(o => o.k === 'mm.sel') || !c || c.a !== w[0] || c.s !== w[1] || c.ap !== w[2]) throw new Error('mm mal parseada: ' + s.name); n++; }
   if (n !== 3) throw new Error('faltan estratagemas mm: ' + n);
   console.log('lote 57 ok'); }
+// lote 58: Desperate Escape como si estuviera en battle-shock (Savage Frenzy, Tether-Tendrils, Inescapable Judgement, Cowards' Bane)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(SAVAGE FRENZY|TETHER-TENDRILS|INESCAPABLE JUDGEMENT|COWARDS[’'] BANE)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'mover.mustDesperate') || !r.ops.some(o => o.k === 'mover.hazMinus')) throw new Error('Desperate Escape mal parseada: ' + s.name); n++; }
+  if (n !== 4) throw new Error('faltan estratagemas Desperate Escape: ' + n);
+  console.log('lote 58 ok'); }

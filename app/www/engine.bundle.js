@@ -32199,6 +32199,8 @@ ${rows.join("\n")}`, player);
       add(/^that enemy unit must take a leadership test, subtracting 1 if it is within 3["”″] of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified hit roll of 6 is required to score a hit, irrespective of the attacking weapon['’]s ballistic skill or any modifiers\.$/i, () => [{ k: "ta.test" }]);
       add(/^select any number of models in your unit\.$/i, () => [{ k: "mm.sel" }]);
       add(/^until the end of the phase, (add 1 to the attacks characteristic of|improve the strength and armour penetration characteristics of|add 1 to the attacks and strength characteristics of) melee weapons equipped by the selected models(?: by 1)?,? and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a hatchway from them\.$/i, (m) => [{ k: "mm.cfg", a: /attacks/i.test(m[1]) ? 1 : 0, s: /strength/i.test(m[1]) ? 1 : 0, ap: /armour penetration/i.test(m[1]) ? 1 : 0 }]);
+      add(/^until the end of the phase, (?:when|each time) that enemy unit falls back, models in it must take desperate escape tests as if their unit was battle-shocked\.$/i, () => [{ k: "mover.mustDesperate" }]);
+      add(/^when doing so, if that enemy unit is also battle-shocked by other means, subtract 1 from each of those desperate escape tests\.$/i, () => [{ k: "mover.hazMinus" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64641,6 +64643,13 @@ Change first paragraph to:
                 if (NMo === "TERRIFYING AURA") {
                   if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
                   return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("HAEMONCULUS COVENS") && game.unitDist(x, ctx.attacker) <= 6 + 1e-9);
+                }
+                if (NMo === "SAVAGE FRENZY" || NMo === "TETHER-TENDRILS" || NMo === "INESCAPABLE JUDGEMENT" || NMo === "COWARDS'S BANE" || NMo === "COWARDS' BANE") {
+                  const mv = ctx.mover;
+                  if (!mv || mv.owner === player) return [];
+                  const need = { "SAVAGE FRENZY": [["ARCO-FLAGELLANTS", "REPENTIA SQUAD"]], "TETHER-TENDRILS": [["TECH-PRIEST", "ELECTRO-PRIESTS"]], "INESCAPABLE JUDGEMENT": [["ADEPTUS ARBITES"]], "COWARDS' BANE": [["WORLD EATERS"]] }[NMo];
+                  if (!need) return [];
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && need[0].some((k) => U.unitKeywords(x).has(k)) && !(NMo === "COWARDS' BANE" && U.unitKeywords(x).has("JAKHAL")) && game.engagedWith(x).includes(mv));
                 }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;
