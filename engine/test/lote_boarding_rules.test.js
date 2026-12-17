@@ -385,3 +385,5 @@ console.log('lote 104 ok');   // Voice of the Octed
 console.log('lote 105 ok');   // Lathimon's Flock
 console.log('lote 106 ok');   // Predestined Champion, Chosen of Khorne, Tellyporta
 console.log('lote 107 ok');   // Vile Surgeon
+{ const E = require('../effects'), BDx = require('../boarding_det'); for (const nm of ['FIRE-PATTERN HURRICANUS', 'RAMBOYZ RAMPAGE', 'BREACHING BEHEMOTHS']) { let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === nm) { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length) throw new Error('estratagema BA sin parsear: ' + nm + ' ' + r.unparsed.join(' // ')); } if (!f) throw new Error('no existe ' + nm); } }
+console.log('lote 108 ok');   // estratagemas Fire-Pattern Hurricanus, Ramboyz Rampage, Breaching Behemoths
