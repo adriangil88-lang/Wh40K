@@ -60726,6 +60726,39 @@ Change first paragraph to:
         });
         return null;
       }, norm("Biotide")]);
+      var baStartMove = async (g, u, en, bm) => {
+        const p = u.owner;
+        let done = false;
+        g.on("startOfRound", async (gg) => {
+          if (done || gg.round !== 1) return;
+          done = true;
+          if (u.location !== "battlefield" || !U.alive(u).length || gg.engaged(u)) return;
+          const yes = await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: 'Hacer un movimiento Normal de hasta 6" al inicio de la primera ronda.' }, () => true);
+          if (!yes) return;
+          const f = gg.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+          await gg.notify(`${en.name}: ${u.name} hace un movimiento Normal de hasta 6" al inicio de la primera ronda.`, p);
+          await gg.runMove(u, p, "normal", { maxFor: () => 6, passMVEnemies: true, after: () => gg.engagedNoAir && gg.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
+          Object.assign(gg.tf(u), keep);
+        });
+        return null;
+      };
+      ENH_BESP.push([/^covert breach$/i, baStartMove, norm("Tempestus Boarding Regiment")]);
+      ENH_BESP.push([/^geller breach$/i, baStartMove, norm("Daemonic Incursion")]);
+      ENH_BESP.push([/^vox malevolus$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let set = [];
+        g.on("startOfMovement", async (gg, who) => {
+          if (who !== p || gg.round !== 1 || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          set = gg.units.filter((x) => x.owner === p && x.location !== "gone" && U.alive(x).length && kwHas(x, "HERETIC ASTARTES") && !x.flags.advReroll);
+          for (const x of set) x.flags.advReroll = true;
+        });
+        g.on("endOfMovement", async (gg, who) => {
+          if (who !== p) return;
+          for (const x of set) delete x.flags.advReroll;
+          set = [];
+        });
+        return null;
+      }, norm("Underdeck Uprising")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
