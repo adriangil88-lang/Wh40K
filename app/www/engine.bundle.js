@@ -55265,6 +55265,10 @@ Change first paragraph to:
       add(/^select one enemy unit visible to your model\.?$/i, () => [{ k: "select", who: "enemy", vis: true }]);
       add(/^that unit must take a leadership test, subtracting 1 from the result: if failed, until the start of your opponent['’]s next movement phase, subtract 2["”] from the move characteristic of models in that unit and subtract 2 from advance and charge rolls made for it; if passed, subtract 1["”] from the move characteristic of models in that unit and subtract 1 from advance and charge rolls made for it\.?$/i, () => [{ k: "sel.ldBranch", mod: -1, fail: -2, pass: -1 }]);
       add(/^until the end of the phase, each time an enemy unit is selected to fire overwatch, it must take a leadership test, subtracting 1 from the result: if failed, that enemy unit cannot fire overwatch at your unit this phase\.?$/i, () => [{ k: "def.owLd", mod: -1 }]);
+      add(/^select one enemy unit below its starting strength that is within engagement range of your unit\.?$/i, () => [{ k: "select", who: "enemy", engaged: true, belowStart: true }]);
+      add(/^that enemy unit must take a battle-shock test\.?$/i, () => [{ k: "sel.battleshock", mod: 0, belowHalfMod: -1, noRepeat: true }]);
+      add(/^if that enemy unit is also below half-strength, subtract 1 from that test\.?$/i, () => []);
+      add(/^this enhancement cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -61237,7 +61241,7 @@ Change first paragraph to:
             }
           }
           if (op.k === "select") {
-            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.recon || game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && RECON_AUGURY(f) && U.alive(f).some((fm) => U.alive(x).some((o) => require_geom().hdist(fm, o) <= 12 + 1e-9)))) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.hitNoPistol || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => {
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.recon || game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && RECON_AUGURY(f) && U.alive(f).some((fm) => U.alive(x).some((o) => require_geom().hdist(fm, o) <= 12 + 1e-9)))) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.belowStart || U.strengthState(x).belowStart) && (!op.hitNoPistol || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => {
               const w = u.models.flatMap((m) => m.weapons || []).find((z) => z.name === n);
               return !(w && require_weapons().has(w, "PISTOL").length);
             })) && (!op.unravelling || x.flags.unravelling) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
@@ -62048,7 +62052,7 @@ Change first paragraph to:
           if (op.k === "sel.battleshock" && sel) {
             const dice = game.dice;
             const extra = eff.ops.filter((o2) => o2.k === "bs.modKw" && (!o2.kw || o2.kw.some((k) => U.unitHas(u, k)))).reduce((a2, o2) => a2 + o2.n, 0) + (op.halfMod && U.atOrBelowHalf(sel) ? op.halfMod : 0) + (op.killedMod && u.flags.killedUnits && u.flags.killedUnits.has(sel) ? op.killedMod : 0);
-            const roll = dice.twoD6() + op.mod + extra + (op.nearMod && game.unitDist(u, sel) <= op.nearMod.d + 1e-9 ? op.nearMod.n : 0);
+            const roll = dice.twoD6() + op.mod + extra + (op.belowHalfMod && U.strengthState(sel).belowHalf ? op.belowHalfMod : 0) + (op.noRepeat ? (sel.flags.bsFXTurn = game.turn, 0) : 0) + (op.nearMod && game.unitDist(u, sel) <= op.nearMod.d + 1e-9 ? op.nearMod.n : 0);
             const lds = U.alive(sel).map((m) => m.prof.Ld).filter((x) => x != null);
             const ok = lds.some((l) => roll >= l);
             if (!ok) {
@@ -65650,6 +65654,7 @@ Change first paragraph to:
         if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
         if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
         if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ["command.battleshockStep"];
+        if (/^your opponent['’]s \[?command phase\]?, at the start of the \[?battle-shock step/i.test(t)) return ["command.battleshockStep"];
         if (/^\s*\[?fight phase\]?, just after an? [^,]*? (?:unit )?from your army has selected its targets/i.test(t)) return ["fight.ownTargetsSelected"];
         if (/^\s*\[?fight phase\]?, just after an? [^,]*? unit from your army has \[?fought/i.test(t)) return ["fight.ownAfterFought"];
         if (/just after you \[?complete a contract/i.test(t)) return ["command.contractCompleted"];
@@ -67079,8 +67084,9 @@ Change first paragraph to:
           await this.notify("Fase de mando: ambos jugadores ganan 1 CP.", p);
           await this.trigger("gainCoreCP", p);
           await this.offerStratagemWindow("command.battleshockStep", p, { active: p });
+          await this.offerStratagemWindow("command.battleshockStep", 1 - p, { active: p });
           const base = this.mine(p).filter((u) => ["battlefield", "embarked", "reserves"].includes(u.location) && U.alive(u).length && (u.battleShocked || U.atOrBelowHalf(u)));
-          const units = [...base, ...[].concat(...(this.bsExtraFns || []).map((f) => f(p) || [])).filter((u) => !base.includes(u))];
+          const units = [...base, ...[].concat(...(this.bsExtraFns || []).map((f) => f(p) || [])).filter((u) => !base.includes(u))].filter((u) => u.flags.bsFXTurn !== this.turn);
           const wasShocked = new Map(units.map((u) => [u, u.battleShocked]));
           for (const u of units) {
             let auto = false;

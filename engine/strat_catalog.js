@@ -15,7 +15,8 @@ function windowsOf(when, target) {
   if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ['surge.before'];   // Synaptic Goading
   if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ['fight.consolidateSelected'];   // Overrun
   if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ['shooting.ownAfterShot'];
-  if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ['command.battleshockStep'];   // Mob Mentality
+  if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ['command.battleshockStep'];
+  if (/^your opponent['’]s \[?command phase\]?, at the start of the \[?battle-shock step/i.test(t)) return ['command.battleshockStep'];   // Fell Sacrifice (BA)   // Mob Mentality
   if (/^\s*\[?fight phase\]?, just after an? [^,]*? (?:unit )?from your army has selected its targets/i.test(t)) return ['fight.ownTargetsSelected'];   // Vicious Blades
   if (/^\s*\[?fight phase\]?, just after an? [^,]*? unit from your army has \[?fought/i.test(t)) return ['fight.ownAfterFought'];   // Poisoner's Art
   if (/just after you \[?complete a contract/i.test(t)) return ['command.contractCompleted'];   // Enemies Without Number

@@ -106,9 +106,9 @@ class Game {
     await this.notify('Fase de mando: ambos jugadores ganan 1 CP.', p);
     await this.trigger('gainCoreCP', p);
     // 08.03 Battle-shock: unidades del jugador activo ya en battle-shock o a/bajo media fuerza
-    await this.offerStratagemWindow('command.battleshockStep', p, { active: p });   // «Start of the Battle-shock step» (Mob Mentality)
+    await this.offerStratagemWindow('command.battleshockStep', p, { active: p }); await this.offerStratagemWindow('command.battleshockStep', 1 - p, { active: p });   // «Start of the Battle-shock step» (Mob Mentality)
     const base = this.mine(p).filter(u => ['battlefield', 'embarked', 'reserves'].includes(u.location) && U.alive(u).length && (u.battleShocked || U.atOrBelowHalf(u)))   // 01.07: también unidades que no están en el campo (embarcadas / reservas);
-    const units = [...base, ...[].concat(...(this.bsExtraFns || []).map(f => f(p) || [])).filter(u => !base.includes(u))];   // p.ej. Creeping Dread (Null Maiden Vigil)
+    const units = [...base, ...[].concat(...(this.bsExtraFns || []).map(f => f(p) || [])).filter(u => !base.includes(u))].filter(u => u.flags.bsFXTurn !== this.turn);   // Fell Sacrifice: una unidad no hace dos tests de Battle-shock en la misma fase   // p.ej. Creeping Dread (Null Maiden Vigil)
     const wasShocked = new Map(units.map(u => [u, u.battleShocked]));
     for (const u of units) {
       let auto = false;
