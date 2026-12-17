@@ -159,7 +159,7 @@ function install(P, T) {
   // Overwatch: justo después de colocar una unidad enemiga o al terminar su movimiento/declarar carga/abrir un Hatchway
   P.boardingOverwatch = async function (target, p) {
     if (!ba(this)) return; const opp = 1 - p;
-    for (const w of this.bf(opp)) { if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue; if (this.turn !== w.flags.boardingOverwatch + 1) continue; if (w.flags.baNoOwTurn === this.turn) continue; if (target.flags.baNoOverwatchAt) continue;   // BA Xeno-Terror
+    for (const w of this.bf(opp)) { if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue; if (this.turn !== w.flags.boardingOverwatch + 1) continue; if (w.flags.baNoOwTurn === this.turn) continue; if (w.flags.baNoFireOW) continue; if (target.flags.baNoOverwatchAt) continue;   // BA Xeno-Terror
       const used = (w.flags._owUsed ||= new Set()); if (used.has(this.turn)) continue;
       if (!(await this.ask('useOverwatchBA', opp, { unit: w, target }, () => true))) continue; used.add(this.turn);
       if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;   // BA Guerrilla Ambushers

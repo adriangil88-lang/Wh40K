@@ -168,7 +168,7 @@ const core = [
       const ok = await g.ingressMove(t, p, { each: m => G0.hdist(m, { x: h.x, y: h.y, r: 0 }) + m.r > h.near + 1e-9 ? `Todos los modelos deben quedar a ${h.near}" o menos de la ficha de Teleport Homer` : (enemy.some(e => U.alive(e).some(o => G0.hdist(m, o) <= h.away + 1e-9)) ? `Debe quedar a más de ${h.away}" de todos los enemigos` : null) });
       if (ok) delete t.flags.homer; return ok; } return g.ingressMove(t, p); } },
   { name: 'FIRE OVERWATCH', cp: 1, windows: ['movement.endOpp'], text: 'Una unidad no enganchada (no TITANIC) dispara con snap shooting.',
-    targets: (g, p) => g.bf(p).filter(u => !g.engaged(u) && !U.unitHas(u, 'TITANIC') && !u.flags.noOverwatch), apply: async (g, p, t) => g.snapShoot(t, p) },
+    targets: (g, p) => g.bf(p).filter(u => !g.engaged(u) && !U.unitHas(u, 'TITANIC') && !u.flags.noOverwatch && !u.flags.baNoFireOW), apply: async (g, p, t) => g.snapShoot(t, p) },
   { name: 'SMOKESCREEN', cp: 1, windows: ['shooting.startOpp'], text: 'Una unidad SMOKE: hasta fin de fase, los ataques contra ella (o contra unidades que no ve por sus modelos) dan beneficio de cobertura.',
     targets: (g, p) => g.bf(p).filter(u => U.unitHas(u, 'SMOKE')), apply: async (g, p, t) => { t.flags.smokeUntil = g.turn + ':shooting'; return true; } },
   { name: 'HEROIC INTERVENTION', cp: 1, windows: ['charge.endOpp'], text: 'Una unidad no enganchada a 12" de enemigos hace una carga (Leap to Defend / Into the Fray +1PC).',

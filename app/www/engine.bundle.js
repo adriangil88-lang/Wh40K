@@ -7338,7 +7338,7 @@ ${rows.join("\n")}`, player);
           cp: 1,
           windows: ["movement.endOpp"],
           text: "Una unidad no enganchada (no TITANIC) dispara con snap shooting.",
-          targets: (g, p) => g.bf(p).filter((u) => !g.engaged(u) && !U.unitHas(u, "TITANIC") && !u.flags.noOverwatch),
+          targets: (g, p) => g.bf(p).filter((u) => !g.engaged(u) && !U.unitHas(u, "TITANIC") && !u.flags.noOverwatch && !u.flags.baNoFireOW),
           apply: async (g, p, t) => g.snapShoot(t, p)
         },
         {
@@ -25254,6 +25254,7 @@ ${rows.join("\n")}`, player);
       add(/^that enemy unit must take a leadership test, subtracting 1 from the result: if failed, that enemy unit does not perform that tactical manoeuvre and it cannot perform another ?tactical manoeuvre this turn \(but can otherwise act normally\)\.?$/i, () => [{ k: "sel.tmLdTest", mod: -1 }]);
       add(/^your unit can make a normal move of up to 3["”], provided at least one of its models ends that move on the opposite side of that hatchway from when your unit opened it\.?$/i, () => [{ k: "move", type: "normal", dist: "3", hatchHop: true }]);
       add(/^after that enemy unit ends that fall back move, if your unit is not within engagement range of one or more enemy units, your unit can make a normal move\.?$/i, () => [{ k: "afterFB.move" }]);
+      add(/^for each enemy unit within 3["”″] of that hatchway, if that hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit, that unit must take a leadership test, subtracting 2 from the result: if failed, until the end of the phase, that enemy unit cannot fire overwatch\.?$/i, () => [{ k: "hatch.ambush", mod: -2 }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -29454,6 +29455,23 @@ ${rows.join("\n")}`, player);
               if (n) {
                 await require_attack().mortalWoundsA(game.ctx(), t, n);
                 await game.flushDestroyed();
+              }
+            }
+            if (!ts.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga cumple las condiciones.`, p);
+            continue;
+          }
+          if (op.k === "hatch.ambush") {
+            const hw = eff.ctx && eff.ctx.hatchway, B = require_boarding();
+            if (!hw) continue;
+            const ts = game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length && U.alive(x).some((m) => B.dist(m, hw) <= 3 + 1e-9) && B.hatchVisibleTo(x, hw, game.scenario) && B.unitsWhollyOpposite(x, u, hw));
+            for (const t of ts) {
+              const d = game.dice.twoD6() + op.mod, r = U.leadershipRoll(t, { twoD6: () => d });
+              await game.notify(`${eff.stratagem}: test de Liderazgo de ${t.name} ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
+              if (!r.success) {
+                const child = { target: t, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (sin Overwatch)", ops: [{ k: "unit.flag", flag: "baNoFireOW", val: true }], duration: "phase", undo: [] };
+                (game.activeEffects ||= []).push(child);
+                applyOps(game, child);
+                await game.notify(`${t.name} no puede disparar Overwatch hasta el final de la fase.`, p);
               }
             }
             if (!ts.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga cumple las condiciones.`, p);
@@ -64365,6 +64383,7 @@ Change first paragraph to:
             if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue;
             if (this.turn !== w.flags.boardingOverwatch + 1) continue;
             if (w.flags.baNoOwTurn === this.turn) continue;
+            if (w.flags.baNoFireOW) continue;
             if (target.flags.baNoOverwatchAt) continue;
             const used = w.flags._owUsed ||= /* @__PURE__ */ new Set();
             if (used.has(this.turn)) continue;

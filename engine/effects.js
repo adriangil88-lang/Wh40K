@@ -254,6 +254,7 @@ add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit
 add(/^that enemy unit must take a leadership test, subtracting 1 from the result: if failed, that enemy unit does not perform that tactical manoeuvre and it cannot perform another ?tactical manoeuvre this turn \(but can otherwise act normally\)\.?$/i, () => [{ k: 'sel.tmLdTest', mod: -1 }]);   // Growing Dread (BA)
 add(/^your unit can make a normal move of up to 3["”], provided at least one of its models ends that move on the opposite side of that hatchway from when your unit opened it\.?$/i, () => [{ k: 'move', type: 'normal', dist: '3', hatchHop: true }]);   // Hunting Grounds (BA)
 add(/^after that enemy unit ends that fall back move, if your unit is not within engagement range of one or more enemy units, your unit can make a normal move\.?$/i, () => [{ k: 'afterFB.move' }]);   // Shambling Onslaught (BA)
+add(/^for each enemy unit within 3["”″] of that hatchway, if that hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit, that unit must take a leadership test, subtracting 2 from the result: if failed, until the end of the phase, that enemy unit cannot fire overwatch\.?$/i, () => [{ k: 'hatch.ambush', mod: -2 }]);   // Terrifying Ambush (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -1936,6 +1937,13 @@ async function applyAsync(game, eff) {
       const hw = eff.ctx && eff.ctx.hatchway, B = require('./boarding'); if (!hw) continue;
       const ts = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && U.alive(x).some(m => B.dist(m, hw) <= 3 + 1e-9) && B.hatchVisibleTo(x, hw, game.scenario) && B.unitsWhollyOpposite(x, u, hw));
       for (const t of ts) { const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0; await game.notify(`${eff.stratagem}: ${t.name} tira D6 = ${r} → ${n} herida(s) mortal(es).`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } }
+      if (!ts.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga cumple las condiciones.`, p); continue;
+    }
+    if (op.k === 'hatch.ambush') {   // Terrifying Ambush: por cada unidad enemiga a ≤3" del Hatchway, para la que es visible y que está totalmente al otro lado: Ld −2; si falla, no puede disparar Overwatch hasta el final de la fase
+      const hw = eff.ctx && eff.ctx.hatchway, B = require('./boarding'); if (!hw) continue;
+      const ts = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && U.alive(x).some(m => B.dist(m, hw) <= 3 + 1e-9) && B.hatchVisibleTo(x, hw, game.scenario) && B.unitsWhollyOpposite(x, u, hw));
+      for (const t of ts) { const d = game.dice.twoD6() + op.mod, r = U.leadershipRoll(t, { twoD6: () => d }); await game.notify(`${eff.stratagem}: test de Liderazgo de ${t.name} ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
+        if (!r.success) { const child = { target: t, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (sin Overwatch)', ops: [{ k: 'unit.flag', flag: 'baNoFireOW', val: true }], duration: 'phase', undo: [] }; (game.activeEffects ||= []).push(child); applyOps(game, child); await game.notify(`${t.name} no puede disparar Overwatch hasta el final de la fase.`, p); } }
       if (!ts.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga cumple las condiciones.`, p); continue;
     }
     if (op.k === 'hatch.crit') {
