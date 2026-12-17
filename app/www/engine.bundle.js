@@ -55275,6 +55275,7 @@ Change first paragraph to:
       add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{ k: "hiveSight" }]);
       add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);
       add(/^until the end of the phase, models in your unit have the deep strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy units, provided they are also within synapse range of your army\.?$/i, () => [{ k: "sq.arm" }]);
+      add(/^your unit can fight as if it were the fight phase, but when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, an unmodified hit roll of 6 is required to score a hit\.?$/i, () => [{ k: "fight.out6" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60042,6 +60043,22 @@ Change first paragraph to:
               game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter((x) => x !== f);
             });
             await game.notify(`${eff.stratagem}: ${u.name} ignora a los dem\xE1s modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "fight.out6") {
+            const foe = eff.ctx && eff.ctx.mover;
+            if (!foe || !U.alive(foe).length || !U.alive(u).length) continue;
+            const prevOnly = u.flags.fightOnly;
+            u.flags.fightOnly = foe;
+            (u.flags.hitOnly6Vs ||= /* @__PURE__ */ new Set()).add(foe);
+            await game.notify(`${eff.stratagem}: ${u.name} lucha contra ${foe.name} (solo impacta con 6 sin modificar).`, p);
+            try {
+              await game.fight(u, p, {});
+            } finally {
+              u.flags.fightOnly = prevOnly;
+              u.flags.hitOnly6Vs.delete(foe);
+            }
+            await game.flushDestroyed();
             continue;
           }
           if (op.k === "sq.arm") {
@@ -65947,6 +65964,7 @@ Change first paragraph to:
                   const T4 = require_terrain(), env4 = game.env();
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.unitDist(x, e) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(e).some((o) => T4.visible(m, o, env4))));
                 }
+                if (NMo === "CORNERED AND KRUMPED") return ctx && ctx.mover ? game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ORKS") && game.engagedWith(x).includes(ctx.mover)) : [];
                 if (NMo === "SQUIRMING MASSES") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ENDLESS MULTITUDE") && !x.flags.ingressSquirm);
                 if (NMo === "FOCUSING SHRINE") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("TERMINATOR") && !x.flags.ingressFocus);
                 if (NMo === "SHIP\u2019S WATCH" || NMo === "SHIP'S WATCH") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("VOIDSMEN-AT-ARMS") && !(x.flags && x.flags.overwatchedTurn === game.turn));

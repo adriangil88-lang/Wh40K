@@ -277,6 +277,7 @@ add(/^this cannot cause a unit to take two battle-shock tests in the same phase\
 add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{ k: 'hiveSight' }]);   // Hive Sight (BA)
 add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);   // lo resuelve hiveSight + phase_fight (u.flags.baHiveSight)
 add(/^until the end of the phase, models in your unit have the deep strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy units, provided they are also within synapse range of your army\.?$/i, () => [{ k: 'sq.arm' }]);   // Squirming Masses (BA)
+add(/^your unit can fight as if it were the fight phase, but when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, an unmodified hit roll of 6 is required to score a hit\.?$/i, () => [{ k: 'fight.out6' }]);   // Cornered and Krumped (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2129,6 +2130,12 @@ async function applyAsync(game, eff) {
     if (op.k === 'vis.own') {   // «models in your unit can ignore other models in their unit for the purposes of determining visibility»
       const f = (A, c) => !!A.unit && A.unit === u && c.unit === u && c !== A; (game.baIgnoreVisFns ||= []).push(f);
       eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); }); await game.notify(`${eff.stratagem}: ${u.name} ignora a los demás modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p); continue; }
+    if (op.k === 'fight.out6') {   // Cornered and Krumped: lucha como en la fase de Combate, solo contra la unidad enemiga elegida y solo impacta con 6 sin modificar
+      const foe = eff.ctx && eff.ctx.mover; if (!foe || !U.alive(foe).length || !U.alive(u).length) continue;
+      const prevOnly = u.flags.fightOnly; u.flags.fightOnly = foe; (u.flags.hitOnly6Vs ||= new Set()).add(foe);
+      await game.notify(`${eff.stratagem}: ${u.name} lucha contra ${foe.name} (solo impacta con 6 sin modificar).`, p);
+      try { await game.fight(u, p, {}); } finally { u.flags.fightOnly = prevOnly; u.flags.hitOnly6Vs.delete(foe); }
+      await game.flushDestroyed(); continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;
