@@ -288,7 +288,8 @@ P.shoot = async function (u, kind, opts = {}) {
   return res;
 };
 // 15.09 Snap shooting (Fire Overwatch)
-P.snapShoot = async function (u, p, opts) {
+P.snapShoot = async function (u, p, opts) { const prevOW = this._owNow; this._owNow = u; try { return await P.snapShoot0.call(this, u, p, opts); } finally { this._owNow = prevOW; } };   // Ship's Watch (BA): «When doing so» — mientras la unidad dispara Overwatch
+P.snapShoot0 = async function (u, p, opts) {
   u.flags.overwatchedTurn = this.turn;   // Firing Line: «has not fired Overwatch this turn»
   if (u.flags.noSnap) { await this.notify(`${u.name} no puede hacer Snap shooting (efecto psíquico).`, p); return true; }
   await this.trigger('snapSelected', u, p);   // «each time an enemy unit is selected to fire Overwatch» (Guerrilla Ambushers)

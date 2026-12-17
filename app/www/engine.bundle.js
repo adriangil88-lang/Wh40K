@@ -29889,6 +29889,38 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${foes.length ? foes.map((e) => e.name).join(", ") + " queda(n) stunned (\u22121 a impactar) hasta el inicio de tu pr\xF3xima fase de disparo" : "ninguna unidad enemiga queda stunned"}.`, p);
             continue;
           }
+          if (op.k === "sw.arm") {
+            const pool = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x !== u && U.unitKeywords(x).has("VOIDSMEN-AT-ARMS") && !(x.flags && x.flags.overwatchedTurn === game.turn));
+            const group = [u];
+            if (pool.length) {
+              const c = await game.ask("selectFriendlyUnit", p, { units: pool, reason: `${eff.stratagem}: segunda unidad VOIDSMEN-AT-ARMS (opcional)` }, () => null);
+              if (c && pool.includes(c)) group.push(c);
+            }
+            for (const g2 of group) {
+              const old = g2.flags.baOwHit5;
+              g2.flags.baOwHit5 = true;
+              eff.undo.push(() => {
+                if (old) g2.flags.baOwHit5 = old;
+                else delete g2.flags.baOwHit5;
+              });
+              const f = (A, c) => !!A.unit && A.unit === g2 && c.unit === g2 && c !== A && game._owNow === g2;
+              (game.baIgnoreVisFns ||= []).push(f);
+              eff.undo.push(() => {
+                game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter((x) => x !== f);
+              });
+              if (U.alive(g2).some((m) => U.modelKw(m).includes("CANID"))) {
+                const child = { target: g2, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: "atk.crit", scope: "all", what: "hit", n: 5 }], duration: eff.duration, undo: [], text: "Canid: 5+ sin modificar es Critical Hit" };
+                (game.activeEffects ||= []).push(child);
+                applyOps(game, child);
+                eff.undo.push(() => {
+                  child.undo.slice().reverse().forEach((x) => x());
+                  child.ended = true;
+                });
+              }
+            }
+            await game.notify(`${eff.stratagem}: ${group.map((x) => x.name).join(" y ")} impactan con 5+ sin modificar al disparar Overwatch hasta el final de la fase.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32408,6 +32440,8 @@ ${rows.join("\n")}`, player);
       add(/^select one closed hatchway that is visible to and within range of one or more of the ranged weapons equipped by models in your unit\.$/i, () => [{ k: "hatch.force", weapons: true }]);
       add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next shooting phase, that enemy unit is stunned\.$/i, () => [{ k: "ds.stun" }]);
       add(/^while a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the hit roll\.$/i, () => []);
+      add(/^until the end of the phase, each time a model in one of your units makes an attack while firing overwatch, an unmodified hit roll of 5\+ is required to score a hit, instead of an unmodified 6\.$/i, () => [{ k: "sw.arm" }]);
+      add(/^when doing so, models in your units can ignore other models in their unit for the purposes of visibility, and each time a model in one of your units makes an attack, if that unit contains a canid model, a successful unmodified hit roll of 5\+ scores a critical hit\.$/i, () => []);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64689,6 +64723,7 @@ Change first paragraph to:
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
         if (/^\s*any phase, just after your opponent targets a unit from their army with a stratagem/i.test(t)) return ["stratagem.targeted"];
         if (/^\s*your movement phase, at the start of the reinforcements step/i.test(t)) return ["movement.start"];
+        if (/^\s*your opponent['’]s movement or charge phase\.?\s*$/i.test(t)) return ["movement.endOpp", "charge.start", "charge.end"];
         if (/^\s*fight phase, just after an enemy unit has selected its targets/i.test(t)) return ["fight.targetsSelected"];
         if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
         if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
@@ -64859,6 +64894,7 @@ Change first paragraph to:
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.unitDist(x, e) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(e).some((o) => T4.visible(m, o, env4))));
                 }
                 if (NMo === "FOCUSING SHRINE") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("TERMINATOR") && !x.flags.ingressFocus);
+                if (NMo === "SHIP\u2019S WATCH" || NMo === "SHIP'S WATCH") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("VOIDSMEN-AT-ARMS") && !(x.flags && x.flags.overwatchedTurn === game.turn));
                 if (NMo === "COSTLY BLESSING") {
                   if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
                   return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("THOUSAND SONS") && U.unitKeywords(x).has("PSYKER") && U.unitKeywords(x).has("CHARACTER"));
@@ -67525,6 +67561,15 @@ Change first paragraph to:
         return res;
       };
       P.snapShoot = async function(u, p, opts) {
+        const prevOW = this._owNow;
+        this._owNow = u;
+        try {
+          return await P.snapShoot0.call(this, u, p, opts);
+        } finally {
+          this._owNow = prevOW;
+        }
+      };
+      P.snapShoot0 = async function(u, p, opts) {
         u.flags.overwatchedTurn = this.turn;
         if (u.flags.noSnap) {
           await this.notify(`${u.name} no puede hacer Snap shooting (efecto ps\xEDquico).`, p);
