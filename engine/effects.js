@@ -278,6 +278,8 @@ add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{
 add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);   // lo resuelve hiveSight + phase_fight (u.flags.baHiveSight)
 add(/^until the end of the phase, models in your unit have the deep strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy units, provided they are also within synapse range of your army\.?$/i, () => [{ k: 'sq.arm' }]);   // Squirming Masses (BA)
 add(/^your unit can fight as if it were the fight phase, but when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, an unmodified hit roll of 6 is required to score a hit\.?$/i, () => [{ k: 'fight.out6' }]);   // Cornered and Krumped (BA)
+add(/^if your unit is not within engagement range of one or more enemy units, until the end of the phase, each time your unit consolidates, models in your unit can end that move as close as possible to the nearest hatchway instead of the nearest visible enemy unit\.?$/i, () => [{ k: 'unit.flagPhase', flag: 'baMonstMom' }]);   // Monstrous Momentum (BA)
+add(/^your unit can then attempt to operate that hatchway\.?$/i, () => []);   // lo resuelve consolidate (phase_fight.js)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2136,6 +2138,7 @@ async function applyAsync(game, eff) {
       await game.notify(`${eff.stratagem}: ${u.name} lucha contra ${foe.name} (solo impacta con 6 sin modificar).`, p);
       try { await game.fight(u, p, {}); } finally { u.flags.fightOnly = prevOnly; u.flags.hitOnly6Vs.delete(foe); }
       await game.flushDestroyed(); continue; }
+    if (op.k === 'unit.flagPhase') { u.flags[op.flag] = { tag: game.turn + ':' + game.phase }; eff.undo.push(() => { delete u.flags[op.flag]; }); continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;

@@ -259,6 +259,7 @@ function install(P, T) {
     let h = reach[0]; if (reach.length > 1) { const names = reach.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await this.ask('selectAbilityMode', p, { options: names, reason: 'Hatchway a operar' }, () => names[0]); h = reach[Math.max(0, names.indexOf(c))]; }
     await this.operateHatchway(u, p, h);
   };
+  P.baHatchDist = function (m, h) { return dist(m, h); };   // distancia de un modelo a un Hatchway (Monstrous Momentum)
   P.hatchesNear = function (u, d) { return hs(this.scenario).filter(h => U.alive(u).some(m => dist(m, h) <= d + 1e-9)); };
   P.operateHatchway = async function (u, p, h, opts = {}) {
     const sc = this.scenario, opp = 1 - p;

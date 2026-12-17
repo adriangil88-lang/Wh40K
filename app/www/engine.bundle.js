@@ -55276,6 +55276,8 @@ Change first paragraph to:
       add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);
       add(/^until the end of the phase, models in your unit have the deep strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy units, provided they are also within synapse range of your army\.?$/i, () => [{ k: "sq.arm" }]);
       add(/^your unit can fight as if it were the fight phase, but when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, an unmodified hit roll of 6 is required to score a hit\.?$/i, () => [{ k: "fight.out6" }]);
+      add(/^if your unit is not within engagement range of one or more enemy units, until the end of the phase, each time your unit consolidates, models in your unit can end that move as close as possible to the nearest hatchway instead of the nearest visible enemy unit\.?$/i, () => [{ k: "unit.flagPhase", flag: "baMonstMom" }]);
+      add(/^your unit can then attempt to operate that hatchway\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60061,6 +60063,13 @@ Change first paragraph to:
             await game.flushDestroyed();
             continue;
           }
+          if (op.k === "unit.flagPhase") {
+            u.flags[op.flag] = { tag: game.turn + ":" + game.phase };
+            eff.undo.push(() => {
+              delete u.flags[op.flag];
+            });
+            continue;
+          }
           if (op.k === "sq.arm") {
             const had = U.alive(u).map((m) => [m, m.mods && m.mods.deepStrike]);
             for (const m of U.alive(u)) {
@@ -64781,6 +64790,9 @@ Change first paragraph to:
           }
           await this.operateHatchway(u, p, h);
         };
+        P.baHatchDist = function(m, h) {
+          return dist(m, h);
+        };
         P.hatchesNear = function(u, d) {
           return hs(this.scenario).filter((h) => U.alive(u).some((m) => dist(m, h) <= d + 1e-9));
         };
@@ -69493,7 +69505,27 @@ Change first paragraph to:
           const c = await this.ask("chooseAbilityOption", p, { unit: u, ability: typeof u.flags.consolObjAny === "string" ? u.flags.consolObjAny : "Emperor\u2019s Domain", options: opts }, () => opts[0]);
           forceObj = c === "objective" || c === 0;
         }
-        if (dpObj) {
+        let mmH = null;
+        {
+          const mm = u.flags.baMonstMom;
+          if (!dpObj && mm && mm.tag === this.turn + ":" + this.phase && this.scenario.boarding && !eng.length && this.hatchways) {
+            const cl = this.hatchways().filter((h) => !h.open).map((h) => ({ h, d: Math.min(...U.alive(u).map((m) => this.baHatchDist(m, h))) })).sort((x, y) => x.d - y.d)[0];
+            if (cl) {
+              let use = true;
+              if (near.length) {
+                const c = await this.ask("chooseAbilityOption", p, { unit: u, ability: "Monstrous Momentum", options: ["hatchway", "engaging"] }, () => "hatchway");
+                use = c === "hatchway" || c === 0;
+              }
+              if (use) {
+                mmH = cl.h;
+                mode = "hatch";
+                await this.notify(`Monstrous Momentum: ${u.name} consolida lo m\xE1s cerca posible del Hatchway m\xE1s cercano.`, p);
+              }
+            }
+          }
+        }
+        if (mmH) {
+        } else if (dpObj) {
         } else if (forceObj) {
           mode = "objective";
           obj = await this.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]);
@@ -69528,6 +69560,15 @@ Change first paragraph to:
           maxFor: (m) => mode === "ongoing" && baseContact(m, allEnemy) ? 0 : Math.max(0, (serp ? serpD : u.flags.consolDist || u.flags.pileDist || 3) - (this.units.some((x) => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0)),
           passMVEnemies: true,
           while: (saved) => {
+            if (mode === "hatch") {
+              for (const m of U.alive(u)) {
+                const s = saved.get(m.id);
+                if (s.x === m.x && s.y === m.y) continue;
+                const d1 = this.baHatchDist(m, mmH), d0 = this.baHatchDist({ ...m, x: s.x, y: s.y }, mmH);
+                if (!(d1 < d0 - 1e-9)) return "Monstrous Momentum: cada modelo que se mueva debe acabar m\xE1s cerca del Hatchway";
+              }
+              return null;
+            }
             if (mode === "free") return null;
             for (const m of U.alive(u)) {
               const s = saved.get(m.id);
@@ -69578,6 +69619,10 @@ Change first paragraph to:
         if (this.baPileSpec) this.baPileSpec(u, spec);
         if (this.boardingGuard) this.boardingGuard(u, spec, "consolidate");
         const ok = await this.runMove(u, p, "consolidate", spec, { mode, targets, obj });
+        if (ok && mmH && !mmH.open && U.alive(u).length && !this.engagedWith(u).length && U.alive(u).some((m) => this.baHatchDist(m, mmH) <= 1 + 1e-9)) {
+          const go = await this.ask("useOncePerBattle", p, { unit: u, ability: "Monstrous Momentum", text: "Intentar operar el Hatchway tras consolidar." }, () => true);
+          if (go) await this.operateHatchway(u, p, mmH);
+        }
         if (ok && (mode === "engaging" || mode === "ongoing")) for (const e of this.engagedWith(u).filter((e2) => !this.pf(e2).fought)) {
           this.pf(e).engagedAtStart = true;
           await this.fightUnit(e, e.owner);
