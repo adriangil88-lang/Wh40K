@@ -32258,6 +32258,11 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time a model in your unit makes an attack, if your unit is within 6["”″] of a friendly cryptek unit, you can re-roll the hit roll\.$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g, a) => !!a && g.units.some((f) => f !== a && f.owner === a.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("CRYPTEK") && g.unitDist(a, f) <= 6 + 1e-9) } }]);
       add(/^if your unit has the cryptek keyword, you can re-roll the wound roll as well\.$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g, a) => !!a && U.unitKeywords(a).has("CRYPTEK") } }]);
       add(/^until the end of your opponent['’]s next command phase, subtract 1 from battle-shock and leadership tests taken for all enemy units\.$/i, () => [{ k: "game.bsEnemyMinus", n: 1 }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack that targets a unit within contagion range of one or more units from your army, a critical hit is scored on an unmodified hit roll of 5\+, instead of only a 6\.$/i, () => [{ k: "atk.crit", what: "hit", n: 5, scope: "all", cond: { fn: (g, a, m, t) => {
+        const cf = g.contagionFns && g.contagionFns[a.owner];
+        if (!cf || !t) return false;
+        return g.units.some((f) => f.owner === a.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("DEATH GUARD") && g.unitDist(f, t) <= cf({ unit: f }) + 1e-9);
+      } } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

@@ -277,3 +277,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^TERRIFYING SCREAMS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'game.bsEnemyMinus')) throw new Error('Terrifying Screams sin parsear'); if (E.durationOf(s.effect) !== 'endOppCommand') throw new Error('duración errónea: ' + E.durationOf(s.effect)); n++; }
   if (n !== 1) throw new Error('Terrifying Screams no encontrada');
   console.log('lote 62 ok'); }
+// lote 63: Chinks In The Armour (crítico con 5+ contra unidades en Contagion Range)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^CHINKS IN THE ARMOUR$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'atk.crit' && o.n === 5)) throw new Error('Chinks In The Armour sin parsear'); n++; }
+  if (n !== 1) throw new Error('Chinks In The Armour no encontrada');
+  console.log('lote 63 ok'); }
