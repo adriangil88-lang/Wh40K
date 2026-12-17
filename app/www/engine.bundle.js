@@ -29859,6 +29859,15 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "vis.own") {
+            const f = (A, c) => !!A.unit && A.unit === u && c.unit === u && c !== A;
+            (game.baIgnoreVisFns ||= []).push(f);
+            eff.undo.push(() => {
+              game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter((x) => x !== f);
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} ignora a los dem\xE1s modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32372,6 +32381,8 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, your model has a 3\+ invulnerable save\.?$/i, () => [{ k: "unit.inv", x: 3 }]);
       add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => [{ k: "cb.arm" }]);
       add(/^that enemy unit must take a leadership test; if failed, that usage of that stratagem has no effect \(your opponent cannot use that stratagem again this phase\)\.?$/i, () => [{ k: "ip.test" }]);
+      add(/^until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility\.?$/i, () => [{ k: "vis.own" }]);
+      add(/^in addition, if your unit is within synapse range of your army, each time a model in your unit makes an attack, you can re-roll the hit roll\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g, att) => !!(g.synapseRange && g.synapseRange(att)) } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

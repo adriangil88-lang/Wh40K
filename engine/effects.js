@@ -2047,6 +2047,9 @@ async function applyAsync(game, eff) {
       const e = cx.enemyUnit, def = cx.stratDef; if (!e || !def) continue; const roll = game.dice.twoD6(), lds = U.alive(e).map(m => m.prof.Ld).filter(v => v != null), ok = lds.some(l => roll >= l);
       await game.notify(`${eff.stratagem}: ${e.name} hace un test de Liderazgo: ${roll} → ${ok ? 'superado' : 'fallado; el uso de ' + def.name + ' no tiene efecto'}.`, p);
       if (!ok) { cx.stratCancel = true; (game._stratBlock ||= []).push({ player: cx.stratUser, name: def.name, key: game.turn + ':' + game.phase }); } continue; }
+    if (op.k === 'vis.own') {   // «models in your unit can ignore other models in their unit for the purposes of determining visibility»
+      const f = (A, c) => !!A.unit && A.unit === u && c.unit === u && c !== A; (game.baIgnoreVisFns ||= []).push(f);
+      eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); }); await game.notify(`${eff.stratagem}: ${u.name} ignora a los demás modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3210,6 +3213,8 @@ add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, 
 add(/^until the end of the phase, your model has a 3\+ invulnerable save\.?$/i, () => [{ k: 'unit.inv', x: 3 }]);   // Costly Blessing (BA)
 add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => [{ k: 'cb.arm' }]);
 add(/^that enemy unit must take a leadership test; if failed, that usage of that stratagem has no effect \(your opponent cannot use that stratagem again this phase\)\.?$/i, () => [{ k: 'ip.test' }]);   // Infernal Patrons (BA)
+add(/^until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility\.?$/i, () => [{ k: 'vis.own' }]);   // Omnissiah's Guidance / Swarm Hunters (BA)
+add(/^in addition, if your unit is within synapse range of your army, each time a model in your unit makes an attack, you can re-roll the hit roll\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (g, att) => !!(g.synapseRange && g.synapseRange(att)) } }]);   // Swarm Hunters (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
