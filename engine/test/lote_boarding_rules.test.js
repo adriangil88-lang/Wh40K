@@ -333,3 +333,8 @@ console.log('lote 54 ok');
     if (/^NANOSCARAB VIRUS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'nv.close')) throw new Error('Nanoscarab Virus sin parsear'); n++; } }
   if (n !== 2) throw new Error('faltan estratagemas lote 73');
   console.log('lote 73 ok'); }
+// lote 74: Unstoppable Rage (World Eaters): aturdir hasta el inicio de tu próxima fase de Movimiento tras abrir un Hatchway
+{ const BD = require('../boarding_det'), E = require('../effects'), C = require('../strat_catalog'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^UNSTOPPABLE RAGE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ds.stun' && o.until === 'move')) throw new Error('Unstoppable Rage sin parsear'); if (C.windowsOf(s.when, s.target).join() !== 'hatchway.opened') throw new Error('Unstoppable Rage ventana'); n++; }
+  if (n !== 1) throw new Error('Unstoppable Rage no encontrada');
+  console.log('lote 74 ok'); }

@@ -50,6 +50,7 @@ function windowsOf(when, target) {
   if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ['unit.mortalSuffered'];   // Shield Of Faith
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
   if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ['hatchway.attempt'];   // Seeping Corrosion
+  if (/just after an? .*unit from your army \(excluding [^)]*\) opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Unstoppable Rage
   if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Brute Force / Responsive Volley
   if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ['disembark.selected'];   // Aggressive Disembarkation (Gauntlet Task Force)
   if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ''))) return ['model.destroyed'];   // Putrid Detonation: antes de la tirada de Deadly Demise
@@ -165,6 +166,7 @@ function toDef(c, factionKw) {
           if (NMo === 'LOOT ON THE MOVE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('ORKS') ? [cu] : []; }
           if (NMo === 'GROTESQUE DEMISE') { const cu = ctx.unit, kw = cu && U.unitKeywords(cu); return cu && cu.owner === player && U.alive(cu).length && kw.has('DEATH GUARD') && !kw.has('CULTISTS') && !kw.has('POXWALKERS') ? [cu] : []; }
           if (NMo === 'TALON-TIP SWARM') { const cu = ctx.unit; return cu && game.phase === 'fight' && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has('TYRANIDS') ? [cu] : []; }
+          if (NMo === 'UNSTOPPABLE RAGE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('WORLD EATERS') && !U.unitKeywords(cu).has('JAKHAL') ? [cu] : []; }
           if (NMo === 'BRUTE FORCE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('KROOTOX RIDERS') ? [cu] : []; }
           if (NMo === 'RESPONSIVE VOLLEY') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && (U.unitKeywords(cu).has('FIRE WARRIOR') || U.unitKeywords(cu).has('PATHFINDER TEAM')) ? [cu] : []; }
           if (NMo === 'WARP-TWISTED TERRORS') { const mu = ctx.unit; return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has('WARP TALONS') ? [mu] : []; }

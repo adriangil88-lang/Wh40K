@@ -29878,11 +29878,11 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "ds.stun") {
-            const h = eff.hatch, B = require_boarding();
+            const h = eff.hatch || cx.hatchway, B = require_boarding();
             if (!h) continue;
             const foes = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => B.dist(m, h) <= 3 + 1e-9) && U.alive(e).every((m) => U.alive(u).some((o) => B.opposite(o, m, h))));
             for (const e of foes) {
-              const child = { target: e, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }], duration: "nextShoot", undo: [], text: "Stunned: \u22121 a impactar" };
+              const child = { target: e, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }], duration: op.until === "move" ? "nextMovement" : "nextShoot", undo: [], text: "Stunned: \u22121 a impactar" };
               (game.activeEffects ||= []).push(child);
               applyOps(game, child);
             }
@@ -32460,11 +32460,12 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, when setting up your unit on the battlefield using its deep strike ability, you can set it up unit anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy models \(measure this distance as you would normally for the deep strike ability, ignoring walls and closed hatchways\)\.?$/i, () => [{ k: "fs.arm" }]);
       add(/^select one closed hatchway that is visible to and within range of one or more of the ranged weapons equipped by models in your unit\.$/i, () => [{ k: "hatch.force", weapons: true }]);
       add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next shooting phase, that enemy unit is stunned\.$/i, () => [{ k: "ds.stun" }]);
-      add(/^while a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the hit roll\.$/i, () => []);
+      add(/^while a unit is stunned, each time a model in (?:that unit|it) makes an attack, subtract 1 from the hit roll\.$/i, () => []);
       add(/^until the end of the phase, each time a model in one of your units makes an attack while firing overwatch, an unmodified hit roll of 5\+ is required to score a hit, instead of an unmodified 6\.$/i, () => [{ k: "sw.arm" }]);
       add(/^when doing so, models in your units can ignore other models in their unit for the purposes of visibility, and each time a model in one of your units makes an attack, if that unit contains a canid model, a successful unmodified hit roll of 5\+ scores a critical hit\.$/i, () => []);
       add(/^each target of that charge must take a battle-shock test\.?$/i, () => [{ k: "vr.bs" }]);
       add(/^for each open hatchway within 3["”″] of your unit, you can close that hatchway\.?$/i, () => [{ k: "nv.close" }]);
+      add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the opposite side of it from your unit, until the start of your next movement phase, that enemy unit is stunned\.$/i, () => [{ k: "ds.stun", until: "move" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64721,6 +64722,7 @@ Change first paragraph to:
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ["hatchway.attempt"];
+        if (/just after an? .*unit from your army \(excluding [^)]*\) opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
@@ -64944,6 +64946,10 @@ Change first paragraph to:
                 if (NMo === "TALON-TIP SWARM") {
                   const cu = ctx.unit;
                   return cu && game.phase === "fight" && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("TYRANIDS") ? [cu] : [];
+                }
+                if (NMo === "UNSTOPPABLE RAGE") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("WORLD EATERS") && !U.unitKeywords(cu).has("JAKHAL") ? [cu] : [];
                 }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;
