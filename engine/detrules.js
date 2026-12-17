@@ -2693,6 +2693,13 @@ ENH_BESP.push([/^fires of change$/i, async (g, u, en, bm) => {   // «Each time 
     const roll = gg.dice.twoD6() - 1, lds = U.alive(e).map(m => m.prof.Ld).filter(x => x != null), ok = lds.some(l => roll >= l);
     await gg.notify(`${en.name}: test de Battle-shock de ${e.name}: ${roll} → ${ok ? 'superado' : 'fallado; la unidad está en battle-shock'}.`, p); if (!ok) { e.battleShocked = true; await gg.trigger('battleShockFailed', e); } });
   return null; }, norm('Chosen Cabal')]);
+ENH_BESP.push([/^manhunter.s helm$/i, async (g, u, en, bm) => {   // «At the start of the first battle round, select one enemy unit as Priority Target. Each time an ADEPTUS ARBITES model from your army attacks it, if the bearer is on the battlefield, +1 to the Wound roll. When it is destroyed, you can select a new one»
+  const p = u.owner; let pt = null; const pick = async gg => { const cs = gg.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length); if (!cs.length) { pt = null; return; }
+    const c = await gg.ask('selectEnemyUnit', p, { options: cs, units: cs, reason: en.name + ': elige tu Priority Target', optional: true }, () => cs[0]); pt = cs.includes(c) ? c : null; if (pt) await gg.notify(`${en.name}: Priority Target = ${pt.name}.`, p); };
+  baStartRound1(g, async gg => { await pick(gg);
+    for (const x of gg.units.filter(y => y.owner === p && kwHas(y, 'ADEPTUS ARBITES'))) mkEff(gg, p, en.name, x, [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (g2, att, mod, tgt) => !!pt && tgt === pt && U.alive(u).includes(bm) && u.location === 'battlefield' } }], 'battle'); });
+  g.on('unitDestroyed', async (gg, dead) => { if (dead === pt && U.alive(u).includes(bm) && u.location === 'battlefield') await pick(gg); });
+  return null; }, norm('Interdiction Team')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

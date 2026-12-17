@@ -61184,6 +61184,28 @@ Change first paragraph to:
         });
         return null;
       }, norm("Chosen Cabal")]);
+      ENH_BESP.push([/^manhunter.s helm$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let pt = null;
+        const pick = async (gg) => {
+          const cs = gg.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length);
+          if (!cs.length) {
+            pt = null;
+            return;
+          }
+          const c = await gg.ask("selectEnemyUnit", p, { options: cs, units: cs, reason: en.name + ": elige tu Priority Target", optional: true }, () => cs[0]);
+          pt = cs.includes(c) ? c : null;
+          if (pt) await gg.notify(`${en.name}: Priority Target = ${pt.name}.`, p);
+        };
+        baStartRound1(g, async (gg) => {
+          await pick(gg);
+          for (const x of gg.units.filter((y) => y.owner === p && kwHas(y, "ADEPTUS ARBITES"))) mkEff(gg, p, en.name, x, [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (g2, att, mod, tgt) => !!pt && tgt === pt && U.alive(u).includes(bm) && u.location === "battlefield" } }], "battle");
+        });
+        g.on("unitDestroyed", async (gg, dead) => {
+          if (dead === pt && U.alive(u).includes(bm) && u.location === "battlefield") await pick(gg);
+        });
+        return null;
+      }, norm("Interdiction Team")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
