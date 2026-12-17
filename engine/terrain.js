@@ -134,6 +134,7 @@ function controlLevels(o, units, sc) {
 function updateControl(o, units, sc) {
   let { lv, ctl } = controlLevels(o, units, sc);
   if (o.locBoost && lv[1 - o.locBoost.owner] > lv[o.locBoost.owner]) { delete o.locBoost; ({ lv, ctl } = controlLevels(o, units, sc)); }   // Hero's Tread: termina cuando el nivel del rival es mayor al final de una fase
+  if (o.secureHold && o.secured === o.secureHold.owner && o.secureHold.valid(o)) { o.controller = o.secured; o.controlling = [...ctl[o.secured]]; return o; }   // Infestation / Horrifying Form (BA): sigue Secured y bajo control de su dueño mientras dure el efecto
   if (o.securedTurn != null) { o.controller = o.securedTurn; o.controlling = [...ctl[o.securedTurn]]; return o; }   // A Deadly Prize: bajo tu control hasta que el rival lo controle al inicio o al final de un turno (lo comprueba armyrules)
   if (o.corrupted != null) {   // Corrupt Realspace: sigue bajo control salvo que el rival lo controle al inicio/final de un turno (solo se comprueba entonces)
     const opp = 1 - o.corrupted;

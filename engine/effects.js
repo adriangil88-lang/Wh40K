@@ -283,6 +283,8 @@ add(/^your unit can then attempt to operate that hatchway\.?$/i, () => []);   //
 add(/^select one objective marker that your unit or the destroyed unit was within range of at the start of the phase\.?$/i, () => [{ k: 'obj.secureStartPhase' }]);   // Bathed in Blood / Blood Rite (BA)
 add(/^that objective marker is secured by your army\.?$/i, () => []);   // lo resuelve obj.secureStartPhase
 add(/^select one objective marker secured by your opponent['’]s army that is within 6["”″] of and visible to your model, then roll one d6: on a 2\+, that objective marker is no longer considered secured by your opponent['’]s army\.?$/i, () => [{ k: 'obj.unsecure', dist: 6, need: 2 }]);   // Empyric Desecration (BA)
+add(/^roll one d6: on a 5\+, until the end of your next turn, that objective marker remains secured by your army and you are considered to control it, regardless of how many enemy models are within range of it\.?$/i, () => [{ k: 'obj.hold', roll: 5 }]);   // Infestation (BA)
+add(/^until the end of your next turn, while you have one or more drukhari units within range of that objective marker \(excluding battle-shocked units\), that objective marker remains secured by your army and cannot be seized by enemy units\.?$/i, () => [{ k: 'obj.hold', kw: 'DRUKHARI' }]);   // Horrifying Form (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2153,6 +2155,12 @@ async function applyAsync(game, eff) {
       if (!objs.length) { await game.notify(`${eff.stratagem}: no hay objetivo Secured por el oponente a ≤${op.dist}" y visible; sin efecto.`, p); continue; }
       const c = objs.length > 1 ? await game.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]) : objs[0]; const ob = objs.includes(c) ? c : objs[0];
       const r = game.dice.d6(); await game.notify(`${eff.stratagem}: D6 = ${r}${r >= op.need ? ' → el objetivo deja de estar Secured por el oponente' : ' → sin efecto'}.`, p); if (r >= op.need) ob.secured = null; continue; }
+    if (op.k === 'obj.hold') {   // Infestation / Horrifying Form: el objetivo sigue Secured (y bajo control) hasta el final de tu próximo turno
+      const ob = eff.ctx && eff.ctx.obj; if (!ob || ob.secured !== p) continue;
+      if (op.roll) { const r = game.dice.d6(); await game.notify(`${eff.stratagem}: D6 = ${r}${r >= op.roll ? ' → el objetivo seguirá Secured y bajo tu control' : ' → sin efecto'}.`, p); if (r < op.roll) continue; }
+      const exp = game.active === p ? game.turn + 2 : game.turn + 1, T = require('./terrain'), G0 = require('./geom');
+      ob.secureHold = { owner: p, valid: o2 => game.turn <= exp && (!op.kw || game.units.some(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && !x.battleShocked && U.unitKeywords(x).has(op.kw) && U.alive(x).some(m => T.inRange(m, o2, game.scenario)))) };
+      await game.notify(`${eff.stratagem}: el objetivo sigue Secured por tu ejército hasta el final de tu próximo turno.`, p); continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;

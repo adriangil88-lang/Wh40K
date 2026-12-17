@@ -6004,6 +6004,11 @@ var WH40K = (() => {
           delete o.locBoost;
           ({ lv, ctl } = controlLevels(o, units, sc));
         }
+        if (o.secureHold && o.secured === o.secureHold.owner && o.secureHold.valid(o)) {
+          o.controller = o.secured;
+          o.controlling = [...ctl[o.secured]];
+          return o;
+        }
         if (o.securedTurn != null) {
           o.controller = o.securedTurn;
           o.controlling = [...ctl[o.securedTurn]];
@@ -55287,6 +55292,8 @@ Change first paragraph to:
       add(/^select one objective marker that your unit or the destroyed unit was within range of at the start of the phase\.?$/i, () => [{ k: "obj.secureStartPhase" }]);
       add(/^that objective marker is secured by your army\.?$/i, () => []);
       add(/^select one objective marker secured by your opponent['’]s army that is within 6["”″] of and visible to your model, then roll one d6: on a 2\+, that objective marker is no longer considered secured by your opponent['’]s army\.?$/i, () => [{ k: "obj.unsecure", dist: 6, need: 2 }]);
+      add(/^roll one d6: on a 5\+, until the end of your next turn, that objective marker remains secured by your army and you are considered to control it, regardless of how many enemy models are within range of it\.?$/i, () => [{ k: "obj.hold", roll: 5 }]);
+      add(/^until the end of your next turn, while you have one or more drukhari units within range of that objective marker \(excluding battle-shocked units\), that objective marker remains secured by your army and cannot be seized by enemy units\.?$/i, () => [{ k: "obj.hold", kw: "DRUKHARI" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60106,6 +60113,19 @@ Change first paragraph to:
             if (r >= op.need) ob.secured = null;
             continue;
           }
+          if (op.k === "obj.hold") {
+            const ob = eff.ctx && eff.ctx.obj;
+            if (!ob || ob.secured !== p) continue;
+            if (op.roll) {
+              const r = game.dice.d6();
+              await game.notify(`${eff.stratagem}: D6 = ${r}${r >= op.roll ? " \u2192 el objetivo seguir\xE1 Secured y bajo tu control" : " \u2192 sin efecto"}.`, p);
+              if (r < op.roll) continue;
+            }
+            const exp = game.active === p ? game.turn + 2 : game.turn + 1, T2 = require_terrain(), G0 = require_geom();
+            ob.secureHold = { owner: p, valid: (o2) => game.turn <= exp && (!op.kw || game.units.some((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && !x.battleShocked && U.unitKeywords(x).has(op.kw) && U.alive(x).some((m) => T2.inRange(m, o2, game.scenario)))) };
+            await game.notify(`${eff.stratagem}: el objetivo sigue Secured por tu ej\xE9rcito hasta el final de tu pr\xF3ximo turno.`, p);
+            continue;
+          }
           if (op.k === "sq.arm") {
             const had = U.alive(u).map((m) => [m, m.mods && m.mods.deepStrike]);
             for (const m of U.alive(u)) {
@@ -64624,6 +64644,15 @@ Change first paragraph to:
           const sc = this.scenario;
           return (sc.objectives || []).filter((o) => U.alive(u).some((m) => T.inRange(m, o, sc)));
         };
+        P.boardingTurnCheckA = async function() {
+          const sc = this.scenario;
+          if (this.offerStratagemWindow) for (const o of sc.objectives || []) {
+            if (o.secured == null || o.secureHold && o.secureHold.valid(o)) continue;
+            const { lv } = T.controlLevels(o, this.units, sc);
+            if (lv[1 - o.secured] > lv[o.secured]) await this.offerStratagemWindow("objective.seize", o.secured, { obj: o, active: this.active });
+          }
+          this.boardingTurnCheck();
+        };
         P.boardingTurnCheck = function() {
           const sc = this.scenario;
           for (const o of sc.objectives || []) o._turnEval = true;
@@ -64699,8 +64728,8 @@ Change first paragraph to:
           this._baInstalled = true;
           this.boardingStart();
           require_boarding_rules().install(this);
-          this.on("startOfTurn", async () => this.boardingTurnCheck());
-          this.on("endOfTurn", async () => this.boardingTurnCheck());
+          this.on("startOfTurn", async () => this.boardingTurnCheckA());
+          this.on("endOfTurn", async () => this.boardingTurnCheckA());
           this.on("startOfCommand", async (g, p) => {
             await this.boardingExpireBC(p);
             await this.boardingStartOfCommand(p);
@@ -65803,6 +65832,7 @@ Change first paragraph to:
         if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ["model.destroyed"];
         if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/^\s*\[?fight phase\]?, just after an? \[?tyranids\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
+        if (/^\s*start or end of any turn, when an enemy unit attempts to \[?seize\]? an objective marker you have \[?secured|^\s*end of any phase, when an objective marker \[?secured\]? by your army would be \[?seized\]?/i.test(t)) return ["objective.seize"];
         if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
         if (/^\s*\[?fight phase\]?, just after an? \[?(?:destroyer cult|world eaters)\]?.*unit from your army destroys an enemy unit|^\s*\[?fight phase\]?, just after an enemy unit is destroyed by a \[?destroyer cult\]? unit from your army/i.test(t)) return ["unit.ownKill"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
@@ -66017,6 +66047,13 @@ Change first paragraph to:
                 if (NMo === "BLOOD RITE") {
                   const cu = ctx.unit;
                   return cu && game.phase === "fight" && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("WORLD EATERS") && (U.unitKeywords(cu).has("TERMINATOR") || U.unitKeywords(cu).has("EIGHTBOUND") || U.unitKeywords(cu).has("EXALTED EIGHTBOUND")) ? [cu] : [];
+                }
+                if (NMo === "INFESTATION" || NMo === "HORRIFYING FORM") {
+                  const ob = ctx.obj;
+                  if (!ob || ob.secured !== player) return [];
+                  const G9 = require_geom(), T9 = require_terrain();
+                  const rf = game.contagionFns && game.contagionFns[player];
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && (NMo === "INFESTATION" ? U.unitKeywords(x).has("DEATH GUARD") && !U.unitKeywords(x).has("CULTISTS") && !U.unitKeywords(x).has("POXWALKERS") && rf && U.alive(x).some((m) => G9.hdist(m, { x: ob.x, y: ob.y, r: 0 }) <= rf(m) + (ob.r || 0) + 1e-9) : U.unitKeywords(x).has("HAEMONCULUS COVENS") && U.alive(x).some((m) => T9.inRange(m, ob, game.scenario))));
                 }
                 if (NMo === "SQUIRMING MASSES") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ENDLESS MULTITUDE") && !x.flags.ingressSquirm);
                 if (NMo === "FOCUSING SHRINE") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("TERMINATOR") && !x.flags.ingressFocus);

@@ -170,6 +170,9 @@ function install(P, T) {
   P.unitHatchDist = function (u, h) { return Math.min(Infinity, ...U.alive(u).map(m => dist(m, h))); };   // distancia de la unidad al Hatchway (borde de peana)
   P.boardingClearOverwatch = function (p) { for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch; };
   P.objectivesInRange = function (u) { const sc = this.scenario; return (sc.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, sc))); };
+  P.boardingTurnCheckA = async function () {   // ventana 'objective.seize': «when an enemy unit attempts to Seize an objective marker you have Secured» (Infestation / Horrifying Form)
+    const sc = this.scenario; if (this.offerStratagemWindow) for (const o of sc.objectives || []) { if (o.secured == null || (o.secureHold && o.secureHold.valid(o))) continue; const { lv } = T.controlLevels(o, this.units, sc); if (lv[1 - o.secured] > lv[o.secured]) await this.offerStratagemWindow('objective.seize', o.secured, { obj: o, active: this.active }); }
+    this.boardingTurnCheck(); };
   P.boardingTurnCheck = function () { const sc = this.scenario; for (const o of sc.objectives || []) o._turnEval = true; this.updateObjectives(); for (const o of sc.objectives || []) delete o._turnEval; };
 
   // Battlefield Command (Boarding Actions): la unidad Bodyguard se trata como liderada por ese Leader (enlace virtual) hasta el inicio de tu próxima fase de Mando
@@ -203,7 +206,7 @@ function install(P, T) {
   P.boardingInstall = function () {
     if (!ba(this) || this._baInstalled) return; this._baInstalled = true;
     this.boardingStart(); require('./boarding_rules').install(this);
-    this.on('startOfTurn', async () => this.boardingTurnCheck()); this.on('endOfTurn', async () => this.boardingTurnCheck());
+    this.on('startOfTurn', async () => this.boardingTurnCheckA()); this.on('endOfTurn', async () => this.boardingTurnCheckA());
     this.on('startOfCommand', async (g, p) => { await this.boardingExpireBC(p); await this.boardingStartOfCommand(p);  });
     this.on('startOfPhase', async (g, ph, p) => { if (ph === 'shooting') await this.tacticalManoeuvres(p); });
     this.on('unitMoved', async (g, u, type) => { if (u.owner === this.active) await this.boardingOverwatch(u, u.owner); });
