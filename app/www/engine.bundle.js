@@ -25270,6 +25270,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, when your unit is set up on the battlefield using the deep strike ability, it can be set up anywhere on the battlefield that is more than 6["”] horizontally away from all enemy units\.?$/i, () => [{ k: "unit.flag", flag: "ingressMinDist", val: 6 }]);
       add(/^your unit can be set up anywhere on the battlefield that is more than 6["”] horizontally from all enemy units, even if that is within your opponent['’]s deployment zone\.?$/i, () => [{ k: "unit.flag", flag: "ingressAway6", val: true }]);
       add(/^your unit is not \[?eligible to declare a charge\]? until the end of the turn\.?$/i, () => [{ k: "unit.flag", flag: "ingressNoCharge", val: true }, { k: "unit.noChargeTurn" }]);
+      add(/^if your unit was set up on the battlefield this turn, it can perform a tactical manoeuvre this phase as if it was not set up on the battlefield this turn\.?$/i, () => [{ k: "unit.flag", flag: "baSeedOK", val: true }]);
+      add(/^select one enemy unit hit by one or more of your unit['’]s attacks this phase \(excluding those made with pistols\)\.?$/i, () => [{ k: "select", who: "enemy", hitBy: true, hitNoPistol: true }]);
+      add(/^that enemy unit must take a battle-shock test, subtracting 1 from the result if your unit is within 6["”] of it\.?$/i, () => [{ k: "sel.battleshock", mod: 0, nearMod: { d: 6, n: -1 } }]);
       add(/^select one enemy unit hit by one or more of your unit['’]s attacks this phase\.?$/i, () => [{ k: "select", who: "enemy", hitBy: true }]);
       add(/^until the start of your next shooting phase, subtract 2 from the move characteristic of models in that enemy unit, and subtract 2 from advance and charge rolls made for it\.?$/i, () => [{ k: "state", onSel: true, name: "\u22122 Movimiento, Advance y carga", dur: "nextShoot", ops: [{ k: "unit.stat", stat: "M", n: -2 }, { k: "unit.advBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }] }]);
       add(/^until the end of the phase, each time your unit makes a normal, advance or fall back move, models in your unit can move through other models as if they were not there\.?$/i, () => [{ k: "unit.mtm", types: ["normal", "advance", "fallback"], models: true, enemyOnly: false, excl: [], terrain: false }]);
@@ -31083,7 +31086,10 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "select") {
-            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.recon || game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && RECON_AUGURY(f) && U.alive(f).some((fm) => U.alive(x).some((o) => require_geom().hdist(fm, o) <= 12 + 1e-9)))) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.unravelling || x.flags.unravelling) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.recon || game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && RECON_AUGURY(f) && U.alive(f).some((fm) => U.alive(x).some((o) => require_geom().hdist(fm, o) <= 12 + 1e-9)))) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.hitNoPistol || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => {
+              const w = u.models.flatMap((m) => m.weapons || []).find((z) => z.name === n);
+              return !(w && require_weapons().has(w, "PISTOL").length);
+            })) && (!op.unravelling || x.flags.unravelling) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
             if (foes.length) {
               const c = await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]);
               sel = foes.includes(c) ? c : foes[0];
@@ -31891,7 +31897,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "sel.battleshock" && sel) {
             const dice = game.dice;
             const extra = eff.ops.filter((o2) => o2.k === "bs.modKw" && (!o2.kw || o2.kw.some((k) => U.unitHas(u, k)))).reduce((a2, o2) => a2 + o2.n, 0) + (op.halfMod && U.atOrBelowHalf(sel) ? op.halfMod : 0) + (op.killedMod && u.flags.killedUnits && u.flags.killedUnits.has(sel) ? op.killedMod : 0);
-            const roll = dice.twoD6() + op.mod + extra;
+            const roll = dice.twoD6() + op.mod + extra + (op.nearMod && game.unitDist(u, sel) <= op.nearMod.d + 1e-9 ? op.nearMod.n : 0);
             const lds = U.alive(sel).map((m) => m.prof.Ld).filter((x) => x != null);
             const ok = lds.some((l) => roll >= l);
             if (!ok) {
@@ -64225,7 +64231,7 @@ Change first paragraph to:
           const cand = this.bf(p).filter((u) => {
             const f = this.tf(u);
             const al = allowedTM(u);
-            return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && !f.setUp && !f.arrivedNow;
+            return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && (!f.setUp && !f.arrivedNow || u.flags.baSeedOK);
           });
           const used = /* @__PURE__ */ new Set();
           for (; ; ) {

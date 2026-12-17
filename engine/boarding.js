@@ -128,7 +128,7 @@ function install(P, T) {
   P.tacticalManoeuvres = async function (p) {
     if (!ba(this)) return; for (const x of this.bf(p)) { x.flags.baSSPrev = !!x.flags.baSSCur; x.flags.baSSCur = false; }   // Secure Site de «tu Shooting phase anterior»
     const allowedTM = u => { const f = this.tf(u); let al = null; if (f.advanced) al = u.flags.baTMAdv || []; if (f.fellBack) { const b = u.flags.baTMFB || []; al = al ? al.filter(x => b.includes(x)) : b; } return al; };   // BA: Unnatural Energies / Musk of Torpidity / Void Combat Discipline (Manoeuvres permitidas tras Advance/Fall Back)
-    const cand = this.bf(p).filter(u => { const f = this.tf(u); const al = allowedTM(u); return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && !f.setUp && !f.arrivedNow; });
+    const cand = this.bf(p).filter(u => { const f = this.tf(u); const al = allowedTM(u); return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && ((!f.setUp && !f.arrivedNow) || u.flags.baSeedOK); });
     const used = new Set();
     for (;;) {
       const units = cand.filter(u => !used.has(u)); if (!units.length) return;
