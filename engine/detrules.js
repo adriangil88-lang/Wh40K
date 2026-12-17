@@ -2764,6 +2764,14 @@ ENH_BESP.push([/^clavitine reliquary$/i, async (g, u, en, bm) => {   // «In you
     const names = hs.map((h, i) => (h.open ? 'Cerrar ' : 'Abrir ') + 'Hatchway ' + (h.id ?? i)), c = await gg.ask('selectAbilityMode', p, { options: ['No intentar', ...names], reason: en.name + ': intentar operar un Hatchway a 1" antes de mover' }, () => 'No intentar'); const ix = names.indexOf(c); if (ix < 0) return;
     used[u.id] = 1; await gg.operateHatchway(u, p, hs[ix]); });
   return null; }, norm('Boarding Strike')]);
+ENH_BESP.push([/^runes of sanctuary(?: \(psychic\))?$/i, async (g, u, en, bm) => {   // «Once per turn, in your opponent's Shooting phase, when a friendly AELDARI unit within 9" of and visible to the bearer is selected as the target of a ranged attack, the bearer can use this: until the end of the phase, each time an attack targets that unit, worsen its AP by 1»
+  const p = u.owner, G9 = require('./geom'), T9 = require('./terrain'); let last = null;
+  g.on('targetsSelected', async (gg, att, targets, o) => { if (att.owner === p || gg.phase !== 'shooting' || (o && o.kind === 'fight') || !U.alive(u).includes(bm) || u.location !== 'battlefield' || last === gg.round + ':' + gg.turn) return;
+    const cs = targets.filter(t => t.owner === p && kwHas(t, 'AELDARI') && U.alive(t).some(m => G9.hdist(m, bm) <= 9 + 1e-9 && T9.visible(bm, m, gg.env()))); if (!cs.length) return;
+    const c = cs.length === 1 ? cs[0] : await gg.ask('selectFriendlyUnit', p, { units: cs, reason: en.name + ': unidad AELDARI objetivo (AP de los ataques −1 hasta fin de fase)', optional: true }, () => cs[0]); if (!c || !cs.includes(c)) return;
+    if (cs.length === 1 && !(await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: `Empeora 1 el AP de los ataques contra ${c.name} hasta el final de la fase (una vez por turno)` }, () => true))) return;
+    last = gg.round + ':' + gg.turn; mkEff(gg, p, en.name, c, [{ k: 'def.mod', stat: 'ap', n: -1 }], 'phase'); await gg.notify(`${en.name}: los ataques contra ${c.name} empeoran 1 su AP hasta el final de la fase.`, p); });
+  return null; }, norm('Khaine’s Arrow')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
