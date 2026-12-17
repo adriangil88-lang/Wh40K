@@ -55324,6 +55324,8 @@ Change first paragraph to:
       add(/^select one closed hatchway within 1["”″] of your unit\.?$/i, () => [{ k: "hatch.slaughter" }]);
       add(/^until the end of the phase, your unit is eligible to be selected to fight as if that hatchway was open\.?$/i, () => []);
       add(/^when doing so, that unit can select targets as if that hatchway was open \(that hatchway is only considered to be open for your unit, not for any other units\)\.?$/i, () => []);
+      add(/^select one enemy unit within engagement range of one or more friendly genestealer cults units\.?$/i, () => [{ k: "al.select" }]);
+      add(/^if it does, after your unit has finished making those attacks, roll one d6 for each of those friendly units: on a 2-4, that friendly unit suffers 1 mortal wound; on a 5\+, that friendly unit suffers 2 mortal wounds\.?$/i, () => [{ k: "al.broodFlag" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -58217,7 +58219,7 @@ Change first paragraph to:
             const e = eff.alEnemy;
             if (!e) continue;
             u.flags.engTarget = e;
-            u.flags.alAfter = { enemy: e, shot: false, ef: eff.stratagem };
+            u.flags.alAfter = { enemy: e, shot: false, ef: eff.stratagem, brood: eff.ops.some((o2) => o2.k === "al.broodFlag") };
             if (!game._alHook) {
               game._alHook = true;
               game.on("attacksResolved", async (g, su, tgt) => {
@@ -58232,6 +58234,15 @@ Change first paragraph to:
                 const gsc = g.units.filter((x) => x.owner === su.owner && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("GENESTEALER CULTS") && g.engagedWith(x).includes(a.enemy));
                 for (const x of gsc) {
                   const r = g.dice.d6();
+                  if (a.brood) {
+                    const n = r >= 5 ? 2 : r >= 2 ? 1 : 0;
+                    await g.notify(`${a.ef}: ${x.name} tira ${r}${n ? " \u2192 sufre " + n + " herida(s) mortal(es)" : " \u2192 sin efecto"}.`, su.owner);
+                    if (n) {
+                      await require_attack().mortalWoundsA(g.ctx(), x, n, false);
+                      await g.flushDestroyed();
+                    }
+                    continue;
+                  }
                   await g.notify(`${a.ef}: ${x.name} tira ${r}${r >= 5 ? " \u2192 sufre D3+1 heridas mortales" : " \u2192 sin efecto"}.`, su.owner);
                   if (r >= 5) {
                     const n = g.dice.expr("D3") + 1;
@@ -58244,7 +58255,7 @@ Change first paragraph to:
             await game.notify(`${eff.stratagem}: ${u.name} puede disparar a ${e.name} aunque est\xE9 enganchada.`, p);
             continue;
           }
-          if (op.k === "al.after") continue;
+          if (op.k === "al.after" || op.k === "al.broodFlag") continue;
           if (op.k === "bh.start") {
             eff.bhOn = true;
             eff.undo.push(() => {

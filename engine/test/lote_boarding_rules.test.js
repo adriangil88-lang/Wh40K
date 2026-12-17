@@ -433,3 +433,5 @@ console.log('lote 129 ok');   // estratagema Breach and Clear
 console.log('lote 130 ok');   // estratagema Coordinated Strike
 { const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'UNSTOPPABLE SLAUGHTERERS') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'hatch.slaughter')) throw new Error('Unstoppable Slaughterers sin parsear'); } if (!f) throw new Error('no existe Unstoppable Slaughterers'); }
 console.log('lote 131 ok');   // estratagema Unstoppable Slaughterers
+{ const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'FOR THE BROOD') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'al.broodFlag') || !r.ops.some(o => o.k === 'al.engTarget')) throw new Error('For the Brood sin parsear'); } if (!f) throw new Error('no existe For the Brood'); }
+console.log('lote 132 ok');   // estratagema For the Brood

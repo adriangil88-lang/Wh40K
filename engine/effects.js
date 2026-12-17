@@ -297,6 +297,8 @@ add(/^every astra militarum unit from your army is issued that order \(regardles
 add(/^select one closed hatchway within 1["”″] of your unit\.?$/i, () => [{ k: 'hatch.slaughter' }]);   // Unstoppable Slaughterers (BA)
 add(/^until the end of the phase, your unit is eligible to be selected to fight as if that hatchway was open\.?$/i, () => []);   // lo resuelve hatch.slaughter
 add(/^when doing so, that unit can select targets as if that hatchway was open \(that hatchway is only considered to be open for your unit, not for any other units\)\.?$/i, () => []);   // lo resuelve hatch.slaughter
+add(/^select one enemy unit within engagement range of one or more friendly genestealer cults units\.?$/i, () => [{ k: 'al.select' }]);   // For the Brood (BA)
+add(/^if it does, after your unit has finished making those attacks, roll one d6 for each of those friendly units: on a 2-4, that friendly unit suffers 1 mortal wound; on a 5\+, that friendly unit suffers 2 mortal wounds\.?$/i, () => [{ k: 'al.broodFlag' }]);   // For the Brood (BA): 2-4 → 1 herida mortal, 5+ → 2
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -1682,14 +1684,16 @@ async function applyAsync(game, eff) {
       const foes = game.enemies(p).filter(e => e.location === 'battlefield' && U.alive(e).length && gsc.some(g2 => game.engagedWith(g2).includes(e)));
       eff.alEnemy = null; if (!foes.length) { await game.notify(`${eff.stratagem}: no hay unidades enemigas en Engagement Range de unidades GENESTEALER CULTS.`, p); continue; }
       const c = foes.length > 1 ? await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]) : foes[0]; eff.alEnemy = foes.includes(c) ? c : foes[0]; continue; }
-    if (op.k === 'al.engTarget') { const e = eff.alEnemy; if (!e) continue; u.flags.engTarget = e; u.flags.alAfter = { enemy: e, shot: false, ef: eff.stratagem };
+    if (op.k === 'al.engTarget') { const e = eff.alEnemy; if (!e) continue; u.flags.engTarget = e; u.flags.alAfter = { enemy: e, shot: false, ef: eff.stratagem, brood: eff.ops.some(o2 => o2.k === 'al.broodFlag') };
       if (!game._alHook) { game._alHook = true;
         game.on('attacksResolved', async (g, su, tgt) => { if (su.flags.alAfter && tgt === su.flags.alAfter.enemy) su.flags.alAfter.shot = true; });
         game.on('unitAttacksDone', async (g, su) => { const a = su.flags.alAfter; if (!a) return; delete su.flags.alAfter; delete su.flags.engTarget; if (!a.shot) return;
           const gsc = g.units.filter(x => x.owner === su.owner && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('GENESTEALER CULTS') && g.engagedWith(x).includes(a.enemy));
-          for (const x of gsc) { const r = g.dice.d6(); await g.notify(`${a.ef}: ${x.name} tira ${r}${r >= 5 ? ' → sufre D3+1 heridas mortales' : ' → sin efecto'}.`, su.owner); if (r >= 5) { const n = g.dice.expr('D3') + 1; await require('./attack').mortalWoundsA(g.ctx(), x, n, false); await g.flushDestroyed(); } } }); }
+          for (const x of gsc) { const r = g.dice.d6();
+            if (a.brood) { const n = r >= 5 ? 2 : r >= 2 ? 1 : 0; await g.notify(`${a.ef}: ${x.name} tira ${r}${n ? ' → sufre ' + n + ' herida(s) mortal(es)' : ' → sin efecto'}.`, su.owner); if (n) { await require('./attack').mortalWoundsA(g.ctx(), x, n, false); await g.flushDestroyed(); } continue; }   // For the Brood: 2-4 → 1 herida mortal; 5+ → 2
+            await g.notify(`${a.ef}: ${x.name} tira ${r}${r >= 5 ? ' → sufre D3+1 heridas mortales' : ' → sin efecto'}.`, su.owner); if (r >= 5) { const n = g.dice.expr('D3') + 1; await require('./attack').mortalWoundsA(g.ctx(), x, n, false); await g.flushDestroyed(); } } }); }
       await game.notify(`${eff.stratagem}: ${u.name} puede disparar a ${e.name} aunque esté enganchada.`, p); continue; }
-    if (op.k === 'al.after') continue;
+    if (op.k === 'al.after' || op.k === 'al.broodFlag') continue;
     if (op.k === 'bh.start') { eff.bhOn = true; eff.undo.push(() => { eff.bhOn = false; });
       if (!game._bhHook) { game._bhHook = true; game.on('unitSelectedToShoot', async (g, su) => { for (const e2 of (g.activeEffects || []).filter(x => x.bhOn && x.target && U.alive(x.target).length && su.owner !== x.player)) {
         if (g.unitDist(su, e2.target) > 9 + 1e-9) continue; const roll = g.dice.twoD6() - 1; const lds = U.alive(su).map(m => m.prof.Ld).filter(v => v != null); const ok = lds.some(l => roll >= l);
