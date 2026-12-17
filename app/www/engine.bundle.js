@@ -61163,6 +61163,27 @@ Change first paragraph to:
         });
         return null;
       }, norm("Void Purge Force")]);
+      ENH_BESP.push([/^fires of change$/i, async (g, u, en, bm) => {
+        const p = u.owner, W9 = require_weapons();
+        g.on("afterShooting", async (gg, su) => {
+          if (su !== u || bm.destroyed || !U.alive(bm.unit || u).includes(bm)) return;
+          const hw = su.flags.hitWeps;
+          if (!hw) return;
+          const psy = /* @__PURE__ */ new Set();
+          for (const m of u.models) for (const w of m.weapons || []) if (W9.has(w, "PSYCHIC").length) psy.add(w.name);
+          const tg = [...su.flags.hitUnits || []].filter((t2) => t2.owner !== p && U.alive(t2).length && hw.get(t2) && [...hw.get(t2)].some((n) => psy.has(n)));
+          if (!tg.length) return;
+          const t = tg.length === 1 ? tg[0] : await gg.ask("selectEnemyUnit", p, { options: tg, units: tg, reason: en.name + ": unidad enemiga impactada por un arma Psychic (test de Battle-shock \u22121)" }, () => tg[0]);
+          const e = tg.includes(t) ? t : tg[0];
+          const roll = gg.dice.twoD6() - 1, lds = U.alive(e).map((m) => m.prof.Ld).filter((x) => x != null), ok = lds.some((l) => roll >= l);
+          await gg.notify(`${en.name}: test de Battle-shock de ${e.name}: ${roll} \u2192 ${ok ? "superado" : "fallado; la unidad est\xE1 en battle-shock"}.`, p);
+          if (!ok) {
+            e.battleShocked = true;
+            await gg.trigger("battleShockFailed", e);
+          }
+        });
+        return null;
+      }, norm("Chosen Cabal")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

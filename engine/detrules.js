@@ -2684,6 +2684,15 @@ ENH_BESP.push([/^sigil of warding$/i, async (g, u, en, bm) => {   // «Once per 
     let h = hs[0]; if (hs.length > 1) { const names = hs.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await gg.ask('selectAbilityMode', p, { options: names, reason: en.name + ': Hatchway a operar' }, () => names[0]); h = hs[Math.max(0, names.indexOf(c))]; }
     await gg.operateHatchway(u, p, h); });
   return null; }, norm('Void Purge Force')]);
+ENH_BESP.push([/^fires of change$/i, async (g, u, en, bm) => {   // «Each time the bearer shoots, after it has shot, select one enemy unit hit by one or more of those attacks made with a Psychic weapon. That unit must take a Battle-shock test, subtracting 1 from the result»
+  const p = u.owner, W9 = require('./weapons');
+  g.on('afterShooting', async (gg, su) => { if (su !== u || bm.destroyed || !U.alive(bm.unit || u).includes(bm)) return; const hw = su.flags.hitWeps; if (!hw) return;
+    const psy = new Set(); for (const m of u.models) for (const w of (m.weapons || [])) if (W9.has(w, 'PSYCHIC').length) psy.add(w.name);
+    const tg = [...(su.flags.hitUnits || [])].filter(t => t.owner !== p && U.alive(t).length && hw.get(t) && [...hw.get(t)].some(n => psy.has(n))); if (!tg.length) return;
+    const t = tg.length === 1 ? tg[0] : await gg.ask('selectEnemyUnit', p, { options: tg, units: tg, reason: en.name + ': unidad enemiga impactada por un arma Psychic (test de Battle-shock −1)' }, () => tg[0]); const e = tg.includes(t) ? t : tg[0];
+    const roll = gg.dice.twoD6() - 1, lds = U.alive(e).map(m => m.prof.Ld).filter(x => x != null), ok = lds.some(l => roll >= l);
+    await gg.notify(`${en.name}: test de Battle-shock de ${e.name}: ${roll} → ${ok ? 'superado' : 'fallado; la unidad está en battle-shock'}.`, p); if (!ok) { e.battleShocked = true; await gg.trigger('battleShockFailed', e); } });
+  return null; }, norm('Chosen Cabal')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
