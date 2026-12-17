@@ -3165,6 +3165,8 @@ add(/^until the end of the turn, each time an attack targets your unit, worsen t
 add(/^open every hatchway within 3["”″] of your model\.$/i, () => [{ k: 'hatch.openNear' }]);
 add(/^when measuring this distance, ignore walls and closed hatchways\.$/i, () => []);   // Psychic Ingress (BA)
 add(/^until the end of the phase, each time your model makes a psychic attack, you can re-roll the wound roll\.$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { wAbil: 'PSYCHIC', fn: (g, a, m) => !!m && U.modelKw(m).includes('PSYKER') } }]);   // Tzeentch's Boon (BA)
+add(/^if such a weapon already has that ability, until the end of the phase, each time an attack is made with that weapon, a successful unmodified hit roll of 5\+ scores a critical hit\.?$/i, () => [{ k: 'atk.crit', what: 'hit', n: 5, scope: 'melee', cond: { wAbil: 'SUSTAINED' } }]);   // Sanctified Slaughter (BA)
+add(/^until the end of the phase, improve the armour penetration characteristic of storm bolters equipped by models in your unit by 1\.$/i, () => [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { wName: 'storm bolter' } }]);   // Psybolt Ammunition (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

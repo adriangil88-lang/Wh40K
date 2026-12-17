@@ -261,3 +261,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) { const w = want[String(s.name).toUpperCase()]; if (!w) continue; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === w)) throw new Error('mal parseada: ' + s.name); n++; }
   if (n !== 5) throw new Error('faltan estratagemas lote 59: ' + n);
   console.log('lote 59 ok'); }
+// lote 60: Psybolt Ammunition, Sanctified Slaughter, Continuum Realignment, Outflank (datos sin texto de más)
+{ const BD = require('../boarding_det'), E = require('../effects'); const want = { 'PSYBOLT AMMUNITION': 'atk.mod', 'SANCTIFIED SLAUGHTER': 'atk.crit', 'CONTINUUM REALIGNMENT': 'move' }; let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) { if (s.effect.length > 1000) throw new Error('efecto con texto de más: ' + s.name); const w = want[String(s.name).toUpperCase()]; if (!w) continue; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === w)) throw new Error('mal parseada: ' + s.name); n++; }
+  if (n !== 3) throw new Error('faltan estratagemas lote 60: ' + n);
+  console.log('lote 60 ok'); }
