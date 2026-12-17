@@ -56,6 +56,7 @@ function windowsOf(when, target) {
   if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ''))) return ['model.destroyed'];   // Putrid Detonation: antes de la tirada de Deadly Demise
   if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ''))) return ['unit.destroyed'];   // Staged Death
   if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ['movement.afterOwnFallBack'];
+  if (/your opponent['’]s \[?shooting phase\]?, just after an enemy unit is selected to perform a \[?tactical manoeuvre/i.test(t)) return ['tactical.selected'];   // Growing Dread (BA)
   if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ['movement.fallBackSelected'];
   if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ['movement.fallBackSelected'];
   if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ['movement.afterEnemyMove'];

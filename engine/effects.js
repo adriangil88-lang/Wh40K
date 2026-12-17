@@ -251,6 +251,7 @@ add(/^if your unit made an? \[?advance\]? ?\/ ?\[?fall-back move\]? this turn, t
 add(/^when your unit \[?declares a charge\]?, you can use this part of this stratagem\.?$/i, () => [{ k: 'unit.flag', flag: 'tfOffer', val: true }]);
 add(/^if you do:?\s*your unit can re-roll \[?charge rolls?\]?\.?$/i, () => []);
 add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit engaged with a friendly \[?character\]? unit\.?$/i, () => []);
+add(/^that enemy unit must take a leadership test, subtracting 1 from the result: if failed, that enemy unit does not perform that tactical manoeuvre and it cannot perform another ?tactical manoeuvre this turn \(but can otherwise act normally\)\.?$/i, () => [{ k: 'sel.tmLdTest', mod: -1 }]);   // Growing Dread (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -1610,6 +1611,10 @@ async function applyAsync(game, eff) {
       for (let k = 0; k < 5 && !ok; k++) { const plan = await game.ask('setUpUnit', p, { unit: u, kind: 'edge', ...o2.info }, () => null); if (!plan) break; const r = game.validateSetUp(u, plan, o2); if (r.ok) ok = true; else await game.notify('Colocación no válida: ' + r.errors.join('; '), p); }
       if (!ok) { u.location = prev; U.alive(u).forEach(m => { m.onBattlefield = false; }); await game.notify(`${eff.stratagem}: no se pudo colocar la unidad; sigue en Reservas.`, p); } else { u.location = 'battlefield'; game.tf(u).setUp = true; game.tf(u).ingressDone = true; await game.notify(`${eff.stratagem}: ${u.name} aparece a ${op.dist}" o menos del borde del campo.`, p); }
       continue; }
+    if (op.k === 'sel.tmLdTest') {   // Growing Dread: test de Liderazgo −1 de la unidad enemiga; si falla, no realiza esa Tactical Manoeuvre ni otra este turno
+      const foe = (eff.ctx && eff.ctx.mover) || sel; if (!foe) continue; const d = game.dice.twoD6() + op.mod; const r = U.leadershipRoll(foe, { twoD6: () => d });
+      await game.notify(`${eff.stratagem}: test de Liderazgo de ${foe.name} ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
+      if (!r.success) { game.tf(foe).baTMBlocked = true; await game.notify(`${foe.name} no realiza esa Tactical Manoeuvre y no puede realizar otra este turno (puede actuar con normalidad).`, p); } continue; }
     if (op.k === 'obj.pickVisUncontrolled') {   // Opportunistic Thieves: «Select one objective marker you do not control that is visible to your unit»
       const T9 = require('./terrain'), sc = game.scenario; if (game.updateObjectives) game.updateObjectives(); const env = game.env();
       const obs = (sc.objectives || []).filter(o => o.controller !== p && U.alive(u).some(m => { try { return T9.visible(m, { x: o.x, y: o.y, r: o.r || 0.79, h: 0.2, z: 0, destroyed: false, unit: null }, env); } catch (er) { return false; } })); eff.selObj = null;
@@ -3039,6 +3044,7 @@ add(/^when doing so, if that enemy unit is \[?battle-shocked\]?, subtract 1 from
 add(/^if you do:? your unit can re-roll \[?charge rolls?\]?\.?$/i, () => [{ k: 'unit.rrCharge' }]);
 add(/^your unit must end that \[?charge move\]? engaged with one or more of those enemy units\.?$/i, () => [{ k: 'chargeEngageOne' }]);
 add(/^change any deadly demise rolls made for this unit to an unmodified 6\.?$/i, () => [{ k: 'unit.flag', flag: 'ddSix' }]);
+add(/^until the end of the phase, ranged weapons equipped by models in your unit have the \[?pistol\]? ability, and models in your unit can target enemy units that are not within engagement range of them \(as long as they are otherwise eligible targets\)\.?$/i, () => [{ k: 'wep.edit', rangedOnly: true, add: 'PISTOL' }]);   // Strategic Vision (BA): con PISTOL una unidad enganchada dispara en closequarters y puede elegir objetivos no enganchados con ella (combat.js targetError)
 add(/^until the end of the phase, your unit['’]s ranged weapons \(excluding \[?blast weapons?\]? ?\) have the \[?pistol\]? ability\.?$/i, () => [{ k: 'wep.edit', rangedOnly: true, notHas: 'BLAST', add: 'PISTOL' }]);
 add(/^until the end of the turn, your \[?vehicle\]? unit is eligible to shoot and \[?declare a charge\]? in a turn in which it \[?fell back\]?\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }]);
 add(/^your unit can move through models \(excluding \[?monster\/vehicle\]? models\)\.?$/i, () => [{ k: 'unit.mtm', types: null, models: true, enemyOnly: false, excl: ['MONSTER', 'VEHICLE'], terrain: null }]);

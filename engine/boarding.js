@@ -132,7 +132,7 @@ function install(P, T) {
     const used = new Set();
     for (;;) {
       const units = cand.filter(u => !used.has(u)); if (!units.length) return;
-      const u = await this.ask('tacticalUnit', p, { units, optional: true }, () => null); if (!u || !units.includes(u)) return; used.add(u);
+      const u = await this.ask('tacticalUnit', p, { units, optional: true }, () => null); if (!u || !units.includes(u)) return; used.add(u); await this.offerStratagemWindow('tactical.selected', 1 - p, { active: p, mover: u }); if (this.tf(u).baTMBlocked) { await this.notify(`${u.name}: no puede realizar esa Tactical Manoeuvre ni otra este turno.`, p); continue; }   // Growing Dread
       const dual = !!(this.baTMDual && this.baTMDual(u, p)), prevModes = (u.flags.baTMModes && u.flags.baTMModes.t === this.turn) ? u.flags.baTMModes.m : [];
       if (this.baTMGate && !(await this.baTMGate(u, p))) continue;   // BA Inescapable Corruption
       const opts = this.baGravity && this.baGravity() ? [] : ['Set to Defend', 'Set Overwatch'];   // Gravitational Systems: sin Set to Defend ni Set Overwatch

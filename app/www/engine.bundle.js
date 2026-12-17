@@ -25251,6 +25251,7 @@ ${rows.join("\n")}`, player);
       add(/^when your unit \[?declares a charge\]?, you can use this part of this stratagem\.?$/i, () => [{ k: "unit.flag", flag: "tfOffer", val: true }]);
       add(/^if you do:?\s*your unit can re-roll \[?charge rolls?\]?\.?$/i, () => []);
       add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit engaged with a friendly \[?character\]? unit\.?$/i, () => []);
+      add(/^that enemy unit must take a leadership test, subtracting 1 from the result: if failed, that enemy unit does not perform that tactical manoeuvre and it cannot perform another ?tactical manoeuvre this turn \(but can otherwise act normally\)\.?$/i, () => [{ k: "sel.tmLdTest", mod: -1 }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -28010,6 +28011,18 @@ ${rows.join("\n")}`, player);
               game.tf(u).setUp = true;
               game.tf(u).ingressDone = true;
               await game.notify(`${eff.stratagem}: ${u.name} aparece a ${op.dist}" o menos del borde del campo.`, p);
+            }
+            continue;
+          }
+          if (op.k === "sel.tmLdTest") {
+            const foe = eff.ctx && eff.ctx.mover || sel;
+            if (!foe) continue;
+            const d = game.dice.twoD6() + op.mod;
+            const r = U.leadershipRoll(foe, { twoD6: () => d });
+            await game.notify(`${eff.stratagem}: test de Liderazgo de ${foe.name} ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
+            if (!r.success) {
+              game.tf(foe).baTMBlocked = true;
+              await game.notify(`${foe.name} no realiza esa Tactical Manoeuvre y no puede realizar otra este turno (puede actuar con normalidad).`, p);
             }
             continue;
           }
@@ -32289,6 +32302,7 @@ ${rows.join("\n")}`, player);
       add(/^if you do:? your unit can re-roll \[?charge rolls?\]?\.?$/i, () => [{ k: "unit.rrCharge" }]);
       add(/^your unit must end that \[?charge move\]? engaged with one or more of those enemy units\.?$/i, () => [{ k: "chargeEngageOne" }]);
       add(/^change any deadly demise rolls made for this unit to an unmodified 6\.?$/i, () => [{ k: "unit.flag", flag: "ddSix" }]);
+      add(/^until the end of the phase, ranged weapons equipped by models in your unit have the \[?pistol\]? ability, and models in your unit can target enemy units that are not within engagement range of them \(as long as they are otherwise eligible targets\)\.?$/i, () => [{ k: "wep.edit", rangedOnly: true, add: "PISTOL" }]);
       add(/^until the end of the phase, your unit['’]s ranged weapons \(excluding \[?blast weapons?\]? ?\) have the \[?pistol\]? ability\.?$/i, () => [{ k: "wep.edit", rangedOnly: true, notHas: "BLAST", add: "PISTOL" }]);
       add(/^until the end of the turn, your \[?vehicle\]? unit is eligible to shoot and \[?declare a charge\]? in a turn in which it \[?fell back\]?\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }]);
       add(/^your unit can move through models \(excluding \[?monster\/vehicle\]? models\)\.?$/i, () => [{ k: "unit.mtm", types: null, models: true, enemyOnly: false, excl: ["MONSTER", "VEHICLE"], terrain: null }]);
@@ -64261,6 +64275,11 @@ Change first paragraph to:
             const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
             if (!u || !units.includes(u)) return;
             used.add(u);
+            await this.offerStratagemWindow("tactical.selected", 1 - p, { active: p, mover: u });
+            if (this.tf(u).baTMBlocked) {
+              await this.notify(`${u.name}: no puede realizar esa Tactical Manoeuvre ni otra este turno.`, p);
+              continue;
+            }
             const dual = !!(this.baTMDual && this.baTMDual(u, p)), prevModes = u.flags.baTMModes && u.flags.baTMModes.t === this.turn ? u.flags.baTMModes.m : [];
             if (this.baTMGate && !await this.baTMGate(u, p)) continue;
             const opts = this.baGravity && this.baGravity() ? [] : ["Set to Defend", "Set Overwatch"];
@@ -65537,6 +65556,7 @@ Change first paragraph to:
         if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
+        if (/your opponent['’]s \[?shooting phase\]?, just after an enemy unit is selected to perform a \[?tactical manoeuvre/i.test(t)) return ["tactical.selected"];
         if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ["movement.fallBackSelected"];
         if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ["movement.fallBackSelected"];
         if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ["movement.afterEnemyMove"];
