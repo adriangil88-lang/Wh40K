@@ -2579,6 +2579,13 @@ ENH_BESP.push([/^power and greed$/i, async (g, u, en, bm) => {   // «The first 
     await gg.notify(`${en.name}: ${u.name} queda Empowered; tirada ${r} → ${r >= 3 ? 'ganas 1 Pain token' : 'sin Pain token'}.`, p);
     if (r >= 3) { const pl = gg.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + 1; } });
   return null; }, norm('Space Lane Raiders')]);
+ENH_BESP.push([/^multi-dimensional auspex$/i, async (g, u, en, bm) => {   // «Once per battle, in your Shooting phase, when the bearer is selected to shoot: until end of phase it ignores Walls and closed Hatchways for visibility, and Range of its ranged weapons is 6"»
+  const p = u.owner; let used = false;
+  g.on('unitSelectedToShoot', async (gg, x, who) => { if (used || x !== u || who !== p || gg.active !== p || !U.alive(u).includes(bm)) return;
+    if (!(await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: 'Ignora Walls y Hatchways cerrados para la visibilidad; Range de sus armas a distancia = 6" hasta el final de la fase' }, () => false))) return;
+    used = true; u.flags.baNoWallVis = true; u.flags.baRange6 = true; await gg.notify(`${en.name}: ${u.name} ignora Walls y Hatchways cerrados (visibilidad) y sus armas a distancia tienen Range 6" hasta el final de la fase.`, p);
+    const f = async () => { u.flags.baNoWallVis = false; u.flags.baRange6 = false; gg.hooks.endOfPhase = (gg.hooks.endOfPhase || []).filter(h => h !== f); }; gg.on('endOfPhase', f); });
+  return null; }, norm('Electromartyrs')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

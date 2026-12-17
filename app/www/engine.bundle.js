@@ -60932,6 +60932,25 @@ Change first paragraph to:
         });
         return null;
       }, norm("Space Lane Raiders")]);
+      ENH_BESP.push([/^multi-dimensional auspex$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("unitSelectedToShoot", async (gg, x, who) => {
+          if (used || x !== u || who !== p || gg.active !== p || !U.alive(u).includes(bm)) return;
+          if (!await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: 'Ignora Walls y Hatchways cerrados para la visibilidad; Range de sus armas a distancia = 6" hasta el final de la fase' }, () => false)) return;
+          used = true;
+          u.flags.baNoWallVis = true;
+          u.flags.baRange6 = true;
+          await gg.notify(`${en.name}: ${u.name} ignora Walls y Hatchways cerrados (visibilidad) y sus armas a distancia tienen Range 6" hasta el final de la fase.`, p);
+          const f = async () => {
+            u.flags.baNoWallVis = false;
+            u.flags.baRange6 = false;
+            gg.hooks.endOfPhase = (gg.hooks.endOfPhase || []).filter((h) => h !== f);
+          };
+          gg.on("endOfPhase", f);
+        });
+        return null;
+      }, norm("Electromartyrs")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -66166,7 +66185,7 @@ Change first paragraph to:
           return this.notifyFn(msg, player);
         }
         env() {
-          return { ignoreVis: this.baIgnoreVisFns && this.baIgnoreVisFns.length ? ((A2, c) => this.baIgnoreVisFns.some((f) => f(A2, c))) : null, condDet: (this.activeEffects || []).filter((e) => e.condDet && !e.ended).map((e) => e.condDet), scenario: this.scenario, allModels: this.units.filter((u) => u.location === "battlefield").flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } };
+          return { ignoreVis: this.baIgnoreVisFns && this.baIgnoreVisFns.length ? ((A2, c) => this.baIgnoreVisFns.some((f) => f(A2, c))) : null, condDet: (this.activeEffects || []).filter((e) => e.condDet && !e.ended).map((e) => e.condDet), scenario: this._actor && this._actor.flags && this._actor.flags.baNoWallVis && this.scenario && this.scenario.boarding ? Object.assign({}, this.scenario, { walls: [], hatchways: (this.scenario.hatchways || []).map((h) => Object.assign({}, h, { open: true })) }) : this.scenario, allModels: this.units.filter((u) => u.location === "battlefield").flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } };
         }
         on(name, fn) {
           (this.hooks[name] ||= []).push(fn);
@@ -67280,7 +67299,7 @@ Change first paragraph to:
       var isMelee = (w) => w.range === "Melee" || w.range === "melee";
       var hasAb = (w, n) => W.has(w, n).length > 0;
       var kwOf = (u) => U.unitKeywords(u);
-      var halluc = (u, w) => u && u.flags && u.flags.hallucinating && typeof w.range === "number" ? -Math.min(6, Math.max(0, w.range - 6)) : 0;
+      var halluc = (u, w) => u && u.flags && u.flags.baRange6 && typeof w.range === "number" ? 6 - w.range : u && u.flags && u.flags.hallucinating && typeof w.range === "number" ? -Math.min(6, Math.max(0, w.range - 6)) : 0;
       P.rangeOk = function(m, w, target) {
         if (isMelee(w)) return false;
         const rb = (m.unit ? require_effects().rangeBonus(this, m.unit, w) : 0) + halluc(m.unit, w);
