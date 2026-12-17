@@ -61206,6 +61206,16 @@ Change first paragraph to:
         });
         return null;
       }, norm("Interdiction Team")]);
+      ENH_BESP.push([/^resurrection protocols$/i, async (g, u, en, bm) => {
+        let done = false;
+        g.on("modelDestroyed", async (gg, dm) => {
+          if (done || dm !== bm) return;
+          done = true;
+          (gg.endPhaseGains ||= []).push({ revive: dm, unit: u, player: u.owner, name: en.name, th: 2, wounds: null, wExpr: "D3" });
+          await gg.notify(`${en.name}: ${bm.name || u.name} ha sido destruido por primera vez; al final de la fase tirar\xE1s D6 (2+) para volver a colocarlo con D3 heridas.`, u.owner);
+        });
+        return null;
+      }, norm("Tomb Ship Complement")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

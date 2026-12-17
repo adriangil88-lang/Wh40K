@@ -2700,6 +2700,11 @@ ENH_BESP.push([/^manhunter.s helm$/i, async (g, u, en, bm) => {   // «At the st
     for (const x of gg.units.filter(y => y.owner === p && kwHas(y, 'ADEPTUS ARBITES'))) mkEff(gg, p, en.name, x, [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (g2, att, mod, tgt) => !!pt && tgt === pt && U.alive(u).includes(bm) && u.location === 'battlefield' } }], 'battle'); });
   g.on('unitDestroyed', async (gg, dead) => { if (dead === pt && U.alive(u).includes(bm) && u.location === 'battlefield') await pick(gg); });
   return null; }, norm('Interdiction Team')]);
+ENH_BESP.push([/^resurrection protocols$/i, async (g, u, en, bm) => {   // «The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with D3 wounds remaining»
+  let done = false;
+  g.on('modelDestroyed', async (gg, dm) => { if (done || dm !== bm) return; done = true;
+    (gg.endPhaseGains ||= []).push({ revive: dm, unit: u, player: u.owner, name: en.name, th: 2, wounds: null, wExpr: 'D3' }); await gg.notify(`${en.name}: ${bm.name || u.name} ha sido destruido por primera vez; al final de la fase tirarás D6 (2+) para volver a colocarlo con D3 heridas.`, u.owner); });
+  return null; }, norm('Tomb Ship Complement')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
