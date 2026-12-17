@@ -61406,6 +61406,14 @@ Change first paragraph to:
         (g.synapseExt ||= []).push((x) => x.owner === u.owner && x !== u && U.alive(u).includes(bm) && U.alive(x).some((m) => G9.hdist(m, bm) <= 9 + 1e-9));
         return null;
       }, norm("Biotide")]);
+      ENH_BESP.push([/^voice of the octed$/i, async (g, u, en, bm) => {
+        g.on("darkPactMade", async (gg, x) => {
+          if (x !== u || !U.alive(u).includes(bm)) return;
+          x.flags.darkPactBoth = x.flags.pactMade;
+          x.flags.darkPactBothAll = x.flags.pactMade;
+        });
+        return null;
+      }, norm("Infernal Reavers")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
