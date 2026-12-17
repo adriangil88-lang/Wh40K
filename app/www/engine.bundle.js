@@ -61124,6 +61124,45 @@ Change first paragraph to:
       };
       ENH_BESP.push([/^close and sanction$/i, baDashToward("hit", true, "hit"), norm("Baneslayer Strike")]);
       ENH_BESP.push([/^battle lust$/i, baDashToward("target", false, "target"), norm("Boarding Butchers")]);
+      ENH_BESP.push([/^vasov.s auto-oppressor$/i, async (g, u, en, bm) => {
+        const p = u.owner, T9 = require_terrain();
+        g.on("endOfMovement", async (gg, who) => {
+          if (who !== p || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const cs = gg.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => T9.visible(bm, em, gg.env())));
+          if (!cs.length) return;
+          const c = await gg.ask("selectEnemyUnit", p, { options: cs, units: cs, reason: en.name + ": unidad enemiga visible (Move, Advance y carga a la mitad)", optional: true }, () => null);
+          if (!c || !cs.includes(c)) return;
+          const child = { target: c, player: p, turn: gg.turn, round: gg.round, phase: gg.phase, stratagem: en.name, ops: [{ k: "unit.flag", flag: "moveHalf", val: true }, { k: "unit.flag", flag: "halveRolls", val: true }], duration: "nextMovement", undo: [], text: "Move y Advance/Charge a la mitad" };
+          (gg.activeEffects ||= []).push(child);
+          await require_effects().applyAsync(gg, child);
+          await gg.notify(`${en.name}: ${c.name} tiene Move, Advance y carga a la mitad hasta el inicio de tu pr\xF3xima fase de Movimiento.`, p);
+        });
+        return null;
+      }, norm("Interdiction Team")]);
+      ENH_BESP.push([/^sigil of warding$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("endOfShooting", async (gg, who) => {
+          if (used || who !== p || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          if (!await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: 'Movimiento Normal de hasta 3" y despu\xE9s intento de operar un Hatchway; no podr\xE1 declarar carga este turno' }, () => false)) return;
+          used = true;
+          await gg.notify(`${en.name}: ${u.name} hace un movimiento Normal de hasta 3".`, p);
+          await gg.runMove(u, p, "normal", { maxFor: () => 3, passMVEnemies: false }, {});
+          gg.tf(u).noCharge = true;
+          const hs = gg.hatchesNear ? gg.hatchesNear(u, 1) : [];
+          if (!hs.length) {
+            await gg.notify(`${en.name}: no hay ning\xFAn Hatchway a 1" para operar.`, p);
+            return;
+          }
+          let h = hs[0];
+          if (hs.length > 1) {
+            const names = hs.map((x, i) => "Hatchway " + (x.id ?? i)), c = await gg.ask("selectAbilityMode", p, { options: names, reason: en.name + ": Hatchway a operar" }, () => names[0]);
+            h = hs[Math.max(0, names.indexOf(c))];
+          }
+          await gg.operateHatchway(u, p, h);
+        });
+        return null;
+      }, norm("Void Purge Force")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
