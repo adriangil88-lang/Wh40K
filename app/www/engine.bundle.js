@@ -61221,6 +61221,28 @@ Change first paragraph to:
         u.flags.baHuntFn = (e) => (prev ? prev(e) : false) || !bm.destroyed && U.alive(u).includes(bm) && e.owner !== u.owner;
         return null;
       }, norm("Infestation Swarm")]);
+      ENH_BESP.push([/^astral predation$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        const sc = () => g.scenario;
+        g.on("unitSelectedToMove", async (gg, x, type, who) => {
+          if (used || x !== u || who !== p || gg.phase !== "movement" || !U.alive(u).includes(bm)) return;
+          const cl = (sc() && sc().hatchways || []).filter((h) => !h.open);
+          if (!cl.length) return;
+          const names = cl.map((h, i) => "Hatchway " + (h.id ?? i)), c = await gg.ask("selectAbilityMode", p, { options: ["No usar", ...names], reason: en.name + " (una vez por batalla): Hatchway cerrado que podr\xE1 atravesar" }, () => "No usar");
+          const ix = names.indexOf(c);
+          if (ix < 0) return;
+          used = true;
+          u.flags.baThroughHatch = cl[ix];
+          await gg.notify(`${en.name}: ${u.name} puede atravesar el ${names[ix]} (sigue cerrado) hasta el final de la fase.`, p);
+          const f = async () => {
+            delete u.flags.baThroughHatch;
+            gg.hooks.endOfPhase = (gg.hooks.endOfPhase || []).filter((h) => h !== f);
+          };
+          gg.on("endOfPhase", f);
+        });
+        return null;
+      }, norm("Fateseekers")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -63747,7 +63769,8 @@ Change first paragraph to:
         if (!sc || !(sc.walls || sc.hatchways)) return false;
         for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
         const bb = unit && unit.flags && unit.flags.baBreak;
-        for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) {
+        const th = unit && unit.flags && unit.flags.baThroughHatch;
+        for (const h of hs(sc)) if (!h.open && h !== th && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) {
           if (bb && (!bb.h || bb.h === h)) {
             bb.h = h;
             continue;

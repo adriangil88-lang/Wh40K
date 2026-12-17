@@ -12,7 +12,8 @@ function blocks(p, q, sc, unit) {
   if (!sc || !(sc.walls || sc.hatchways)) return false;
   for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
   const bb = unit && unit.flags && unit.flags.baBreak;   // Unstoppable Brutes: atraviesa «un solo» Hatchway cerrado como si estuviera abierto
-  for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) { if (bb && (!bb.h || bb.h === h)) { bb.h = h; continue; } return true; }
+  const th = unit && unit.flags && unit.flags.baThroughHatch;   // Astral Predation: atraviesa ese Hatchway cerrado como si estuviera abierto (sigue cerrado)
+  for (const h of hs(sc)) if (!h.open && h !== th && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) { if (bb && (!bb.h || bb.h === h)) { bb.h = h; continue; } return true; }
   return false;
 }
 // Walls, Hatchways cerrados: infranqueables; no se puede terminar un movimiento con la peana solapándolos ni en medio de un Hatchway abierto

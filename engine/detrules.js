@@ -2707,6 +2707,14 @@ ENH_BESP.push([/^resurrection protocols$/i, async (g, u, en, bm) => {   // «The
   return null; }, norm('Tomb Ship Complement')]);
 ENH_BESP.push([/^psi-spoor sensitivity$/i, async (g, u, en, bm) => {   // «Each time the bearer declares a charge, it can target enemy units that are not visible to it» (baHuntFn: objetivos de carga adicionales aunque no sean visibles)
   const prev = u.flags.baHuntFn; u.flags.baHuntFn = e => (prev ? prev(e) : false) || (!bm.destroyed && U.alive(u).includes(bm) && e.owner !== u.owner); return null; }, norm('Infestation Swarm')]);
+ENH_BESP.push([/^astral predation$/i, async (g, u, en, bm) => {   // «Once per battle, in your Movement phase, when the bearer is selected to move: select one closed Hatchway; until the end of the phase the bearer can move through it as if it was open (it remains closed)»
+  const p = u.owner; let used = false; const sc = () => g.scenario;
+  g.on('unitSelectedToMove', async (gg, x, type, who) => { if (used || x !== u || who !== p || gg.phase !== 'movement' || !U.alive(u).includes(bm)) return;
+    const cl = ((sc() && sc().hatchways) || []).filter(h => !h.open); if (!cl.length) return;
+    const names = cl.map((h, i) => 'Hatchway ' + (h.id ?? i)), c = await gg.ask('selectAbilityMode', p, { options: ['No usar', ...names], reason: en.name + ' (una vez por batalla): Hatchway cerrado que podrá atravesar' }, () => 'No usar'); const ix = names.indexOf(c); if (ix < 0) return;
+    used = true; u.flags.baThroughHatch = cl[ix]; await gg.notify(`${en.name}: ${u.name} puede atravesar el ${names[ix]} (sigue cerrado) hasta el final de la fase.`, p);
+    const f = async () => { delete u.flags.baThroughHatch; gg.hooks.endOfPhase = (gg.hooks.endOfPhase || []).filter(h => h !== f); }; gg.on('endOfPhase', f); });
+  return null; }, norm('Fateseekers')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
