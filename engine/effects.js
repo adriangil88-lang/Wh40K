@@ -294,6 +294,9 @@ add(/^if that test is passed, that objective marker is no longer considered secu
 add(/^until the end of the turn, each time a model in your unit makes an attack, if that model is on the opposite side of the hatchway from the side it started the turn on, add 1 to the hit roll and add 1 to the wound roll\.?$/i, () => [{ k: 'ba.breachClear' }]);   // Breach and Clear (BA)
 add(/^select one order your model can issue\.?$/i, () => [{ k: 'orders.coord' }]);   // Coordinated Strike (BA)
 add(/^every astra militarum unit from your army is issued that order \(regardless of any keywords those units are normally required to have\)\.?$/i, () => []);   // lo resuelve orders.coord
+add(/^select one closed hatchway within 1["”″] of your unit\.?$/i, () => [{ k: 'hatch.slaughter' }]);   // Unstoppable Slaughterers (BA)
+add(/^until the end of the phase, your unit is eligible to be selected to fight as if that hatchway was open\.?$/i, () => []);   // lo resuelve hatch.slaughter
+add(/^when doing so, that unit can select targets as if that hatchway was open \(that hatchway is only considered to be open for your unit, not for any other units\)\.?$/i, () => []);   // lo resuelve hatch.slaughter
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2195,6 +2198,13 @@ async function applyAsync(game, eff) {
       const fn = (g, tg, m) => { const s0 = g._baTurnPos && g._baTurnPos.get(m.id); if (!s0 || !g.baHatchSide) return false; const a = g.baHatchSide(s0, hh), b = g.baHatchSide(m, hh); return a !== 0 && b !== 0 && a !== b; };
       const child = { target: u, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (lado opuesto)', ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { baFn: fn } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { baFn: fn } }], duration: 'turn', undo: [] };
       (game.activeEffects ||= []).push(child); applyOps(game, child); await game.notify(`${eff.stratagem}: los modelos de ${u.name} que estén al otro lado del Hatchway respecto a su lado al inicio del turno suman +1 a impactar y a herir.`, p); continue; }
+    if (op.k === 'hatch.slaughter') {   // Unstoppable Slaughterers: Hatchway cerrado a ≤1" cuenta como abierto solo para esta unidad (enganche / selección de objetivos de combate) hasta el final de la fase
+      const hs0 = (game.hatchesNear ? game.hatchesNear(u, 1) : []).filter(x => !x.open); if (!hs0.length) { await game.notify(`${eff.stratagem}: no hay ningún Hatchway cerrado a ≤1" de ${u.name}; sin efecto.`, p); continue; }
+      const names = hs0.map((x, i) => 'Hatchway ' + (x.id ?? i)); const c = hs0.length > 1 ? await game.ask('selectAbilityMode', p, { options: names, reason: 'Hatchway que cuenta como abierto' }, () => names[0]) : names[0]; const hh = hs0[Math.max(0, names.indexOf(c))];
+      u.flags.baSlaughter = { h: hh, tag: game.turn + ':' + game.phase }; eff.undo.push(() => { delete u.flags.baSlaughter; });
+      const sc = game.scenario; if (!sc._baSlaughterWrap) { sc._baSlaughterWrap = true; const prev = sc.baCross; const G0 = require('./geom');
+        sc.baCross = (m, o, probe) => { if (prev && prev(m, o, probe)) return true; const s = m && m.unit && m.unit.flags && m.unit.flags.baSlaughter; if (!s || !o || probe) return false; return s.tag === game.turn + ':' + game.phase && !s.h.open && game.baOpposite(m, o, s.h) && G0.hdist(m, o) <= 2 + 1e-9; }; }
+      await game.notify(`${eff.stratagem}: ${hh.name || names[0]} cuenta como abierto para ${u.name} (solo para esta unidad) hasta el final de la fase.`, p); continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;

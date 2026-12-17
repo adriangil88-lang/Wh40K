@@ -263,6 +263,7 @@ function install(P, T) {
     await this.operateHatchway(u, p, h);
   };
   P.baHatchSide = function (pt, h) { const a = A(h), c = B(h); return Math.sign((c[0] - a[0]) * (pt.y - a[1]) - (c[1] - a[1]) * (pt.x - a[0])); };   // lado del Hatchway en el que está un punto (Breach and Clear)
+  P.baOpposite = function (m, o, h) { return opposite(m, o, h); };
   P.baHatchDist = function (m, h) { return dist(m, h); };   // distancia de un modelo a un Hatchway (Monstrous Momentum)
   P.hatchesNear = function (u, d) { return hs(this.scenario).filter(h => U.alive(u).some(m => dist(m, h) <= d + 1e-9)); };
   P.operateHatchway = async function (u, p, h, opts = {}) {

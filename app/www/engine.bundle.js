@@ -55321,6 +55321,9 @@ Change first paragraph to:
       add(/^until the end of the turn, each time a model in your unit makes an attack, if that model is on the opposite side of the hatchway from the side it started the turn on, add 1 to the hit roll and add 1 to the wound roll\.?$/i, () => [{ k: "ba.breachClear" }]);
       add(/^select one order your model can issue\.?$/i, () => [{ k: "orders.coord" }]);
       add(/^every astra militarum unit from your army is issued that order \(regardless of any keywords those units are normally required to have\)\.?$/i, () => []);
+      add(/^select one closed hatchway within 1["”″] of your unit\.?$/i, () => [{ k: "hatch.slaughter" }]);
+      add(/^until the end of the phase, your unit is eligible to be selected to fight as if that hatchway was open\.?$/i, () => []);
+      add(/^when doing so, that unit can select targets as if that hatchway was open \(that hatchway is only considered to be open for your unit, not for any other units\)\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60216,6 +60219,34 @@ Change first paragraph to:
             await game.notify(`${eff.stratagem}: los modelos de ${u.name} que est\xE9n al otro lado del Hatchway respecto a su lado al inicio del turno suman +1 a impactar y a herir.`, p);
             continue;
           }
+          if (op.k === "hatch.slaughter") {
+            const hs0 = (game.hatchesNear ? game.hatchesNear(u, 1) : []).filter((x) => !x.open);
+            if (!hs0.length) {
+              await game.notify(`${eff.stratagem}: no hay ning\xFAn Hatchway cerrado a \u22641" de ${u.name}; sin efecto.`, p);
+              continue;
+            }
+            const names = hs0.map((x, i) => "Hatchway " + (x.id ?? i));
+            const c = hs0.length > 1 ? await game.ask("selectAbilityMode", p, { options: names, reason: "Hatchway que cuenta como abierto" }, () => names[0]) : names[0];
+            const hh = hs0[Math.max(0, names.indexOf(c))];
+            u.flags.baSlaughter = { h: hh, tag: game.turn + ":" + game.phase };
+            eff.undo.push(() => {
+              delete u.flags.baSlaughter;
+            });
+            const sc2 = game.scenario;
+            if (!sc2._baSlaughterWrap) {
+              sc2._baSlaughterWrap = true;
+              const prev = sc2.baCross;
+              const G0 = require_geom();
+              sc2.baCross = (m, o, probe) => {
+                if (prev && prev(m, o, probe)) return true;
+                const s = m && m.unit && m.unit.flags && m.unit.flags.baSlaughter;
+                if (!s || !o || probe) return false;
+                return s.tag === game.turn + ":" + game.phase && !s.h.open && game.baOpposite(m, o, s.h) && G0.hdist(m, o) <= 2 + 1e-9;
+              };
+            }
+            await game.notify(`${eff.stratagem}: ${hh.name || names[0]} cuenta como abierto para ${u.name} (solo para esta unidad) hasta el final de la fase.`, p);
+            continue;
+          }
           if (op.k === "sq.arm") {
             const had = U.alive(u).map((m) => [m, m.mods && m.mods.deepStrike]);
             for (const m of U.alive(u)) {
@@ -64952,6 +64983,9 @@ Change first paragraph to:
         P.baHatchSide = function(pt, h) {
           const a = A(h), c = B(h);
           return Math.sign((c[0] - a[0]) * (pt.y - a[1]) - (c[1] - a[1]) * (pt.x - a[0]));
+        };
+        P.baOpposite = function(m, o, h) {
+          return opposite(m, o, h);
         };
         P.baHatchDist = function(m, h) {
           return dist(m, h);
