@@ -152,6 +152,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   if (u.flags.ingressDark && u.flags.ingressDark.turn === this.turn && this.phase === 'movement' && this.active === p && deep) { const ec = x => x.owner === p && x !== u && x.location === 'battlefield' && U.alive(x).length && (U.unitKeywords(x).has('EMPEROR’S CHILDREN') || U.unitKeywords(x).has("EMPEROR'S CHILDREN")); opts = { ...opts, awayDist: 6, whollyFn: m => this.units.some(x => ec(x) && U.alive(x).some(o => G.hdist(m, o) <= 8 + 1e-9)) }; delete u.flags.ingressDark; }   // Dark Apparitions
   if (u.flags.ingressFlow) { const fm = this.flowOfMagic && this.flowOfMagic[p]; opts = { ...opts, awayDist: 6, whollyFn: fm ? (m => fm.wholly(u, [m])) : (() => false) }; delete u.flags.ingressFlow; }   // Through The Veil
   if (u.flags.ingressHallowed) { const hm = this.players[p].areaWhollyM; opts = { ...opts, awayDist: 6, whollyFn: hm ? (m => hm(m)) : (() => false) }; delete u.flags.ingressHallowed; }   // Hallowed Beacon
+  if (u.flags.ingressFocus && deep && opts.awayDist == null) opts = { ...opts, awayDist: 6 };   // Focusing Shrine (BA): Deep Strike a más de 6" de todos los enemigos hasta el final de la fase
   if (u.flags.ingressAway6) { opts = { ...opts, awayDist: 6, noCharge: true }; delete u.flags.ingressAway6; }   // Materialisation Matrices (Hearthguard Covenant)
   const enemy = this.enemies(p), ow = id => G.hdist;
   const wholly = m => { const d = Math.min(m.x, m.y, B.w - m.x, B.h - m.y) - m.r; return deep || d + 2 * m.r <= 6 + 1e-9 && true; };

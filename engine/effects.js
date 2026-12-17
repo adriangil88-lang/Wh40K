@@ -2050,6 +2050,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'vis.own') {   // «models in your unit can ignore other models in their unit for the purposes of determining visibility»
       const f = (A, c) => !!A.unit && A.unit === u && c.unit === u && c !== A; (game.baIgnoreVisFns ||= []).push(f);
       eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); }); await game.notify(`${eff.stratagem}: ${u.name} ignora a los demás modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p); continue; }
+    if (op.k === 'fs.arm') { u.flags.ingressFocus = true; eff.undo.push(() => { delete u.flags.ingressFocus; }); await game.notify(`${eff.stratagem}: ${u.name} podrá llegar por Deep Strike a más de 6" horizontales de todos los modelos enemigos hasta el final de la fase.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3215,6 +3216,7 @@ add(/^at the end of the phase, your model suffers d3 mortal wounds\.?$/i, () => 
 add(/^that enemy unit must take a leadership test; if failed, that usage of that stratagem has no effect \(your opponent cannot use that stratagem again this phase\)\.?$/i, () => [{ k: 'ip.test' }]);   // Infernal Patrons (BA)
 add(/^until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility\.?$/i, () => [{ k: 'vis.own' }]);   // Omnissiah's Guidance / Swarm Hunters (BA)
 add(/^in addition, if your unit is within synapse range of your army, each time a model in your unit makes an attack, you can re-roll the hit roll\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (g, att) => !!(g.synapseRange && g.synapseRange(att)) } }]);   // Swarm Hunters (BA)
+add(/^until the end of the phase, when setting up your unit on the battlefield using its deep strike ability, you can set it up unit anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy models \(measure this distance as you would normally for the deep strike ability, ignoring walls and closed hatchways\)\.?$/i, () => [{ k: 'fs.arm' }]);   // Focusing Shrine (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

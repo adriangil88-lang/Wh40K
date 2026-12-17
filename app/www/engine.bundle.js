@@ -29868,6 +29868,14 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${u.name} ignora a los dem\xE1s modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p);
             continue;
           }
+          if (op.k === "fs.arm") {
+            u.flags.ingressFocus = true;
+            eff.undo.push(() => {
+              delete u.flags.ingressFocus;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} podr\xE1 llegar por Deep Strike a m\xE1s de 6" horizontales de todos los modelos enemigos hasta el final de la fase.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32383,6 +32391,7 @@ ${rows.join("\n")}`, player);
       add(/^that enemy unit must take a leadership test; if failed, that usage of that stratagem has no effect \(your opponent cannot use that stratagem again this phase\)\.?$/i, () => [{ k: "ip.test" }]);
       add(/^until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility\.?$/i, () => [{ k: "vis.own" }]);
       add(/^in addition, if your unit is within synapse range of your army, each time a model in your unit makes an attack, you can re-roll the hit roll\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g, att) => !!(g.synapseRange && g.synapseRange(att)) } }]);
+      add(/^until the end of the phase, when setting up your unit on the battlefield using its deep strike ability, you can set it up unit anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy models \(measure this distance as you would normally for the deep strike ability, ignoring walls and closed hatchways\)\.?$/i, () => [{ k: "fs.arm" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64663,6 +64672,7 @@ Change first paragraph to:
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
         if (/^\s*any phase, just after your opponent targets a unit from their army with a stratagem/i.test(t)) return ["stratagem.targeted"];
+        if (/^\s*your movement phase, at the start of the reinforcements step/i.test(t)) return ["movement.start"];
         if (/^\s*fight phase, just after an enemy unit has selected its targets/i.test(t)) return ["fight.targetsSelected"];
         if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
         if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
@@ -64832,6 +64842,7 @@ Change first paragraph to:
                   const T4 = require_terrain(), env4 = game.env();
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.unitDist(x, e) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(e).some((o) => T4.visible(m, o, env4))));
                 }
+                if (NMo === "FOCUSING SHRINE") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("TERMINATOR") && !x.flags.ingressFocus);
                 if (NMo === "COSTLY BLESSING") {
                   if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
                   return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("THOUSAND SONS") && U.unitKeywords(x).has("PSYKER") && U.unitKeywords(x).has("CHARACTER"));
@@ -66804,6 +66815,7 @@ Change first paragraph to:
           opts = { ...opts, awayDist: 6, whollyFn: hm ? ((m) => hm(m)) : (() => false) };
           delete u.flags.ingressHallowed;
         }
+        if (u.flags.ingressFocus && deep && opts.awayDist == null) opts = { ...opts, awayDist: 6 };
         if (u.flags.ingressAway6) {
           opts = { ...opts, awayDist: 6, noCharge: true };
           delete u.flags.ingressAway6;

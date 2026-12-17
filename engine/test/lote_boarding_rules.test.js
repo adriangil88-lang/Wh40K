@@ -312,3 +312,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^(SWARM HUNTERS|OMNISSIAH.S GUIDANCE)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'vis.own')) throw new Error(s.name + ' sin parsear'); if (/SWARM/i.test(s.name) && !r.ops.some(o => o.k === 'atk.rr')) throw new Error('Swarm Hunters sin repetición'); n++; }
   if (n !== 2) throw new Error('faltan estratagemas lote 69');
   console.log('lote 69 ok'); }
+// lote 70: Focusing Shrine (Deep Strike a más de 6" de los enemigos hasta fin de fase)
+{ const BD = require('../boarding_det'), E = require('../effects'), C = require('../strat_catalog'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^FOCUSING SHRINE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'fs.arm')) throw new Error('Focusing Shrine sin parsear'); if (C.windowsOf(s.when, s.target).join() !== 'movement.start') throw new Error('Focusing Shrine ventana'); n++; }
+  if (n !== 1) throw new Error('Focusing Shrine no encontrada');
+  console.log('lote 70 ok'); }
