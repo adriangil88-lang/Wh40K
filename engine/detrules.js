@@ -2550,6 +2550,15 @@ ENH_BESP.push([/^hand of nurgle$/i, async (g, u, en, bm) => {   // «In your Com
     const c = obs.length === 1 ? obs[0] : await gg.ask('selectObjective', p, { unit: u, options: obs }, () => obs[0]); const ob = obs.includes(c) ? c : obs[0];
     const r = gg.dice.d6(); await gg.notify(`${en.name}: tirada ${r} → ${r >= 2 ? (ob.name || ob.id || 'el marcador') + ' queda Secured por tu ejército' : 'sin efecto'}.`, p); if (r >= 2) ob.secured = p; });
   return null; }, norm('Unclean Uprising')]);
+const baForceBS = (reach) => async (g, u, en, bm) => {   // «In the Battle-shock step of your opponent's Command phase, if an enemy unit below its Starting Strength is within <reach> of the bearer, that unit must take a Battle-shock test (−1 if Below Half-strength; never two tests in the same phase)»
+  const p = u.owner, G0 = require('./geom'); let flagged = new Set();
+  (g.bsExtraFns ||= []).push(pl => { flagged = new Set(); if (pl === p || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return [];
+    const r = g.units.filter(e => e.owner === pl && e.location === 'battlefield' && U.alive(e).length && U.strengthState(e).belowStart && (reach === 'engagement' ? g.engagedWith(u).includes(e) : U.alive(e).some(em => G0.hdist(em, bm) <= reach + 1e-9)));
+    for (const e of r) flagged.add(e); return r; });
+  (g.bsModFns ||= []).push((e, act) => (flagged.has(e) && U.strengthState(e).belowHalf) ? -1 : 0);
+  return null; };
+ENH_BESP.push([/^harmonic discordator$/i, baForceBS(3), norm('Machine Cult')]);
+ENH_BESP.push([/^blood-drenched champion$/i, baForceBS('engagement'), norm('Ship-killer Cult')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

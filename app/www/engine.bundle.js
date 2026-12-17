@@ -60858,6 +60858,21 @@ Change first paragraph to:
         });
         return null;
       }, norm("Unclean Uprising")]);
+      var baForceBS = (reach) => async (g, u, en, bm) => {
+        const p = u.owner, G0 = require_geom();
+        let flagged = /* @__PURE__ */ new Set();
+        (g.bsExtraFns ||= []).push((pl) => {
+          flagged = /* @__PURE__ */ new Set();
+          if (pl === p || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return [];
+          const r = g.units.filter((e) => e.owner === pl && e.location === "battlefield" && U.alive(e).length && U.strengthState(e).belowStart && (reach === "engagement" ? g.engagedWith(u).includes(e) : U.alive(e).some((em) => G0.hdist(em, bm) <= reach + 1e-9)));
+          for (const e of r) flagged.add(e);
+          return r;
+        });
+        (g.bsModFns ||= []).push((e, act) => flagged.has(e) && U.strengthState(e).belowHalf ? -1 : 0);
+        return null;
+      };
+      ENH_BESP.push([/^harmonic discordator$/i, baForceBS(3), norm("Machine Cult")]);
+      ENH_BESP.push([/^blood-drenched champion$/i, baForceBS("engagement"), norm("Ship-killer Cult")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
