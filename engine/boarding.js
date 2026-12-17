@@ -284,7 +284,7 @@ function install(P, T) {
   P.openHatch = async function (h, p, u) {
     h.open = true; await this.notify(`Hatchway ${h.id || ''}: abierto.`, p);
     if (u) { this.tf(u).hatchOpenedNoCharge = true;   // las unidades que quedan en Engagement Range serán elegibles para luchar, pero ninguna cuenta como que ha cargado
-      await this.trigger('hatchwayOpened', u, h, p); await this.offerStratagemWindow('hatchway.opened', p, { unit: u, hatchway: h, active: p }); }
+      await this.trigger('hatchwayOpened', u, h, p); await this.offerStratagemWindow('hatchway.opened', p, { unit: u, hatchway: h, active: p }); await this.offerStratagemWindow('hatchway.opened', 1 - p, { unit: u, hatchway: h, active: p }); } // Predatory Pounce: reacción del oponente
     return true;
   };
 }

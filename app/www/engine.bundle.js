@@ -25255,9 +25255,15 @@ ${rows.join("\n")}`, player);
       add(/^your unit can make a normal move of up to 3["”], provided at least one of its models ends that move on the opposite side of that hatchway from when your unit opened it\.?$/i, () => [{ k: "move", type: "normal", dist: "3", hatchHop: true }]);
       add(/^after that enemy unit ends that fall back move, if your unit is not within engagement range of one or more enemy units, your unit can make a normal move\.?$/i, () => [{ k: "afterFB.move" }]);
       add(/^for each enemy unit within 3["”″] of that hatchway, if that hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit, that unit must take a leadership test, subtracting 2 from the result: if failed, until the end of the phase, that enemy unit cannot fire overwatch\.?$/i, () => [{ k: "hatch.ambush", mod: -2 }]);
-      add(/^your unit can make an enraged rush move\.?$/i, () => [{ k: "enragedRush" }]);
+      add(/^your unit can make an? (?:enraged rush|bestial surge) move\.?$/i, () => [{ k: "enragedRush" }]);
       add(/^to do so, roll one d6: your unit can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit\.?$/i, () => []);
       add(/^when doing so, those models can be moved within engagement range of that enemy unit, but only that enemy unit\.?$/i, () => []);
+      add(/^your unit can make a swarm move\.?$/i, () => []);
+      add(/^to do so, your unit can be moved up to 3["”], but at least one model from your unit must end that move on the opposite side of that hatchway from the one it started the phase on\.?$/i, () => [{ k: "hatchMove", dist: 3, hop: true }]);
+      add(/^when doing so, those models can be moved within engagement range of enemy units\.?$/i, () => []);
+      add(/^your unit can make a pounce move\.?$/i, () => []);
+      add(/^to do so, your unit can be moved up to 3["”], but must end that move as close as possible to that hatchway\.?$/i, () => [{ k: "hatchMove", dist: 3, erOnly: true }]);
+      add(/^if this stratagem is used in your movement phase, at least one model from your unit must end that move on the opposite side of the hatchway from the one it started the phase on\.?$/i, () => [{ k: "move.hopMod" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -29493,6 +29499,39 @@ ${rows.join("\n")}`, player);
             await game.runMove(u, p, "surge", spec, { target: att });
             continue;
           }
+          if (op.k === "hatchMove") {
+            const hw = eff.ctx && eff.ctx.hatchway, B9 = require_boarding(), op0 = op;
+            if (!hw) {
+              await game.notify(`${eff.stratagem}: no se pudo determinar el Hatchway.`, p);
+              continue;
+            }
+            const foe = eff.ctx && eff.ctx.unit && eff.ctx.unit.owner !== p ? eff.ctx.unit : null, all = game.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
+            await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento de hasta ${op0.dist}".`, p);
+            const spec = {
+              maxFor: () => op0.dist,
+              passMVEnemies: true,
+              while: (saved) => {
+                if (op0.hop) return U.alive(u).some((m) => {
+                  const s0 = saved.get(m.id);
+                  return s0 && B9.side(m, hw) !== B9.side(s0, hw);
+                }) ? null : "Al menos un modelo debe acabar el movimiento al otro lado del Hatchway";
+                for (const m of U.alive(u)) {
+                  const s0 = saved.get(m.id);
+                  if (!s0) continue;
+                  const d0 = B9.dist({ ...s0, r: m.r }, hw), d1 = B9.dist(m, hw);
+                  if (d1 > Math.max(0, d0 - op0.dist) + 1 + 1e-9) return "Cada modelo debe terminar el movimiento lo m\xE1s cerca posible del Hatchway";
+                }
+                return null;
+              },
+              after: () => {
+                if (!op0.erOnly || !foe) return null;
+                const e = U.enemiesEngagedWith(u, all);
+                return e.some((x) => x !== foe) ? "Solo puede quedar enganchada con esa unidad enemiga" : null;
+              }
+            };
+            await game.runMove(u, p, "surge", spec, { target: foe || void 0 });
+            continue;
+          }
           if (op.k === "hatch.ambush") {
             const hw = eff.ctx && eff.ctx.hatchway, B = require_boarding();
             if (!hw) continue;
@@ -30315,7 +30354,7 @@ ${rows.join("\n")}`, player);
             if (op.type === "surge") await game.surgeMove(u, p, dist2);
             else if (op.type === "fallback" && dist == null) await game.moveFallback(u, p);
             else if (op.type === "fallback") await game.runMove(u, p, "fallback", { maxFor: (m) => dist, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
-            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: op.hatchHop ? ((saved) => {
+            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: op.hatchHop || eff.ops.some((o3) => o3.k === "move.hopMod") && game.phase === "movement" ? ((saved) => {
               const hw = eff.ctx && eff.ctx.hatchway;
               if (!hw) return null;
               const B9 = require_boarding();
@@ -64725,6 +64764,7 @@ Change first paragraph to:
             this.tf(u).hatchOpenedNoCharge = true;
             await this.trigger("hatchwayOpened", u, h, p);
             await this.offerStratagemWindow("hatchway.opened", p, { unit: u, hatchway: h, active: p });
+            await this.offerStratagemWindow("hatchway.opened", 1 - p, { unit: u, hatchway: h, active: p });
           }
           return true;
         };
@@ -65621,6 +65661,8 @@ Change first paragraph to:
         if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ["hatchway.attempt"];
         if (/just after an? .*unit from your army \(excluding [^)]*\) opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
+        if (/just after an? .*unit from your army has opened an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
+        if (/^your opponent['’]s \[?movement phase\]?, just after an enemy unit opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
@@ -65832,6 +65874,12 @@ Change first paragraph to:
                   const need = { "SAVAGE FRENZY": [["ARCO-FLAGELLANTS", "REPENTIA SQUAD"]], "TETHER-TENDRILS": [["TECH-PRIEST", "ELECTRO-PRIESTS"]], "INESCAPABLE JUDGEMENT": [["ADEPTUS ARBITES"]], "COWARDS' BANE": [["WORLD EATERS"]] }[NMo];
                   if (!need) return [];
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && need[0].some((k) => U.unitKeywords(x).has(k)) && !(NMo === "COWARDS' BANE" && U.unitKeywords(x).has("JAKHAL")) && game.engagedWith(x).includes(mv));
+                }
+                if (NMo === "PREDATORY POUNCE") {
+                  const cu = ctx.unit, hw = ctx.hatchway;
+                  if (!cu || cu.owner === player || !hw) return [];
+                  const B8 = require_boarding();
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS") && !game.engaged(x) && U.alive(x).some((m) => B8.dist(m, hw) <= 3 + 1e-9));
                 }
                 if (NMo === "LOOT ON THE MOVE") {
                   const cu = ctx.unit;

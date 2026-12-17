@@ -51,7 +51,9 @@ function windowsOf(when, target) {
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
   if (/^your movement phase, when an? \[?death guard\]? unit from your army .* attempts to open an? \[?hatchway\]?/i.test(t)) return ['hatchway.attempt'];   // Seeping Corrosion
   if (/just after an? .*unit from your army \(excluding [^)]*\) opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Unstoppable Rage
-  if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Brute Force / Responsive Volley
+  if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];
+  if (/just after an? .*unit from your army has opened an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Living Avalanche / Next Prize / Terrifying Ambush
+  if (/^your opponent['’]s \[?movement phase\]?, just after an enemy unit opens an? \[?hatchway\]?/i.test(t)) return ['hatchway.opened'];   // Predatory Pounce   // Brute Force / Responsive Volley
   if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ['disembark.selected'];   // Aggressive Disembarkation (Gauntlet Task Force)
   if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ''))) return ['model.destroyed'];   // Putrid Detonation: antes de la tirada de Deadly Demise
   if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ''))) return ['unit.destroyed'];   // Staged Death
@@ -164,6 +166,7 @@ function toDef(c, factionKw) {
           if (NMo === 'TERRIFYING AURA') { if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return []; return ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('HAEMONCULUS COVENS') && game.unitDist(x, ctx.attacker) <= 6 + 1e-9); }
           if (NMo === 'SAVAGE FRENZY' || NMo === 'TETHER-TENDRILS' || NMo === 'INESCAPABLE JUDGEMENT' || NMo === 'COWARDS\'S BANE' || NMo === 'COWARDS\' BANE') { const mv = ctx.mover; if (!mv || mv.owner === player) return []; const need = { 'SAVAGE FRENZY': [['ARCO-FLAGELLANTS', 'REPENTIA SQUAD']], 'TETHER-TENDRILS': [['TECH-PRIEST', 'ELECTRO-PRIESTS']], 'INESCAPABLE JUDGEMENT': [['ADEPTUS ARBITES']], 'COWARDS\' BANE': [['WORLD EATERS']] }[NMo]; if (!need) return [];
             return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && need[0].some(k => U.unitKeywords(x).has(k)) && !(NMo === 'COWARDS\' BANE' && U.unitKeywords(x).has('JAKHAL')) && game.engagedWith(x).includes(mv)); }
+          if (NMo === 'PREDATORY POUNCE') { const cu = ctx.unit, hw = ctx.hatchway; if (!cu || cu.owner === player || !hw) return []; const B8 = require('./boarding'); return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('TYRANIDS') && !game.engaged(x) && U.alive(x).some(m => B8.dist(m, hw) <= 3 + 1e-9)); }
           if (NMo === 'LOOT ON THE MOVE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('ORKS') ? [cu] : []; }
           if (NMo === 'GROTESQUE DEMISE') { const cu = ctx.unit, kw = cu && U.unitKeywords(cu); return cu && cu.owner === player && U.alive(cu).length && kw.has('DEATH GUARD') && !kw.has('CULTISTS') && !kw.has('POXWALKERS') ? [cu] : []; }
           if (NMo === 'TALON-TIP SWARM') { const cu = ctx.unit; return cu && game.phase === 'fight' && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has('TYRANIDS') ? [cu] : []; }
