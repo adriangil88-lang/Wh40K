@@ -61380,6 +61380,22 @@ Change first paragraph to:
         });
         return null;
       }, norm("Khaine\u2019s Arrow")]);
+      ENH_BESP.push([/^the vratine aquila(?: \(aura\))?$/i, async (g, u, en, bm) => {
+        const p = u.owner, G9 = require_geom(), live = /* @__PURE__ */ new Map();
+        const alive = (x) => x.location === "battlefield" && U.alive(x).length;
+        const refresh = (gg) => {
+          for (const x of gg.units.filter((y) => y.owner === p && kwHas(y, "ANATHEMA PSYKANA"))) {
+            const want = alive(x) && alive(u) && U.alive(u).includes(bm) && U.alive(x).some((m) => G9.hdist(m, bm) <= 3 + 1e-9), cur = live.get(x);
+            if (want && !cur) live.set(x, mkEff(gg, p, en.name, x, [{ k: "unit.inv", x: 4 }], "battle"));
+            else if (!want && cur) {
+              endEff(cur);
+              live.delete(x);
+            }
+          }
+        };
+        dynRefresh(g, ["startOfBattle", "startOfRound", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "unitSelectedToShoot", "unitSelectedToFight", "chargeMoveEnded"], refresh);
+        return null;
+      }, norm("Black Ship Guardians")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

@@ -2772,6 +2772,12 @@ ENH_BESP.push([/^runes of sanctuary(?: \(psychic\))?$/i, async (g, u, en, bm) =>
     if (cs.length === 1 && !(await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: `Empeora 1 el AP de los ataques contra ${c.name} hasta el final de la fase (una vez por turno)` }, () => true))) return;
     last = gg.round + ':' + gg.turn; mkEff(gg, p, en.name, c, [{ k: 'def.mod', stat: 'ap', n: -1 }], 'phase'); await gg.notify(`${en.name}: los ataques contra ${c.name} empeoran 1 su AP hasta el final de la fase.`, p); });
   return null; }, norm('Khaine’s Arrow')]);
+ENH_BESP.push([/^the vratine aquila(?: \(aura\))?$/i, async (g, u, en, bm) => {   // «While a friendly ANATHEMA PSYKANA unit is within 3" of the bearer, models in that unit have a 4+ invulnerable save»
+  const p = u.owner, G9 = require('./geom'), live = new Map(); const alive = x => x.location === 'battlefield' && U.alive(x).length;
+  const refresh = gg => { for (const x of gg.units.filter(y => y.owner === p && kwHas(y, 'ANATHEMA PSYKANA'))) { const want = alive(x) && alive(u) && U.alive(u).includes(bm) && U.alive(x).some(m => G9.hdist(m, bm) <= 3 + 1e-9), cur = live.get(x);
+      if (want && !cur) live.set(x, mkEff(gg, p, en.name, x, [{ k: 'unit.inv', x: 4 }], 'battle')); else if (!want && cur) { endEff(cur); live.delete(x); } } };
+  dynRefresh(g, ['startOfBattle', 'startOfRound', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'unitSelectedToShoot', 'unitSelectedToFight', 'chargeMoveEnded'], refresh);
+  return null; }, norm('Black Ship Guardians')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
