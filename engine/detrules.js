@@ -2778,6 +2778,10 @@ ENH_BESP.push([/^the vratine aquila(?: \(aura\))?$/i, async (g, u, en, bm) => { 
       if (want && !cur) live.set(x, mkEff(gg, p, en.name, x, [{ k: 'unit.inv', x: 4 }], 'battle')); else if (!want && cur) { endEff(cur); live.delete(x); } } };
   dynRefresh(g, ['startOfBattle', 'startOfRound', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'unitSelectedToShoot', 'unitSelectedToFight', 'chargeMoveEnded'], refresh);
   return null; }, norm('Black Ship Guardians')]);
+ENH_BESP.push([/^swollen with power$/i, async (g, u, en, bm) => {   // «Add 1 to the bearer's Toughness. … in the resulting roll off, you can re-roll your result»
+  mkEff(g, u.owner, en.name, u, [{ k: 'unit.stat', stat: 'T', n: 1 }], 'battle'); u.flags.baHatchRR = true; return null; }, norm('Infernal Reavers')]);
+ENH_BESP.push([/^synaptic beacon$/i, async (g, u, en, bm) => {   // «While a friendly TYRANIDS unit is within 9" of the bearer (ignoring Walls and closed Hatchways), that unit is within Synapse Range»
+  const G9 = require('./geom'); (g.synapseExt ||= []).push(x => x.owner === u.owner && x !== u && U.alive(u).includes(bm) && U.alive(x).some(m => G9.hdist(m, bm) <= 9 + 1e-9)); return null; }, norm('Biotide')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

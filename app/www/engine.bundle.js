@@ -61396,6 +61396,16 @@ Change first paragraph to:
         dynRefresh(g, ["startOfBattle", "startOfRound", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "unitSelectedToShoot", "unitSelectedToFight", "chargeMoveEnded"], refresh);
         return null;
       }, norm("Black Ship Guardians")]);
+      ENH_BESP.push([/^swollen with power$/i, async (g, u, en, bm) => {
+        mkEff(g, u.owner, en.name, u, [{ k: "unit.stat", stat: "T", n: 1 }], "battle");
+        u.flags.baHatchRR = true;
+        return null;
+      }, norm("Infernal Reavers")]);
+      ENH_BESP.push([/^synaptic beacon$/i, async (g, u, en, bm) => {
+        const G9 = require_geom();
+        (g.synapseExt ||= []).push((x) => x.owner === u.owner && x !== u && U.alive(u).includes(bm) && U.alive(x).some((m) => G9.hdist(m, bm) <= 9 + 1e-9));
+        return null;
+      }, norm("Biotide")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -64480,6 +64490,23 @@ Change first paragraph to:
                 b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
               } while (a === b);
               await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
+              {
+                const side2 = a < b && u.flags.baHatchRR ? "a" : b < a && c.flags.baHatchRR ? "b" : null;
+                if (side2) {
+                  const who = side2 === "a" ? p : c.owner, un = side2 === "a" ? u : c;
+                  const yes = await this.ask("selectAbilityMode", who, { options: ["No repetir", "Repetir mi resultado"], reason: "Swollen with Power: repetir tu resultado en la tirada enfrentada" }, () => "Repetir mi resultado");
+                  if (String(yes).startsWith("Repetir")) {
+                    const nv = this.dice.d6() + toughness(un) + (this.baHatchRollBonus && this.baHatchRollBonus[who] && this.baHatchRollBonus[who](un) || 0);
+                    await this.notify(`Swollen with Power: ${un.name} repite su resultado \u2192 ${nv}.`, who);
+                    if (side2 === "a") a = nv;
+                    else b = nv;
+                    while (a === b) {
+                      a = this.dice.d6() + (opts.bearerT != null ? opts.bearerT : toughness(u)) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
+                      b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
+                    }
+                  }
+                }
+              }
               if (a < b && this.baHatchReroll && this.baHatchReroll[p] && this.baHatchReroll[p].h === h && this.baHatchReroll[p].turn === this.turn) {
                 const yes = await this.ask("selectAbilityMode", p, { options: ["No repetir", "Repetir mi resultado"], reason: "Seeping Corrosion: repetir tu resultado en la tirada enfrentada" }, () => "Repetir mi resultado");
                 if (String(yes).startsWith("Repetir")) {
