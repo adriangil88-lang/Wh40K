@@ -61243,6 +61243,40 @@ Change first paragraph to:
         });
         return null;
       }, norm("Fateseekers")]);
+      var baBSTest = async (gg, e, mod, p, why) => {
+        const roll = gg.dice.twoD6() + mod, lds = U.alive(e).map((m) => m.prof.Ld).filter((x) => x != null), ok = lds.some((l) => roll >= l);
+        await gg.notify(`${why}: test de Battle-shock de ${e.name}: ${roll} \u2192 ${ok ? "superado" : "fallado; la unidad est\xE1 en battle-shock"}.`, p);
+        if (!ok) {
+          e.battleShocked = true;
+          await gg.trigger("battleShockFailed", e);
+        }
+        return ok;
+      };
+      ENH_BESP.push([/^primary detonator$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("hatchwayOpened", async (gg, ou, h, who) => {
+          if (used || ou.owner === p || !U.alive(u).includes(bm) || u.location !== "battlefield" || !U.alive(ou).length) return;
+          if (!await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: `${ou.name} abre un Hatchway cerrado: tira un D6 (3-4: 1 herida mortal; 5+: 2)` }, () => true)) return;
+          used = true;
+          const r = gg.dice.d6(), mw = r >= 5 ? 2 : r >= 3 ? 1 : 0;
+          await gg.notify(`${en.name}: tirada ${r} \u2192 ${ou.name} sufre ${mw} herida(s) mortal(es).`, p);
+          if (mw) {
+            await require_attack().mortalWoundsA(gg.ctx(), ou, mw);
+            await gg.flushDestroyed();
+          }
+        });
+        return null;
+      }, norm("Cult Unveiled")]);
+      ENH_BESP.push([/^living battering ram$/i, async (g, u, en, bm) => {
+        const p = u.owner, B9 = require_boarding();
+        u.flags.baNoPrevent = true;
+        g.on("hatchwayOpened", async (gg, ou, h, who) => {
+          if (ou !== u || !U.alive(u).includes(bm)) return;
+          for (const e of gg.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length && gg.unitHatchDist(x, h) <= 6 + 1e-9 && B9.unitsWhollyOpposite(x, u, h))) await baBSTest(gg, e, 0, p, en.name);
+        });
+        return null;
+      }, norm("Ramship Raiders")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -64310,7 +64344,7 @@ Change first paragraph to:
         };
         P.operateHatchway = async function(u, p, h, opts = {}) {
           const sc = this.scenario, opp = 1 - p;
-          const blockers = opts.explicit ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
+          const blockers = opts.explicit || u.flags && u.flags.baNoPrevent ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
           let prevented = false;
           if (!h.open && !opts.explicit) await this.offerStratagemWindow("hatchway.attempt", p, { unit: u, hatchway: h, active: p });
           if (this.baHatchRoll && !await this.baHatchRoll(u, h, p)) return false;

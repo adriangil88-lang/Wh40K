@@ -2715,6 +2715,19 @@ ENH_BESP.push([/^astral predation$/i, async (g, u, en, bm) => {   // «Once per 
     used = true; u.flags.baThroughHatch = cl[ix]; await gg.notify(`${en.name}: ${u.name} puede atravesar el ${names[ix]} (sigue cerrado) hasta el final de la fase.`, p);
     const f = async () => { delete u.flags.baThroughHatch; gg.hooks.endOfPhase = (gg.hooks.endOfPhase || []).filter(h => h !== f); }; gg.on('endOfPhase', f); });
   return null; }, norm('Fateseekers')]);
+const baBSTest = async (gg, e, mod, p, why) => { const roll = gg.dice.twoD6() + mod, lds = U.alive(e).map(m => m.prof.Ld).filter(x => x != null), ok = lds.some(l => roll >= l);
+  await gg.notify(`${why}: test de Battle-shock de ${e.name}: ${roll} → ${ok ? 'superado' : 'fallado; la unidad está en battle-shock'}.`, p); if (!ok) { e.battleShocked = true; await gg.trigger('battleShockFailed', e); } return ok; };
+ENH_BESP.push([/^primary detonator$/i, async (g, u, en, bm) => {   // «Once per battle, when an enemy unit opens a closed Hatchway, if the bearer is on the battlefield, it can use this: roll one D6: 3-4 → that enemy unit suffers 1 mortal wound; 5+ → 2»
+  const p = u.owner; let used = false;
+  g.on('hatchwayOpened', async (gg, ou, h, who) => { if (used || ou.owner === p || !U.alive(u).includes(bm) || u.location !== 'battlefield' || !U.alive(ou).length) return;
+    if (!(await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: `${ou.name} abre un Hatchway cerrado: tira un D6 (3-4: 1 herida mortal; 5+: 2)` }, () => true))) return; used = true;
+    const r = gg.dice.d6(), mw = r >= 5 ? 2 : r >= 3 ? 1 : 0; await gg.notify(`${en.name}: tirada ${r} → ${ou.name} sufre ${mw} herida(s) mortal(es).`, p); if (mw) { await require('./attack').mortalWoundsA(gg.ctx(), ou, mw); await gg.flushDestroyed(); } });
+  return null; }, norm('Cult Unveiled')]);
+ENH_BESP.push([/^living battering ram$/i, async (g, u, en, bm) => {   // «Each time the bearer attempts to operate a closed Hatchway, your opponent cannot try to prevent it. In addition, each time the bearer opens a Hatchway, each enemy unit within 6" of that Hatchway and wholly on the opposite side of it from the bearer must take a Battle-shock test»
+  const p = u.owner, B9 = require('./boarding'); u.flags.baNoPrevent = true;
+  g.on('hatchwayOpened', async (gg, ou, h, who) => { if (ou !== u || !U.alive(u).includes(bm)) return;
+    for (const e of gg.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && gg.unitHatchDist(x, h) <= 6 + 1e-9 && B9.unitsWhollyOpposite(x, u, h))) await baBSTest(gg, e, 0, p, en.name); });
+  return null; }, norm('Ramship Raiders')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

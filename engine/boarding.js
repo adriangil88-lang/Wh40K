@@ -260,7 +260,7 @@ function install(P, T) {
   P.hatchesNear = function (u, d) { return hs(this.scenario).filter(h => U.alive(u).some(m => dist(m, h) <= d + 1e-9)); };
   P.operateHatchway = async function (u, p, h, opts = {}) {
     const sc = this.scenario, opp = 1 - p;
-    const blockers = opts.explicit ? [] : this.units.filter(e => e.owner === opp && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(m => dist(m, h) <= 1 + 1e-9) && U.alive(e).some(m => U.alive(u).some(o => opposite(m, o, h))));
+    const blockers = (opts.explicit || (u.flags && u.flags.baNoPrevent)) ? [] : this.units.filter(e => e.owner === opp && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(m => dist(m, h) <= 1 + 1e-9) && U.alive(e).some(m => U.alive(u).some(o => opposite(m, o, h))));
     let prevented = false;
     if (!h.open && !opts.explicit) await this.offerStratagemWindow('hatchway.attempt', p, { unit: u, hatchway: h, active: p });   // Seeping Corrosion: «attempts to open a Hatchway»
     if (this.baHatchRoll && !(await this.baHatchRoll(u, h, p))) return false;
