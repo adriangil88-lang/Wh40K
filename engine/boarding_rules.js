@@ -137,7 +137,7 @@ reg('Get Down!', { install(g, p) {
 reg('Twisting Fate', { install(g, p) {
   for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Cabal of Sorcerers')) BD.loseAbility(u, 'Cabal of Sorcerers');
   g.on('stratagemUsed', async (gg, def, player, target, ctx) => { if (!ctx || !(ctx.cpPaid >= 1)) return;
-    const mine = (gg.scenario.objectives || []).filter(o => o.controller === p).length, theirs = (gg.scenario.objectives || []).filter(o => o.controller === 1 - p).length;
+    const mine = (gg.scenario.objectives || []).filter(o => o.controller === p).length + ((gg.baExtraObjFns && gg.baExtraObjFns[p] || []).filter(f => f()).length), theirs = (gg.scenario.objectives || []).filter(o => o.controller === 1 - p).length;
     const asc = ownerUnits(gg, p).some(u => kw(u, 'THOUSAND SONS') && u.location === 'battlefield' && U.alive(u).some(m => U.modelKw(m).includes('PSYKER'))) && mine >= theirs;
     const r = gg.dice.d6(), t = r + (asc ? 1 : 0);
     await gg.notify(`Twisting Fate: D6 = ${r}${asc ? ' +1 (Ascendance)' : ''} = ${t}${t <= 2 ? ' → el oponente de Thousand Sons gana 1PC' : t >= 6 ? ' → Thousand Sons gana 1PC' : ''}.`, p);

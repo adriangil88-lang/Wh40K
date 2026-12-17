@@ -34473,6 +34473,13 @@ ${rows.join("\n")}`, player);
                   }
                 }
               }
+              for (const f of game.blessingsRerollAll || []) {
+                if (await f()) {
+                  dice = dice.map(() => game.dice.d6());
+                  await game.notify(`Chosen of Khorne: repites todos los dados de la tirada de Blessings of Khorne \u2192 ${dice.join(", ")}.`, p);
+                  break;
+                }
+              }
               const rib = game.units.filter((x) => x.owner === p && x.destroyed && !U.alive(x).length && x.location !== "embarked" && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^reborn in blood$/i.test(String(ab.name))));
               if (rib.length && dice.filter((x) => x === 6).length >= 3) {
                 const an = rib[0];
@@ -61418,6 +61425,31 @@ Change first paragraph to:
         for (const x of g.units.filter((y) => y.owner === u.owner && kwHas(y, "IMPERIAL NAVY BREACHERS"))) mkEff(g, u.owner, en.name, x, [{ k: "unit.abil", abil: "INFILTRATORS" }], "battle");
         return null;
       }, norm("Voidship\u2019s Company")]);
+      ENH_BESP.push([/^predestined champion$/i, async (g, u, en, bm) => {
+        ((g.baExtraObjFns ||= {})[u.owner] ||= []).push(() => u.location === "battlefield" && U.alive(u).includes(bm));
+        return null;
+      }, norm("Fateseekers")]);
+      ENH_BESP.push([/^chosen of khorne$/i, async (g, u, en, bm) => {
+        let done = false;
+        g.on("unitDestroyed", async (gg, x) => {
+          if (x.owner !== u.owner && (x.models || []).some((m) => m.killedByAtk && m.killedByAtk.attackerModel === bm)) done = true;
+        });
+        (g.blessingsRerollAll ||= []).push(async () => done && u.location === "battlefield" && U.alive(u).includes(bm) && !!await g.ask("selectAbilityMode", u.owner, { options: ["No repetir", "Repetir todos los dados"], reason: "Chosen of Khorne: repetir todos los dados de la tirada de Blessings of Khorne (debes repetirlos todos)" }, () => "No repetir").then((r) => String(r).startsWith("Repetir")));
+        return null;
+      }, norm("Boarding Butchers")]);
+      ENH_BESP.push([/^tellyporta$/i, async (g, u, en, bm) => {
+        const cands = g.units.filter((x) => x.owner === u.owner && U.alive(x).length && kwHas(x, "MEGANOBZ"));
+        if (!cands.length) return null;
+        const c = await g.ask("selectFriendlyUnit", u.owner, { units: cands, reason: "Tellyporta: la unidad MEGANOBZ elegida gana Deep Strike hasta el final de la batalla" }, () => cands[0]);
+        const t = cands.includes(c) ? c : cands[0];
+        for (const mm of t.models) {
+          mm.mods = mm.mods || {};
+          mm.mods.deepStrike = true;
+        }
+        t.flags.deepStrikeGained = "Tellyporta";
+        await g.notify(`Tellyporta: ${t.name} gana la habilidad Deep Strike hasta el final de la batalla.`, u.owner);
+        return null;
+      }, norm("Kaptin Killers")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -63466,7 +63498,7 @@ Change first paragraph to:
         for (const u of ownerUnits(g, p)) if (hasFaction(u, "Cabal of Sorcerers")) BD.loseAbility(u, "Cabal of Sorcerers");
         g.on("stratagemUsed", async (gg, def, player, target, ctx) => {
           if (!ctx || !(ctx.cpPaid >= 1)) return;
-          const mine = (gg.scenario.objectives || []).filter((o) => o.controller === p).length, theirs = (gg.scenario.objectives || []).filter((o) => o.controller === 1 - p).length;
+          const mine = (gg.scenario.objectives || []).filter((o) => o.controller === p).length + (gg.baExtraObjFns && gg.baExtraObjFns[p] || []).filter((f) => f()).length, theirs = (gg.scenario.objectives || []).filter((o) => o.controller === 1 - p).length;
           const asc = ownerUnits(gg, p).some((u) => kw(u, "THOUSAND SONS") && u.location === "battlefield" && U.alive(u).some((m) => U.modelKw(m).includes("PSYKER"))) && mine >= theirs;
           const r = gg.dice.d6(), t = r + (asc ? 1 : 0);
           await gg.notify(`Twisting Fate: D6 = ${r}${asc ? " +1 (Ascendance)" : ""} = ${t}${t <= 2 ? " \u2192 el oponente de Thousand Sons gana 1PC" : t >= 6 ? " \u2192 Thousand Sons gana 1PC" : ""}.`, p);

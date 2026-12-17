@@ -677,6 +677,7 @@ function install(game) {
             const pick = await game.ask('bloodGodReroll', p, { unit: an, options: opts, dice }, () => opts.filter((o, i) => dice.filter(x => x === dice[i]).length === 1).slice(0, 6));
             const idx = (Array.isArray(pick) ? pick : []).filter(o => opts.includes(o)).slice(0, 6).map(o => opts.indexOf(o));
             if (idx.length) { for (const i of [...new Set(idx)]) dice[i] = game.dice.d6(); await game.notify(`The Blood God’s Favour: ${an.name} repite ${new Set(idx).size} dado(s) → ${dice.join(', ')}.`, p); } } }
+        for (const f of (game.blessingsRerollAll || [])) { if (await f()) { dice = dice.map(() => game.dice.d6()); await game.notify(`Chosen of Khorne: repites todos los dados de la tirada de Blessings of Khorne → ${dice.join(', ')}.`, p); break; } }   // BA Chosen of Khorne
         
         const rib = game.units.filter(x => x.owner === p && x.destroyed && !U.alive(x).length && x.location !== 'embarked' && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(ab => /^reborn in blood$/i.test(String(ab.name))));   // Angron: Reborn In Blood
         if (rib.length && dice.filter(x => x === 6).length >= 3) { const an = rib[0];
