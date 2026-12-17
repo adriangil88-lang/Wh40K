@@ -61039,6 +61039,37 @@ Change first paragraph to:
         baSelOnce(g, u, bm, en, ["THOUSAND SONS CULTISTS", "TZAANGORS"], 3, [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }]);
         return null;
       }, norm("Devoted Thralls")]);
+      ENH_BESP.push([/^domineering presence$/i, async (g, u, en, bm) => {
+        const p = u.owner, G0 = require_geom();
+        let chosen = null;
+        g.on("startOfCommand", async (gg, who) => {
+          chosen = null;
+          if (who === p || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const cs = gg.units.filter((e) => e.owner === who && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => G0.hdist(em, bm) <= 3 + 1e-9));
+          if (!cs.length) return;
+          const c = cs.length === 1 ? cs[0] : await gg.ask("selectEnemyUnit", p, { options: cs, units: cs, reason: en.name + ': unidad enemiga a 3" que hace un test de Battle-shock' }, () => cs[0]);
+          chosen = cs.includes(c) ? c : cs[0];
+          await gg.notify(`${en.name}: ${chosen.name} deber\xE1 hacer un test de Battle-shock.`, p);
+        });
+        (g.bsExtraFns ||= []).push((pl) => pl !== p && chosen && U.alive(chosen).length && chosen.owner === pl ? [chosen] : []);
+        (g.bsModFns ||= []).push((e) => chosen === e && U.strengthState(e).belowHalf ? -1 : 0);
+        return null;
+      }, norm("Deranged Outcasts")]);
+      ENH_BESP.push([/^mindshackle scarabs$/i, async (g, u, en, bm) => {
+        const p = u.owner, G9 = require_geom(), T9 = require_terrain();
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const cs = gg.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => G9.hdist(em, bm) <= 12 + 1e-9 && T9.visible(bm, em, gg.env())));
+          if (!cs.length) return;
+          const c = await gg.ask("selectEnemyUnit", p, { options: cs, units: cs, reason: en.name + ': unidad enemiga a 12" y visible (test de Liderazgo \u22121)', optional: true }, () => cs[0]);
+          if (!c || !cs.includes(c)) return;
+          const roll = gg.dice.twoD6() - 1, lds = U.alive(c).map((m) => m.prof.Ld).filter((x) => x != null), ok = lds.some((l) => roll >= l);
+          await gg.notify(`${en.name}: test de Liderazgo de ${c.name}: ${roll} \u2192 ${ok ? "superado" : 'fallado: \u22122" Move y \u22122 a Advance y carga hasta tu pr\xF3xima fase de Mando'}.`, p);
+          if (ok) return;
+          mkEff(gg, p, en.name, c, [{ k: "unit.stat", stat: "M", n: -2 }, { k: "unit.advBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }], "nextCommand");
+        });
+        return null;
+      }, norm("Tomb Ship Complement")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

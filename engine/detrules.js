@@ -2624,6 +2624,24 @@ const baSelOnce = (g, u, bm, en, kws, dist, ops, norm9) => { const p = u.owner, 
   g.on('unitSelectedToShoot', h); g.on('unitSelectedToFight', h); };
 ENH_BESP.push([/^rabble rouser$/i, async (g, u, en, bm) => { baSelOnce(g, u, bm, en, ['CULTIST MOB', 'FELLGOR BEASTMEN'], 6, [{ k: 'wep.A', scope: 'all', n: 1 }]); return null; }, norm('Underdeck Uprising')]);   // +1 a Attacks de las armas de la unidad
 ENH_BESP.push([/^prescient authority$/i, async (g, u, en, bm) => { baSelOnce(g, u, bm, en, ['THOUSAND SONS CULTISTS', 'TZAANGORS'], 3, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }]); return null; }, norm('Devoted Thralls')]);   // repetir tiradas de herir de 1
+ENH_BESP.push([/^domineering presence$/i, async (g, u, en, bm) => {   // «In your opponent's Command phase, at the start of the Battle-shock step, select one enemy unit within 3" of the bearer; it must take a Battle-shock test (−1 if Below Half-strength); never two tests in the same phase»
+  const p = u.owner, G0 = require('./geom'); let chosen = null;
+  g.on('startOfCommand', async (gg, who) => { chosen = null; if (who === p || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return;
+    const cs = gg.units.filter(e => e.owner === who && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(em => G0.hdist(em, bm) <= 3 + 1e-9)); if (!cs.length) return;
+    const c = cs.length === 1 ? cs[0] : await gg.ask('selectEnemyUnit', p, { options: cs, units: cs, reason: en.name + ': unidad enemiga a 3" que hace un test de Battle-shock' }, () => cs[0]); chosen = cs.includes(c) ? c : cs[0];
+    await gg.notify(`${en.name}: ${chosen.name} deberá hacer un test de Battle-shock.`, p); });
+  (g.bsExtraFns ||= []).push(pl => (pl !== p && chosen && U.alive(chosen).length && chosen.owner === pl) ? [chosen] : []);
+  (g.bsModFns ||= []).push(e => (chosen === e && U.strengthState(e).belowHalf) ? -1 : 0);
+  return null; }, norm('Deranged Outcasts')]);
+ENH_BESP.push([/^mindshackle scarabs$/i, async (g, u, en, bm) => {   // «In your Command phase, select one enemy unit within 12" of and visible to the bearer: Leadership test, −1 to the result; if failed, until the start of your next Command phase −2" Move and −2 to Advance and Charge rolls»
+  const p = u.owner, G9 = require('./geom'), T9 = require('./terrain');
+  g.on('startOfCommand', async (gg, who) => { if (who !== p || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return;
+    const cs = gg.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(em => G9.hdist(em, bm) <= 12 + 1e-9 && T9.visible(bm, em, gg.env()))); if (!cs.length) return;
+    const c = await gg.ask('selectEnemyUnit', p, { options: cs, units: cs, reason: en.name + ': unidad enemiga a 12" y visible (test de Liderazgo −1)', optional: true }, () => cs[0]); if (!c || !cs.includes(c)) return;
+    const roll = gg.dice.twoD6() - 1, lds = U.alive(c).map(m => m.prof.Ld).filter(x => x != null), ok = lds.some(l => roll >= l);
+    await gg.notify(`${en.name}: test de Liderazgo de ${c.name}: ${roll} → ${ok ? 'superado' : 'fallado: −2" Move y −2 a Advance y carga hasta tu próxima fase de Mando'}.`, p); if (ok) return;
+    mkEff(gg, p, en.name, c, [{ k: 'unit.stat', stat: 'M', n: -2 }, { k: 'unit.advBonus', n: -2 }, { k: 'unit.chargeMod', n: -2 }], 'nextCommand'); });
+  return null; }, norm('Tomb Ship Complement')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
