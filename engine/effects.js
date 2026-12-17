@@ -2019,6 +2019,11 @@ async function applyAsync(game, eff) {
     if (op.k === 'hatch.openNear') {   // Psychic Ingress: abre todos los Hatchways a ≤3" de tu modelo (ignorando Walls y Hatchways cerrados al medir)
       const B = require('./boarding'), sc = game.scenario; const near = ((sc && sc.hatchways) || []).filter(h => !h.open && U.alive(u).some(m => B.dist(m, h) <= 3 + 1e-9)); if (!near.length) { await game.notify(`${eff.stratagem}: no hay Hatchways cerrados a ≤3".`, p); continue; }
       for (const h of near) await game.openHatch(h, p, u); continue; }
+    if (op.k === 'gd.bs') {   // Grotesque Demise: una unidad enemiga a la que esta unidad ha destruido modelos con esos ataques hace un test de battle-shock
+      const key = game.turn + ':' + game.phase, pool = game.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && e.models.some(m => m.destroyed && m.killedAt === key && m.killedByAtk && m.killedByAtk.attackerUnit === u));
+      if (!pool.length) { await game.notify(`${eff.stratagem}: ${u.name} no ha destruido modelos enemigos con esos ataques.`, p); continue; }
+      const c = pool.length > 1 ? await game.ask('selectEnemyUnit', p, { units: pool, options: pool, reason: eff.stratagem }, () => pool[0]) : pool[0], tg = pool.includes(c) ? c : pool[0];
+      sel = tg; eff.selected = tg; continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3175,6 +3180,7 @@ add(/^until the end of the phase, each time a model in your unit makes an attack
 add(/^if your unit has the cryptek keyword, you can re-roll the wound roll as well\.$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (g, a) => !!a && U.unitKeywords(a).has('CRYPTEK') } }]);
 add(/^until the end of your opponent['’]s next command phase, subtract 1 from battle-shock and leadership tests taken for all enemy units\.$/i, () => [{ k: 'game.bsEnemyMinus', n: 1 }]);   // Terrifying Screams (BA): duración 'endOppCommand'
 add(/^until the end of the phase, each time a model in your unit makes an attack that targets a unit within contagion range of one or more units from your army, a critical hit is scored on an unmodified hit roll of 5\+, instead of only a 6\.$/i, () => [{ k: 'atk.crit', what: 'hit', n: 5, scope: 'all', cond: { fn: (g, a, m, t) => { const cf = g.contagionFns && g.contagionFns[a.owner]; if (!cf || !t) return false; return g.units.some(f => f.owner === a.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('DEATH GUARD') && g.unitDist(f, t) <= cf({ unit: f }) + 1e-9); } } }]);   // Chinks In The Armour (BA)
+add(/^select one enemy unit that had one or more models destroyed as a result of those attacks\.$/i, () => [{ k: 'gd.bs' }]);   // Grotesque Demise (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

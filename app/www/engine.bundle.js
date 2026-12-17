@@ -29757,6 +29757,17 @@ ${rows.join("\n")}`, player);
             for (const h of near) await game.openHatch(h, p, u);
             continue;
           }
+          if (op.k === "gd.bs") {
+            const key = game.turn + ":" + game.phase, pool = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && e.models.some((m) => m.destroyed && m.killedAt === key && m.killedByAtk && m.killedByAtk.attackerUnit === u));
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: ${u.name} no ha destruido modelos enemigos con esos ataques.`, p);
+              continue;
+            }
+            const c = pool.length > 1 ? await game.ask("selectEnemyUnit", p, { units: pool, options: pool, reason: eff.stratagem }, () => pool[0]) : pool[0], tg = pool.includes(c) ? c : pool[0];
+            sel = tg;
+            eff.selected = tg;
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32263,6 +32274,7 @@ ${rows.join("\n")}`, player);
         if (!cf || !t) return false;
         return g.units.some((f) => f.owner === a.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("DEATH GUARD") && g.unitDist(f, t) <= cf({ unit: f }) + 1e-9);
       } } }]);
+      add(/^select one enemy unit that had one or more models destroyed as a result of those attacks\.$/i, () => [{ k: "gd.bs" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64490,6 +64502,7 @@ Change first paragraph to:
         if (/just after you \[?complete a contract/i.test(t)) return ["command.contractCompleted"];
         if (/^\s*start of your \[?movement\]? or \[?charge phase/i.test(t)) return ["movement.start", "charge.start"];
         if (/your \[?command phase\]?, when a friendly .*unit uses an? \[?bondsman\]? ability/i.test(t)) return ["command.bondsmanUsed"];
+        if (/^your \[?shooting phase\]? or the \[?fight phase\]?, just after an? \[?death guard\]? unit from your army .* has shot or fought/i.test(t)) return ["shooting.ownAfterShot", "fight.ownAfterFought"];
         if (/shooting phase\]?, just after an? [^,]*? model from your army has shot/i.test(t)) return ["shooting.ownAfterShot"];
         if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ["charge.ownDeclared"];
         if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ["model.destroyed"];
@@ -64716,6 +64729,10 @@ Change first paragraph to:
                 if (NMo === "LOOT ON THE MOVE") {
                   const cu = ctx.unit;
                   return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("ORKS") ? [cu] : [];
+                }
+                if (NMo === "GROTESQUE DEMISE") {
+                  const cu = ctx.unit, kw = cu && U.unitKeywords(cu);
+                  return cu && cu.owner === player && U.alive(cu).length && kw.has("DEATH GUARD") && !kw.has("CULTISTS") && !kw.has("POXWALKERS") ? [cu] : [];
                 }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;

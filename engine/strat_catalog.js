@@ -21,6 +21,7 @@ function windowsOf(when, target) {
   if (/just after you \[?complete a contract/i.test(t)) return ['command.contractCompleted'];   // Enemies Without Number
   if (/^\s*start of your \[?movement\]? or \[?charge phase/i.test(t)) return ['movement.start', 'charge.start'];   // Preternatural Agility
   if (/your \[?command phase\]?, when a friendly .*unit uses an? \[?bondsman\]? ability/i.test(t)) return ['command.bondsmanUsed'];   // Helm Conditioning
+  if (/^your \[?shooting phase\]? or the \[?fight phase\]?, just after an? \[?death guard\]? unit from your army .* has shot or fought/i.test(t)) return ['shooting.ownAfterShot', 'fight.ownAfterFought'];   // Grotesque Demise
   if (/shooting phase\]?, just after an? [^,]*? model from your army has shot/i.test(t)) return ['shooting.ownAfterShot'];   // Exemplar's Wisdom
   if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ['charge.ownDeclared'];   // Precision Onslaught
   if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ['model.destroyed'];   // Flyin' Headbutt
@@ -153,6 +154,7 @@ function toDef(c, factionKw) {
           if (NMo === 'SAVAGE FRENZY' || NMo === 'TETHER-TENDRILS' || NMo === 'INESCAPABLE JUDGEMENT' || NMo === 'COWARDS\'S BANE' || NMo === 'COWARDS\' BANE') { const mv = ctx.mover; if (!mv || mv.owner === player) return []; const need = { 'SAVAGE FRENZY': [['ARCO-FLAGELLANTS', 'REPENTIA SQUAD']], 'TETHER-TENDRILS': [['TECH-PRIEST', 'ELECTRO-PRIESTS']], 'INESCAPABLE JUDGEMENT': [['ADEPTUS ARBITES']], 'COWARDS\' BANE': [['WORLD EATERS']] }[NMo]; if (!need) return [];
             return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && need[0].some(k => U.unitKeywords(x).has(k)) && !(NMo === 'COWARDS\' BANE' && U.unitKeywords(x).has('JAKHAL')) && game.engagedWith(x).includes(mv)); }
           if (NMo === 'LOOT ON THE MOVE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('ORKS') ? [cu] : []; }
+          if (NMo === 'GROTESQUE DEMISE') { const cu = ctx.unit, kw = cu && U.unitKeywords(cu); return cu && cu.owner === player && U.alive(cu).length && kw.has('DEATH GUARD') && !kw.has('CULTISTS') && !kw.has('POXWALKERS') ? [cu] : []; }
           if (NMo === 'BRUTE FORCE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('KROOTOX RIDERS') ? [cu] : []; }
           if (NMo === 'RESPONSIVE VOLLEY') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && (U.unitKeywords(cu).has('FIRE WARRIOR') || U.unitKeywords(cu).has('PATHFINDER TEAM')) ? [cu] : []; }
           if (NMo === 'WARP-TWISTED TERRORS') { const mu = ctx.unit; return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has('WARP TALONS') ? [mu] : []; }

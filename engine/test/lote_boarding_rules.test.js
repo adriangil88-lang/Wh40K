@@ -282,3 +282,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^CHINKS IN THE ARMOUR$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'atk.crit' && o.n === 5)) throw new Error('Chinks In The Armour sin parsear'); n++; }
   if (n !== 1) throw new Error('Chinks In The Armour no encontrada');
   console.log('lote 63 ok'); }
+// lote 64: Grotesque Demise (ventana tras disparar/luchar + test de battle-shock a la unidad enemiga con bajas)
+{ const BD = require('../boarding_det'), E = require('../effects'), C = require('../strat_catalog'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^GROTESQUE DEMISE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'gd.bs') || !r.ops.some(o => o.k === 'sel.battleshock')) throw new Error('Grotesque Demise sin parsear'); const w = C.windowsOf(s.when, s.target); if (!w.includes('shooting.ownAfterShot') || !w.includes('fight.ownAfterFought')) throw new Error('ventanas erróneas: ' + w); n++; }
+  if (n !== 1) throw new Error('Grotesque Demise no encontrada');
+  console.log('lote 64 ok'); }
