@@ -292,3 +292,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^TALON-TIP SWARM$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'move') || !r.ops.some(o => o.k === 'tt.secure')) throw new Error('Talon-Tip Swarm sin parsear'); if (!C.windowsOf(s.when, s.target).includes('unit.ownKill')) throw new Error('ventana errónea'); n++; }
   if (n !== 1) throw new Error('Talon-Tip Swarm no encontrada');
   console.log('lote 65 ok'); }
+// lote 66: Enhanced Efficiency (operar un Hatchway al inicio o al final de un movimiento Normal/Avance)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^ENHANCED EFFICIENCY$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ee.arm')) throw new Error('Enhanced Efficiency sin parsear'); n++; }
+  if (n !== 1) throw new Error('Enhanced Efficiency no encontrada');
+  console.log('lote 66 ok'); }

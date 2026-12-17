@@ -2028,6 +2028,18 @@ async function applyAsync(game, eff) {
       const sc = game.scenario, T2 = require('./terrain'); if (!U.alive(u).length) continue; if (game.updateObjectives) game.updateObjectives();
       const obs = ((sc && sc.objectives) || []).filter(o => U.alive(u).some(m => T2.inRange(m, o, sc)) && !game.units.some(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).some(m => T2.inRange(m, o, sc))));
       for (const ob of obs) { ob.secured = p; await game.notify(`${eff.stratagem}: ${ob.name || ob.id || 'el marcador'} queda Secured por tu ejército.`, p); } continue; }
+    if (op.k === 'ee.arm') {   // Enhanced Efficiency: al ser seleccionada para un movimiento Normal o de Avance, puede intentar operar un Hatchway a ≤1" al inicio o al final de ese movimiento (una vez por turno)
+      let on = true, pendEnd = false; const sc = game.scenario;
+      const attempt = async () => {
+        const used = (game._hatchUsed ||= {}), key = game.round + ':' + game.turn; if (used._k !== key) { for (const k of Object.keys(used)) delete used[k]; used._k = key; }
+        if (used[u.id] || !U.alive(u).length || game.engaged(u)) { await game.notify(`${eff.stratagem}: ${u.name} no puede intentar operar un Hatchway (ya lo ha intentado este turno o está en Engagement Range).`, p); return; }
+        const hs2 = ((sc && sc.hatchways) || []).filter(h => !(game.baHatchError && game.baHatchError(h, u, p)) && U.alive(u).some(m => require('./boarding').dist(m, h) <= 1 + 1e-9)); if (!hs2.length) { await game.notify(`${eff.stratagem}: no hay Hatchways a ≤1" de ${u.name}.`, p); return; }
+        let h = hs2[0]; if (hs2.length > 1) { const names = hs2.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await game.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem }, () => names[0]); h = hs2[Math.max(0, names.indexOf(c))]; }
+        used[u.id] = 1; await game.operateHatchway(u, p, h); };
+      game.on('unitSelectedToMove', async (g, mu, type, mp) => { if (!on || mu !== u || !['normal', 'advance'].includes(type)) return; const c = await g.ask('selectAbilityMode', p, { options: ['No intentar', 'Intentar operar un Hatchway al inicio del movimiento', 'Intentar operar un Hatchway al final del movimiento'], reason: eff.stratagem }, () => 'No intentar');
+        if (String(c).includes('inicio')) await attempt(); else if (String(c).includes('final')) pendEnd = true; });
+      (game.baAfterMoveFns ||= []).push(async (g, mu, mp, type) => { if (on && pendEnd && mu === u) { pendEnd = false; await attempt(); } });
+      eff.undo.push(() => { on = false; }); await game.notify(`${eff.stratagem}: ${u.name} podrá intentar operar un Hatchway al inicio o al final de cada movimiento Normal o de Avance de esta fase.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3186,6 +3198,8 @@ add(/^until the end of your opponent['’]s next command phase, subtract 1 from 
 add(/^until the end of the phase, each time a model in your unit makes an attack that targets a unit within contagion range of one or more units from your army, a critical hit is scored on an unmodified hit roll of 5\+, instead of only a 6\.$/i, () => [{ k: 'atk.crit', what: 'hit', n: 5, scope: 'all', cond: { fn: (g, a, m, t) => { const cf = g.contagionFns && g.contagionFns[a.owner]; if (!cf || !t) return false; return g.units.some(f => f.owner === a.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('DEATH GUARD') && g.unitDist(f, t) <= cf({ unit: f }) + 1e-9); } } }]);   // Chinks In The Armour (BA)
 add(/^select one enemy unit that had one or more models destroyed as a result of those attacks\.$/i, () => [{ k: 'gd.bs' }]);   // Grotesque Demise (BA)
 add(/^after that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is secured by your army\.$/i, () => [{ k: 'tt.secure' }]);   // Talon-Tip Swarm (BA)
+add(/^until the end of the phase, each time your unit is selected to make a normal or advance move, it can attempt to operate one hatchway it is within 1["”″] of either at the start or end of that move\.$/i, () => [{ k: 'ee.arm' }]);   // Enhanced Efficiency (BA)
+add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, () => []);
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

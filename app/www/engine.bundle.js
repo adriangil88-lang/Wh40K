@@ -29779,6 +29779,50 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "ee.arm") {
+            let on = true, pendEnd = false;
+            const sc2 = game.scenario;
+            const attempt = async () => {
+              const used = game._hatchUsed ||= {}, key = game.round + ":" + game.turn;
+              if (used._k !== key) {
+                for (const k of Object.keys(used)) delete used[k];
+                used._k = key;
+              }
+              if (used[u.id] || !U.alive(u).length || game.engaged(u)) {
+                await game.notify(`${eff.stratagem}: ${u.name} no puede intentar operar un Hatchway (ya lo ha intentado este turno o est\xE1 en Engagement Range).`, p);
+                return;
+              }
+              const hs2 = (sc2 && sc2.hatchways || []).filter((h2) => !(game.baHatchError && game.baHatchError(h2, u, p)) && U.alive(u).some((m) => require_boarding().dist(m, h2) <= 1 + 1e-9));
+              if (!hs2.length) {
+                await game.notify(`${eff.stratagem}: no hay Hatchways a \u22641" de ${u.name}.`, p);
+                return;
+              }
+              let h = hs2[0];
+              if (hs2.length > 1) {
+                const names = hs2.map((x, i) => "Hatchway " + (x.id ?? i)), c = await game.ask("selectAbilityMode", p, { options: names, reason: eff.stratagem }, () => names[0]);
+                h = hs2[Math.max(0, names.indexOf(c))];
+              }
+              used[u.id] = 1;
+              await game.operateHatchway(u, p, h);
+            };
+            game.on("unitSelectedToMove", async (g, mu, type, mp) => {
+              if (!on || mu !== u || !["normal", "advance"].includes(type)) return;
+              const c = await g.ask("selectAbilityMode", p, { options: ["No intentar", "Intentar operar un Hatchway al inicio del movimiento", "Intentar operar un Hatchway al final del movimiento"], reason: eff.stratagem }, () => "No intentar");
+              if (String(c).includes("inicio")) await attempt();
+              else if (String(c).includes("final")) pendEnd = true;
+            });
+            (game.baAfterMoveFns ||= []).push(async (g, mu, mp, type) => {
+              if (on && pendEnd && mu === u) {
+                pendEnd = false;
+                await attempt();
+              }
+            });
+            eff.undo.push(() => {
+              on = false;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} podr\xE1 intentar operar un Hatchway al inicio o al final de cada movimiento Normal o de Avance de esta fase.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32287,6 +32331,8 @@ ${rows.join("\n")}`, player);
       } } }]);
       add(/^select one enemy unit that had one or more models destroyed as a result of those attacks\.$/i, () => [{ k: "gd.bs" }]);
       add(/^after that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is secured by your army\.$/i, () => [{ k: "tt.secure" }]);
+      add(/^until the end of the phase, each time your unit is selected to make a normal or advance move, it can attempt to operate one hatchway it is within 1["”″] of either at the start or end of that move\.$/i, () => [{ k: "ee.arm" }]);
+      add(/^if it does, it cannot attempt to operate a hatchway again this turn\.$/i, () => []);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
