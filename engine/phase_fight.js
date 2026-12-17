@@ -43,13 +43,14 @@ P.resolveCharge = async function (u, p, o = {}) {
   const calcMax = r => { let m = r[0] + r[1]; if (this.baChargeMod) m += this.baChargeMod(u, _baT); for (const f of (this.baChargeModFns || [])) m += f(u, _baT) || 0; if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
     if (o.modifier) m += o.modifier;
     if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
+    { const hs = u.flags.baHiveSight; if (hs && hs.tag === this.turn + ':' + this.phase && (_baT || []).includes(hs.enemy)) m += 1; }   // Hive Sight: +1 si el enemigo elegido es objetivo de la carga
     if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u); if (skies && !U.unitHas(u, 'HOVER')) m = Math.max(0, m - 2); return m; };
   let max = calcMax(roll), rerolled = freeRR || !!want;   // bonificadores dinámicos (From All Sides)                                       // efectos activos (-N a las tiradas de carga)
   await this.notify(`${u.name} declara una carga: tirada ${roll.join('+')} = ${max}".`, p);
   // 11.04 BEFORE MOVING: seleccionar objetivos de carga
   const radius = o.targetRange ?? 12;
   o.onlyTargets && (o._only = new Set(o.onlyTargets));
-  const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || (u.flags.baQuarrySet && u.flags.baQuarrySet.has(e)) || (u.flags.baHuntFn && u.flags.baHuntFn(e)) || U.alive(u).some(m => U.alive(e).some(t2 => require('./terrain').visible(m, t2, this.env()))));   // Boarding Actions: solo se puede cargar a una unidad visible
+  const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || (u.flags.baHiveSight && u.flags.baHiveSight.enemy === e && u.flags.baHiveSight.tag === this.turn + ':' + this.phase) || (u.flags.baQuarrySet && u.flags.baQuarrySet.has(e)) || (u.flags.baHuntFn && u.flags.baHuntFn(e)) || U.alive(u).some(m => U.alive(e).some(t2 => require('./terrain').visible(m, t2, this.env()))));   // Boarding Actions: solo se puede cargar a una unidad visible
   const poss = this.enemies(p).filter(e => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, 'charge'));
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
@@ -69,6 +70,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   }   // Photon Grenades: «just after an enemy unit has selected its charge target»
   if (!rerolled && targets.some(t => t.flags && t.flags.chargeRR && t.flags.chargeRR.owner === p && t.flags.chargeRR.turn === this.turn && U.unitKeywords(u).has(t.flags.chargeRR.kw))) {   // Suppress And Overwhelm
     const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; max = calcMax(roll); rerolled = true; await this.notify(`${u.name} repite la tirada de carga (Suppress And Overwhelm): ${roll.join('+')} = ${max}".`, p); } }
+  { const hs = u.flags.baHiveSight; if (hs && hs.tag === this.turn + ':' + this.phase && targets.includes(hs.enemy)) { max = calcMax(roll); await this.notify(`Hive Sight: ${hs.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p); } }   // Hive Sight (BA)
   // Divine Imperative (GSC Final Day, texto oficial): «each time your unit declares a charge, if that enemy unit is one of the targets of that charge, add 1 to Charge rolls made for your unit and you can re-roll the Charge roll». Primero se tira y se eligen objetivos (orden del motor); si la unidad elegida es objetivo, +1 y repetición opcional (una tirada no se repite más de una vez).
   { const di = u.flags.divImp; if (di && di.tag === this.turn + ':' + this.phase && targets.includes(di.enemy)) {
       u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; max = calcMax(roll); await this.notify(`Divine Imperative: ${di.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p);

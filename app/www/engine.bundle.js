@@ -55272,6 +55272,8 @@ Change first paragraph to:
       add(/^until the end of the battle, your unit is slick with gore\.?$/i, () => [{ k: "ba.slick" }]);
       add(/^in the battle-shock step of your opponent['’]s command phase, if an enemy unit that is below its starting strength is within 6["”] of and visible to a unit from your army that is slick with gore, that enemy unit must take a battle-shock test\.?$/i, () => []);
       add(/^this cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);
+      add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{ k: "hiveSight" }]);
+      add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -61653,6 +61655,25 @@ Change first paragraph to:
                 await game.flushDestroyed();
               }
             }
+          }
+          if (op.k === "hiveSight") {
+            const T2 = require_terrain(), env = game.env ? game.env() : null;
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && U.alive(u).some((m) => U.alive(x).some((o) => T2.visible(m, o, env))));
+            const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS") && !game.tf(x).declaredCharge);
+            if (!foes.length || !pool.length) {
+              await game.notify("Hive Sight: no hay enemigo visible para la unidad SYNAPSE o unidad TYRANIDS elegible; sin efecto.", p);
+              continue;
+            }
+            const c = foes.length > 1 ? await game.ask("selectEnemyUnit", p, { units: foes, reason: "Hive Sight" }, () => foes[0]) : foes[0];
+            const e = foes.includes(c) ? c : foes[0];
+            const c2 = pool.length > 1 ? await game.ask("selectFriendlyUnit", p, { units: pool, reason: "Hive Sight (otra unidad)" }, () => pool[0]) : pool[0];
+            const o2 = pool.includes(c2) ? c2 : pool[0];
+            o2.flags.baHiveSight = { enemy: e, tag: game.turn + ":" + game.phase };
+            eff.undo.push(() => {
+              delete o2.flags.baHiveSight;
+            });
+            await game.notify(`Hive Sight: ${o2.name} puede incluir a ${e.name} como objetivo de su carga aunque no lo vea, con +1 a la tirada de carga (hasta el final de la fase).`, p);
+            continue;
           }
           if (op.k === "divineImperative") {
             const foes = game.units.filter((y) => y.owner !== p && y.location === "battlefield" && U.alive(y).length && game.units.some((t) => t.owner === p && t.location === "battlefield" && U.alive(t).length && U.unitKeywords(t).has("TYRANIDS") && game.engagedWith(t).includes(y)));
@@ -68888,6 +68909,10 @@ Change first paragraph to:
           if (o.cap6) m = Math.min(6, m);
           if (o.modifier) m += o.modifier;
           if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
+          {
+            const hs = u.flags.baHiveSight;
+            if (hs && hs.tag === this.turn + ":" + this.phase && (_baT || []).includes(hs.enemy)) m += 1;
+          }
           if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u);
           if (skies && !U.unitHas(u, "HOVER")) m = Math.max(0, m - 2);
           return m;
@@ -68896,7 +68921,7 @@ Change first paragraph to:
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
-        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || u.flags.baQuarrySet && u.flags.baQuarrySet.has(e) || u.flags.baHuntFn && u.flags.baHuntFn(e) || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
+        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || u.flags.baHiveSight && u.flags.baHiveSight.enemy === e && u.flags.baHiveSight.tag === this.turn + ":" + this.phase || u.flags.baQuarrySet && u.flags.baQuarrySet.has(e) || u.flags.baHuntFn && u.flags.baHuntFn(e) || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
         const poss = this.enemies(p).filter((e) => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
         if (!poss.length) {
           await this.notify("Carga fallida: sin objetivos posibles.", p);
@@ -68941,6 +68966,13 @@ Change first paragraph to:
             max = calcMax(roll);
             rerolled = true;
             await this.notify(`${u.name} repite la tirada de carga (Suppress And Overwhelm): ${roll.join("+")} = ${max}".`, p);
+          }
+        }
+        {
+          const hs = u.flags.baHiveSight;
+          if (hs && hs.tag === this.turn + ":" + this.phase && targets.includes(hs.enemy)) {
+            max = calcMax(roll);
+            await this.notify(`Hive Sight: ${hs.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p);
           }
         }
         {

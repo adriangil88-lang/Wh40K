@@ -274,6 +274,8 @@ add(/^this enhancement cannot cause a unit to take two battle-shock tests in the
 add(/^until the end of the battle, your unit is slick with gore\.?$/i, () => [{ k: 'ba.slick' }]);   // Slick with Gore (BA)
 add(/^in the battle-shock step of your opponent['’]s command phase, if an enemy unit that is below its starting strength is within 6["”] of and visible to a unit from your army that is slick with gore, that enemy unit must take a battle-shock test\.?$/i, () => []);   // lo resuelve ba.slick (hook bsExtraFns)
 add(/^this cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);   // lo resuelve game.js (bsFXTurn)
+add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{ k: 'hiveSight' }]);   // Hive Sight (BA)
+add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);   // lo resuelve hiveSight + phase_fight (u.flags.baHiveSight)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2677,6 +2679,15 @@ async function applyAsync(game, eff) {
       if (tgt && U.alive(tgt).length) { const r = game.dice.d6(); const row = op.rows.find(x => r >= x.lo && r <= x.hi); const up = eff.ops.find(o2 => o2.k === 'rollTable.up'); const mm = eff.ctx && eff.ctx.model; const dice = row && up && mm && up.kws.some(k => U.modelKw(mm).includes(k) || U.unitKeywords(mm.unit || {}).has(k)) ? up.dice : (row && row.dice); const n = row ? game.dice.expr(dice) : 0;
         await game.notify(`${u.name}: tirada ${r} → ${n} heridas mortales a ${tgt.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), tgt, n, eff.ops.some(o2 => o2.k === 'psyMW')); await game.flushDestroyed(); } }
     }
+    if (op.k === 'hiveSight') {   // Hive Sight: enemigo visible para la unidad SYNAPSE (objetivo); otra unidad TYRANIDS que no ha declarado carga puede incluirlo como objetivo aunque no lo vea y +1 a la tirada de carga
+      const T = require('./terrain'), env = game.env ? game.env() : null;
+      const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && U.alive(u).some(m => U.alive(x).some(o => T.visible(m, o, env))));
+      const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('TYRANIDS') && !game.tf(x).declaredCharge);
+      if (!foes.length || !pool.length) { await game.notify('Hive Sight: no hay enemigo visible para la unidad SYNAPSE o unidad TYRANIDS elegible; sin efecto.', p); continue; }
+      const c = foes.length > 1 ? await game.ask('selectEnemyUnit', p, { units: foes, reason: 'Hive Sight' }, () => foes[0]) : foes[0]; const e = foes.includes(c) ? c : foes[0];
+      const c2 = pool.length > 1 ? await game.ask('selectFriendlyUnit', p, { units: pool, reason: 'Hive Sight (otra unidad)' }, () => pool[0]) : pool[0]; const o2 = pool.includes(c2) ? c2 : pool[0];
+      o2.flags.baHiveSight = { enemy: e, tag: game.turn + ':' + game.phase }; eff.undo.push(() => { delete o2.flags.baHiveSight; });
+      await game.notify(`Hive Sight: ${o2.name} puede incluir a ${e.name} como objetivo de su carga aunque no lo vea, con +1 a la tirada de carga (hasta el final de la fase).`, p); continue; }
     if (op.k === 'divineImperative') {   // Divine Imperative: se elige ahora una unidad enemiga en Engagement Range de una unidad TYRANIDS propia; la carga contra ella da +1 y repetición
       const foes = game.units.filter(y => y.owner !== p && y.location === 'battlefield' && U.alive(y).length && game.units.some(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && U.unitKeywords(t).has('TYRANIDS') && game.engagedWith(t).includes(y)));
       if (!foes.length) await game.notify('Divine Imperative: no hay unidades enemigas en Engagement Range de unidades TYRANIDS propias; sin efecto.', p);

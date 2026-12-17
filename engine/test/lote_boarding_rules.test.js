@@ -407,3 +407,5 @@ console.log('lote 116 ok');   // estratagemas Invisible Assailants, Shocking Ons
 console.log('lote 117 ok');   // estratagema Fell Sacrifice
 { const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'SLICK WITH GORE') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'ba.slick')) throw new Error('Slick with Gore sin parsear'); } if (!f) throw new Error('no existe Slick with Gore'); }
 console.log('lote 118 ok');   // estratagema Slick with Gore
+{ const E = require('../effects'), BDx = require('../boarding_det'), SC = require('../strat_catalog'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'HIVE SIGHT') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'hiveSight')) throw new Error('Hive Sight sin parsear'); if (!SC.windowsOf(s.when).length) throw new Error('Hive Sight sin ventana'); } if (!f) throw new Error('no existe Hive Sight'); }
+console.log('lote 119 ok');   // estratagema Hive Sight
