@@ -60873,6 +60873,45 @@ Change first paragraph to:
       };
       ENH_BESP.push([/^harmonic discordator$/i, baForceBS(3), norm("Machine Cult")]);
       ENH_BESP.push([/^blood-drenched champion$/i, baForceBS("engagement"), norm("Ship-killer Cult")]);
+      ENH_BESP.push([/^disgusting reinvigoration$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        const got = { k: null, n: 0 };
+        g.on("modelDestroyed", async (gg, m) => {
+          const a = m.killedByAtk;
+          if (!a || !a.melee || a.attackerModel !== bm || bm.destroyed || m.unit.owner === p) return;
+          const k = gg.turn + ":" + gg.phase;
+          if (got.k !== k) {
+            got.k = k;
+            got.n = 0;
+          }
+          const r = gg.dice.d6();
+          await gg.notify(`${en.name}: ${bm.name || u.name} destruye un modelo en mel\xE9; tirada ${r} \u2192 ${r >= 5 ? got.n < 2 && bm.wounds < bm.prof.W ? "recupera 1 herida" : "sin herida que recuperar (m\xE1x. 2 por fase)" : "sin efecto"}.`, p);
+          if (r >= 5 && got.n < 2 && bm.wounds < bm.prof.W) {
+            bm.wounds += 1;
+            got.n++;
+          }
+        });
+        return null;
+      }, norm("Arch-Contaminators")]);
+      ENH_BESP.push([/^fountaining filth$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let done = false;
+        g.on("modelDestroyed", async (gg, m) => {
+          if (done || m !== bm) return;
+          done = true;
+          const foes = gg.engagedWith(u).filter((e2) => e2.owner !== p && U.alive(e2).length);
+          if (!foes.length) return;
+          const c = foes.length === 1 ? foes[0] : await gg.ask("selectEnemyUnit", p, { options: foes, units: foes, reason: en.name + ": unidad enemiga en Engagement Range" }, () => foes[0]);
+          const e = foes.includes(c) ? c : foes[0];
+          const r = gg.dice.d6(), mw = r === 6 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0;
+          await gg.notify(`${en.name}: tirada ${r} \u2192 ${e.name} sufre ${mw} herida(s) mortal(es).`, p);
+          if (mw) {
+            await require_attack().mortalWoundsA(gg.ctx(), e, mw);
+            await gg.flushDestroyed();
+          }
+        });
+        return null;
+      }, norm("Vectors of Decay")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

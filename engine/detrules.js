@@ -2559,6 +2559,19 @@ const baForceBS = (reach) => async (g, u, en, bm) => {   // «In the Battle-shoc
   return null; };
 ENH_BESP.push([/^harmonic discordator$/i, baForceBS(3), norm('Machine Cult')]);
 ENH_BESP.push([/^blood-drenched champion$/i, baForceBS('engagement'), norm('Ship-killer Cult')]);
+ENH_BESP.push([/^disgusting reinvigoration$/i, async (g, u, en, bm) => {   // «Each time the bearer destroys an enemy model with a melee attack, roll one D6: on a 5+, the bearer regains one lost wound (max two lost wounds per phase)»
+  const p = u.owner; const got = { k: null, n: 0 };
+  g.on('modelDestroyed', async (gg, m) => { const a = m.killedByAtk; if (!a || !a.melee || a.attackerModel !== bm || bm.destroyed || m.unit.owner === p) return;
+    const k = gg.turn + ':' + gg.phase; if (got.k !== k) { got.k = k; got.n = 0; } const r = gg.dice.d6();
+    await gg.notify(`${en.name}: ${bm.name || u.name} destruye un modelo en melé; tirada ${r} → ${r >= 5 ? (got.n < 2 && bm.wounds < bm.prof.W ? 'recupera 1 herida' : 'sin herida que recuperar (máx. 2 por fase)') : 'sin efecto'}.`, p);
+    if (r >= 5 && got.n < 2 && bm.wounds < bm.prof.W) { bm.wounds += 1; got.n++; } });
+  return null; }, norm('Arch-Contaminators')]);
+ENH_BESP.push([/^fountaining filth$/i, async (g, u, en, bm) => {   // «When the bearer is destroyed, select one enemy unit within Engagement Range of the bearer and roll one D6: 2-3 → 1 MW; 4-5 → 2 MW; 6 → 3 MW»
+  const p = u.owner; let done = false;
+  g.on('modelDestroyed', async (gg, m) => { if (done || m !== bm) return; done = true; const foes = gg.engagedWith(u).filter(e => e.owner !== p && U.alive(e).length); if (!foes.length) return;
+    const c = foes.length === 1 ? foes[0] : await gg.ask('selectEnemyUnit', p, { options: foes, units: foes, reason: en.name + ': unidad enemiga en Engagement Range' }, () => foes[0]); const e = foes.includes(c) ? c : foes[0];
+    const r = gg.dice.d6(), mw = r === 6 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0; await gg.notify(`${en.name}: tirada ${r} → ${e.name} sufre ${mw} herida(s) mortal(es).`, p); if (mw) { await require('./attack').mortalWoundsA(gg.ctx(), e, mw); await gg.flushDestroyed(); } });
+  return null; }, norm('Vectors of Decay')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
