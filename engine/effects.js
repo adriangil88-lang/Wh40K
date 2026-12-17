@@ -285,6 +285,8 @@ add(/^that objective marker is secured by your army\.?$/i, () => []);   // lo re
 add(/^select one objective marker secured by your opponent['’]s army that is within 6["”″] of and visible to your model, then roll one d6: on a 2\+, that objective marker is no longer considered secured by your opponent['’]s army\.?$/i, () => [{ k: 'obj.unsecure', dist: 6, need: 2 }]);   // Empyric Desecration (BA)
 add(/^roll one d6: on a 5\+, until the end of your next turn, that objective marker remains secured by your army and you are considered to control it, regardless of how many enemy models are within range of it\.?$/i, () => [{ k: 'obj.hold', roll: 5 }]);   // Infestation (BA)
 add(/^until the end of your next turn, while you have one or more drukhari units within range of that objective marker \(excluding battle-shocked units\), that objective marker remains secured by your army and cannot be seized by enemy units\.?$/i, () => [{ k: 'obj.hold', kw: 'DRUKHARI' }]);   // Horrifying Form (BA)
+add(/^until the end of the phase, each time your unit takes a leadership test for the dark pacts ability, subtract 1 from the result and, if passed, select one objective marker within 6["”″] of your unit\.?$/i, () => [{ k: 'dp.malign' }]);   // Malign Will (BA)
+add(/^if there are no enemy units within range of that objective marker \(excluding battle-shocked units[\])]*\)?, that objective marker is secured by your army\.?$/i, () => []);   // lo resuelve dp.malign
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2161,6 +2163,16 @@ async function applyAsync(game, eff) {
       const exp = game.active === p ? game.turn + 2 : game.turn + 1, T = require('./terrain'), G0 = require('./geom');
       ob.secureHold = { owner: p, valid: o2 => game.turn <= exp && (!op.kw || game.units.some(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && !x.battleShocked && U.unitKeywords(x).has(op.kw) && U.alive(x).some(m => T.inRange(m, o2, game.scenario)))) };
       await game.notify(`${eff.stratagem}: el objetivo sigue Secured por tu ejército hasta el final de tu próximo turno.`, p); continue; }
+    if (op.k === 'dp.malign') {   // Malign Will: Dark Pacts −1 al resultado; si se supera, objetivo a ≤6" sin enemigos (no Battle-shocked) al alcance queda Secured
+      u.flags.baMalign = game.turn + ':' + game.phase; eff.undo.push(() => { delete u.flags.baMalign; });
+      if (!game._baMalignReg) { game._baMalignReg = true;
+        (game.pactInvokeFns ||= []).push(async x => (x.flags.baMalign === game.turn + ':' + game.phase) ? { ldMod: -1 } : null);
+        game.on('darkPactMade', async (g, x) => { if (x.flags.baMalign !== g.turn + ':' + g.phase || !x.flags.pactOk) return; const T = require('./terrain'), G0 = require('./geom'), pp = x.owner;
+          const objs = (g.scenario.objectives || []).filter(o => U.alive(x).some(m => G0.hdist(m, { x: o.x, y: o.y, r: 0 }) <= 6 + 1e-9)); if (!objs.length) { await g.notify('Malign Will: no hay objetivo a ≤6".', pp); return; }
+          const c = objs.length > 1 ? await g.ask('selectObjective', pp, { unit: x, options: objs }, () => objs[0]) : objs[0]; const ob = objs.includes(c) ? c : objs[0];
+          const enemyIn = g.enemies(pp).some(en => en.location === 'battlefield' && !en.battleShocked && U.alive(en).some(m => T.inRange(m, ob, g.scenario)));
+          if (enemyIn) await g.notify('Malign Will: hay unidades enemigas (no Battle-shocked) al alcance del objetivo; no queda Secured.', pp); else { ob.secured = pp; await g.notify(`Malign Will: ${ob.name || 'el objetivo'} queda Secured por tu ejército.`, pp); } }); }
+      await game.notify(`${eff.stratagem}: los tests de Dark Pacts de ${u.name} restan 1 hasta el final de la fase.`, p); continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;
