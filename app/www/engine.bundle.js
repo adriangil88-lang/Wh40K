@@ -26836,6 +26836,24 @@ ${rows.join("\n")}`, player);
                 }
                 await game.notify(`${eff.stratagem}: las \xD3rdenes que afecten a ${u.name} afectan tambi\xE9n a ${b.name}, y viceversa, hasta el final de la fase.`, p);
               },
+              "orders.coord": async (eff, u) => {
+                const s = specOf(u);
+                if (!s) {
+                  await game.notify(`${eff.stratagem}: ${u.name} no puede emitir \xD3rdenes.`, p);
+                  return;
+                }
+                const by0 = (ext().by || {})[String(u.name).toUpperCase()] || {};
+                const opts = (s.spec[2] ? s.spec[2].concat(by0.orders || []) : ALLX()).filter((o2) => OPS[o2]);
+                if (!opts.length) return;
+                const o = opts.length > 1 ? await game.ask("issueOrder", p, { officer: u, options: opts, left: 1 }, () => opts[0]) : opts[0];
+                if (!OPS[o]) return;
+                const tg = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ASTRA MILITARUM"));
+                for (const t of tg) {
+                  clear(t, o);
+                  giveOrder(t, o);
+                }
+                await game.notify(`${eff.stratagem}: la Orden \xAB${o}\xBB se emite a todas las unidades ASTRA MILITARUM (${tg.length}).`, p);
+              },
               "orders.vox": async (eff, u) => {
                 u.flags.voxRelay = true;
                 eff.undo.push(() => {
@@ -55301,6 +55319,8 @@ Change first paragraph to:
       add(/^if that objective marker does not have any enemy models within range of it \(excluding battle-shocked models\), your unit must take a leadership test, subtracting 1 from the result if that objective marker is secured by your opponent['’]s army\.?$/i, () => []);
       add(/^if that test is passed, that objective marker is no longer considered secured by your opponent['’]s army and is secured by your army\.?$/i, () => []);
       add(/^until the end of the turn, each time a model in your unit makes an attack, if that model is on the opposite side of the hatchway from the side it started the turn on, add 1 to the hit roll and add 1 to the wound roll\.?$/i, () => [{ k: "ba.breachClear" }]);
+      add(/^select one order your model can issue\.?$/i, () => [{ k: "orders.coord" }]);
+      add(/^every astra militarum unit from your army is issued that order \(regardless of any keywords those units are normally required to have\)\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -58114,7 +58134,7 @@ Change first paragraph to:
             }
             continue;
           }
-          if (op.k === "orders.ext" || op.k === "orders.link" || op.k === "orders.vox") {
+          if (op.k === "orders.ext" || op.k === "orders.link" || op.k === "orders.vox" || op.k === "orders.coord") {
             if (game.orderApi) await game.orderApi[op.k](eff, u, op);
             else await game.notify(`${eff.stratagem}: tu ej\xE9rcito no emite \xD3rdenes.`, p);
             continue;

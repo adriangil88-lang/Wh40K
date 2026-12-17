@@ -812,6 +812,13 @@ function install(game) {
           const lk = { a: u, b, eff, copies: [] }; (game.orderLinks ||= []).push(lk); eff.undo.push(() => { game.orderLinks = (game.orderLinks || []).filter(l => l !== lk); lk.copies.forEach(expireEff); lk.copies = []; });
           for (const [from, to] of [[u, b], [b, u]]) for (const e of activeOrders(from)) { const o = / – (.*)$/.exec(e.stratagem || '')[1]; if (OPS[o] && !activeOrders(to).some(x => x.stratagem === e.stratagem)) { clear(to, o); giveOrder(to, o, 'Order – ', true); const ne = activeOrders(to).slice(-1)[0]; if (ne) lk.copies.push(ne); } }
           await game.notify(`${eff.stratagem}: las Órdenes que afecten a ${u.name} afectan también a ${b.name}, y viceversa, hasta el final de la fase.`, p); },
+        'orders.coord': async (eff, u) => {   // Coordinated Strike (BA): una Orden que el OFFICER pueda emitir; se emite a TODAS las unidades ASTRA MILITARUM del ejército (sin exigir las palabras clave habituales)
+          const s = specOf(u); if (!s) { await game.notify(`${eff.stratagem}: ${u.name} no puede emitir Órdenes.`, p); return; }
+          const by0 = (ext().by || {})[String(u.name).toUpperCase()] || {}; const opts = (s.spec[2] ? s.spec[2].concat(by0.orders || []) : ALLX()).filter(o => OPS[o]); if (!opts.length) return;
+          const o = opts.length > 1 ? await game.ask('issueOrder', p, { officer: u, options: opts, left: 1 }, () => opts[0]) : opts[0]; if (!OPS[o]) return;
+          const tg = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ASTRA MILITARUM'));
+          for (const t of tg) { clear(t, o); giveOrder(t, o); }
+          await game.notify(`${eff.stratagem}: la Orden «${o}» se emite a todas las unidades ASTRA MILITARUM (${tg.length}).`, p); },
         'orders.vox': async (eff, u) => { u.flags.voxRelay = true; eff.undo.push(() => { u.flags.voxRelay = false; }); await game.notify(`${eff.stratagem}: ${u.name} puede emitir Órdenes aunque esté embarcada, midiendo desde su TRANSPORT; puede darlas a unidades TRANSPORT ASTRA MILITARUM (excluidas TITANIC) sin importar la distancia.`, p); } };
       game.on('startOfCommand', async (g, who) => { if (who !== p) return; await game.trigger('beforeOrders', p); game._cmdOrders = { key: game.round + ':' + game.turn, n: 0 };
         for (const off of game.units.filter(onField)) { const s = specOf(off); if (!s) continue; await issue(off, s, U.alive(s.src)); }
