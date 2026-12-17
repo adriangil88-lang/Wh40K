@@ -251,6 +251,8 @@ add(/^if your unit made an? \[?advance\]? ?\/ ?\[?fall-back move\]? this turn, t
 add(/^when your unit \[?declares a charge\]?, you can use this part of this stratagem\.?$/i, () => [{ k: 'unit.flag', flag: 'tfOffer', val: true }]);
 add(/^if you do:?\s*your unit can re-roll \[?charge rolls?\]?\.?$/i, () => []);
 add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit engaged with a friendly \[?character\]? unit\.?$/i, () => []);
+add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
+add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
 add(/^each time you use this stratagem, you can spend any number of yp\.?$/i, () => [{ k: 'res.spend', name: 'YP', n: 999, upTo: true }]);   // Adaptable Avarice
 add(/^once you have done so, if you have 6 or fewer yp, until the start of your next turn, units from your army have \[?hostile acquisition\]? instead\.?$/i, () => [{ k: 'votann.hostile', max: 6 }]);
@@ -1511,10 +1513,10 @@ function towardWhile(game, u, dist, tgt) {   // «must end that move as close as
       const d0 = Math.min(...U.alive(tgt).map(o => G.hdist(st, o))), d1 = Math.min(...U.alive(tgt).map(o => G.hdist(m, o)));
       if (d1 > Math.max(2, d0 - maxD) + 1 + 1e-9) return 'Cada modelo debe terminar el movimiento lo más cerca posible de la unidad enemiga'; } return null; };
 }
-function objWhile(game, u, dist) {
+function objWhile(game, u, dist, selOb) {
   const al = U.alive(u); if (!al.length) return undefined;
   const cx = al.reduce((s, m) => s + m.x, 0) / al.length, cy = al.reduce((s, m) => s + m.y, 0) / al.length;
-  const objs = ((game.scenario && game.scenario.objectives) || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)); const ob = objs[0]; if (!ob) return undefined;
+  const objs = ((game.scenario && game.scenario.objectives) || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)); const ob = selOb || objs[0]; if (!ob) return undefined;
   return saved => { for (const m of U.alive(u)) { const s0 = saved.get(m.id); if (!s0) continue; const maxD = dist == null ? m.prof.M : dist;
     const d0 = Math.max(0, Math.hypot(s0.x - ob.x, s0.y - ob.y) - m.r), d1 = Math.max(0, Math.hypot(m.x - ob.x, m.y - ob.y) - m.r);
     if (d1 > d0 - Math.min(maxD, d0) + 1 + 1e-9) return 'Cada modelo debe terminar el movimiento lo más cerca posible del objetivo más cercano'; } return null; };
@@ -1608,6 +1610,10 @@ async function applyAsync(game, eff) {
       for (let k = 0; k < 5 && !ok; k++) { const plan = await game.ask('setUpUnit', p, { unit: u, kind: 'edge', ...o2.info }, () => null); if (!plan) break; const r = game.validateSetUp(u, plan, o2); if (r.ok) ok = true; else await game.notify('Colocación no válida: ' + r.errors.join('; '), p); }
       if (!ok) { u.location = prev; U.alive(u).forEach(m => { m.onBattlefield = false; }); await game.notify(`${eff.stratagem}: no se pudo colocar la unidad; sigue en Reservas.`, p); } else { u.location = 'battlefield'; game.tf(u).setUp = true; game.tf(u).ingressDone = true; await game.notify(`${eff.stratagem}: ${u.name} aparece a ${op.dist}" o menos del borde del campo.`, p); }
       continue; }
+    if (op.k === 'obj.pickVisUncontrolled') {   // Opportunistic Thieves: «Select one objective marker you do not control that is visible to your unit»
+      const T9 = require('./terrain'), sc = game.scenario; if (game.updateObjectives) game.updateObjectives(); const env = game.env();
+      const obs = (sc.objectives || []).filter(o => o.controller !== p && U.alive(u).some(m => { try { return T9.visible(m, { x: o.x, y: o.y, r: o.r || 0.79, h: 0.2, z: 0, destroyed: false, unit: null }, env); } catch (er) { return false; } })); eff.selObj = null;
+      if (!obs.length) await game.notify(`${eff.stratagem}: ningún objetivo que no controlas es visible para ${u.name}.`, p); else { const c = obs.length > 1 ? await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; eff.selObj = obs.includes(c) ? c : obs[0]; } continue; }
     if (op.k === 'obj.pickUnit') { const sc = game.scenario; if (game.updateObjectives) game.updateObjectives(); const obs = (sc.objectives || []).filter(o => o.controller === p && U.alive(u).some(m => T.inRange(m, o, sc))); eff.selObj = null;
       if (!obs.length) await game.notify(`${eff.stratagem}: ${u.name} no está al alcance de ningún objetivo que controlas.`, p); else { const c = obs.length > 1 ? await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; eff.selObj = obs.includes(c) ? c : obs[0]; } continue; }
     if (op.k === 'orders.ext' || op.k === 'orders.link' || op.k === 'orders.vox') { if (game.orderApi) await game.orderApi[op.k](eff, u, op); else await game.notify(`${eff.stratagem}: tu ejército no emite Órdenes.`, p); continue; }
@@ -2143,7 +2149,7 @@ async function applyAsync(game, eff) {
       if (op.type === 'surge') await game.surgeMove(u, p, dist2);
       else if (op.type === 'fallback' && dist == null) await game.moveFallback(u, p);
       else if (op.type === 'fallback') await game.runMove(u, p, 'fallback', { maxFor: m => dist, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false });
-      else await game.runMove(u, p, 'normal', { maxFor: m => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some(o2 => o2.k === 'move.toObjective') ? objWhile(game, u, dist) : op.towardSel ? towardWhile(game, u, dist, eff.selected || (eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy))) : undefined, after: () => { if (game.engagedNoAir && game.engagedNoAir(u).length) return 'Tras mover, la unidad debe estar sin enganchar'; if (op.endNear) { const G0 = require('./geom'), fr = game.units.filter(f => f !== u && f.owner === p && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has(op.endNear.kw)); if (!U.alive(u).every(m => fr.some(f => U.alive(f).some(o => G0.hdist(m, o) <= op.endNear.d + 1e-9)))) return `Tras mover, todos los modelos deben estar a ${op.endNear.d}" o menos de una unidad amiga ${op.endNear.kw}`; } return null; } }, {});
+      else await game.runMove(u, p, 'normal', { maxFor: m => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some(o2 => o2.k === 'move.toObjective') ? objWhile(game, u, dist, eff.selObj) : op.towardSel ? towardWhile(game, u, dist, eff.selected || (eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy))) : undefined, after: () => { if (game.engagedNoAir && game.engagedNoAir(u).length) return 'Tras mover, la unidad debe estar sin enganchar'; if (op.endNear) { const G0 = require('./geom'), fr = game.units.filter(f => f !== u && f.owner === p && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has(op.endNear.kw)); if (!U.alive(u).every(m => fr.some(f => U.alive(f).some(o => G0.hdist(m, o) <= op.endNear.d + 1e-9)))) return `Tras mover, todos los modelos deben estar a ${op.endNear.d}" o menos de una unidad amiga ${op.endNear.kw}`; } return null; } }, {});
       game._noEndMoveAbil = null;
       Object.assign(game.tf(u), keep);                                              // "that move does not prevent your unit from being eligible…"
       await game.notify(`${u.name}: movimiento ${op.type} de hasta ${dist == null ? 'su Move' : dist + '"'} resuelto.`, p);

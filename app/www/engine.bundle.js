@@ -25251,6 +25251,8 @@ ${rows.join("\n")}`, player);
       add(/^when your unit \[?declares a charge\]?, you can use this part of this stratagem\.?$/i, () => [{ k: "unit.flag", flag: "tfOffer", val: true }]);
       add(/^if you do:?\s*your unit can re-roll \[?charge rolls?\]?\.?$/i, () => []);
       add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit engaged with a friendly \[?character\]? unit\.?$/i, () => []);
+      add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
+      add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
       add(/^each time you use this stratagem, you can spend any number of yp\.?$/i, () => [{ k: "res.spend", name: "YP", n: 999, upTo: true }]);
       add(/^once you have done so, if you have 6 or fewer yp, until the start of your next turn, units from your army have \[?hostile acquisition\]? instead\.?$/i, () => [{ k: "votann.hostile", max: 6 }]);
@@ -27641,12 +27643,12 @@ ${rows.join("\n")}`, player);
           return null;
         };
       }
-      function objWhile(game, u, dist) {
+      function objWhile(game, u, dist, selOb) {
         const al = U.alive(u);
         if (!al.length) return void 0;
         const cx = al.reduce((s, m) => s + m.x, 0) / al.length, cy = al.reduce((s, m) => s + m.y, 0) / al.length;
         const objs = (game.scenario && game.scenario.objectives || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-        const ob = objs[0];
+        const ob = selOb || objs[0];
         if (!ob) return void 0;
         return (saved) => {
           for (const m of U.alive(u)) {
@@ -28008,6 +28010,25 @@ ${rows.join("\n")}`, player);
               game.tf(u).setUp = true;
               game.tf(u).ingressDone = true;
               await game.notify(`${eff.stratagem}: ${u.name} aparece a ${op.dist}" o menos del borde del campo.`, p);
+            }
+            continue;
+          }
+          if (op.k === "obj.pickVisUncontrolled") {
+            const T9 = require_terrain(), sc2 = game.scenario;
+            if (game.updateObjectives) game.updateObjectives();
+            const env = game.env();
+            const obs = (sc2.objectives || []).filter((o) => o.controller !== p && U.alive(u).some((m) => {
+              try {
+                return T9.visible(m, { x: o.x, y: o.y, r: o.r || 0.79, h: 0.2, z: 0, destroyed: false, unit: null }, env);
+              } catch (er) {
+                return false;
+              }
+            }));
+            eff.selObj = null;
+            if (!obs.length) await game.notify(`${eff.stratagem}: ning\xFAn objetivo que no controlas es visible para ${u.name}.`, p);
+            else {
+              const c = obs.length > 1 ? await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0];
+              eff.selObj = obs.includes(c) ? c : obs[0];
             }
             continue;
           }
@@ -30221,7 +30242,7 @@ ${rows.join("\n")}`, player);
             if (op.type === "surge") await game.surgeMove(u, p, dist2);
             else if (op.type === "fallback" && dist == null) await game.moveFallback(u, p);
             else if (op.type === "fallback") await game.runMove(u, p, "fallback", { maxFor: (m) => dist, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
-            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist) : op.towardSel ? towardWhile(game, u, dist, eff.selected || eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy)) : void 0, after: () => {
+            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist, eff.selObj) : op.towardSel ? towardWhile(game, u, dist, eff.selected || eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy)) : void 0, after: () => {
               if (game.engagedNoAir && game.engagedNoAir(u).length) return "Tras mover, la unidad debe estar sin enganchar";
               if (op.endNear) {
                 const G0 = require_geom(), fr = game.units.filter((f2) => f2 !== u && f2.owner === p && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has(op.endNear.kw));
