@@ -266,3 +266,9 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) { if (s.effect.length > 1000) throw new Error('efecto con texto de más: ' + s.name); const w = want[String(s.name).toUpperCase()]; if (!w) continue; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === w)) throw new Error('mal parseada: ' + s.name); n++; }
   if (n !== 3) throw new Error('faltan estratagemas lote 60: ' + n);
   console.log('lote 60 ok'); }
+// lote 61: Adaptive Purge, Hologyric Simulation
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) { const nm = String(s.name).toUpperCase(); if (nm !== 'ADAPTIVE PURGE' && nm !== 'HOLOGYRIC SIMULATION') continue; const r = E.parseEffect(s.effect);
+    if (r.unparsed.length || !r.ops.some(o => o.k === (nm === 'ADAPTIVE PURGE' ? 'pp.select' : 'atk.rr'))) throw new Error('mal parseada: ' + s.name); n++; }
+  if (n !== 2) throw new Error('faltan estratagemas lote 61: ' + n);
+  console.log('lote 61 ok'); }
