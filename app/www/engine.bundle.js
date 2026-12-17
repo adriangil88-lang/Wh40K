@@ -24693,6 +24693,12 @@ ${rows.join("\n")}`, player);
           }
         });
         game.on("startOfPhase", async (g) => {
+          g._baObjSnap = /* @__PURE__ */ new Map();
+          if (g.scenario && g.scenario.boarding && g.objectivesInRange) {
+            for (const u of g.units) if (U.alive(u).length && u.location === "battlefield") g._baObjSnap.set(u.id, g.objectivesInRange(u).slice());
+          }
+        });
+        game.on("startOfPhase", async (g) => {
           g._unravelSnap = new Set(g.units.filter((u) => u.flags && u.flags.unravelling).map((u) => u.id));
         });
         game.on("unitDestroyed", async (g, dead) => {
@@ -55278,6 +55284,8 @@ Change first paragraph to:
       add(/^your unit can fight as if it were the fight phase, but when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, an unmodified hit roll of 6 is required to score a hit\.?$/i, () => [{ k: "fight.out6" }]);
       add(/^if your unit is not within engagement range of one or more enemy units, until the end of the phase, each time your unit consolidates, models in your unit can end that move as close as possible to the nearest hatchway instead of the nearest visible enemy unit\.?$/i, () => [{ k: "unit.flagPhase", flag: "baMonstMom" }]);
       add(/^your unit can then attempt to operate that hatchway\.?$/i, () => []);
+      add(/^select one objective marker that your unit or the destroyed unit was within range of at the start of the phase\.?$/i, () => [{ k: "obj.secureStartPhase" }]);
+      add(/^that objective marker is secured by your army\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60068,6 +60076,19 @@ Change first paragraph to:
             eff.undo.push(() => {
               delete u.flags[op.flag];
             });
+            continue;
+          }
+          if (op.k === "obj.secureStartPhase") {
+            const snap = game._baObjSnap || /* @__PURE__ */ new Map(), dead = eff.ctx && eff.ctx.dead;
+            const objs = [.../* @__PURE__ */ new Set([...snap.get(u.id) || [], ...dead ? snap.get(dead.id) || [] : []])];
+            if (!objs.length) {
+              await game.notify(`${eff.stratagem}: ni ${u.name} ni la unidad destruida estaban al alcance de un objetivo al inicio de la fase; sin efecto.`, p);
+              continue;
+            }
+            const o = objs.length > 1 ? await game.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]) : objs[0];
+            const ob = objs.includes(o) ? o : objs[0];
+            ob.secured = p;
+            await game.notify(`${eff.stratagem}: ${ob.name || "el objetivo"} queda Secured por tu ej\xE9rcito.`, p);
             continue;
           }
           if (op.k === "sq.arm") {
@@ -65768,6 +65789,7 @@ Change first paragraph to:
         if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/^\s*\[?fight phase\]?, just after an? \[?tyranids\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
         if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
+        if (/^\s*\[?fight phase\]?, just after an? \[?(?:destroyer cult|world eaters)\]?.*unit from your army destroys an enemy unit|^\s*\[?fight phase\]?, just after an enemy unit is destroyed by a \[?destroyer cult\]? unit from your army/i.test(t)) return ["unit.ownKill"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
@@ -65977,6 +65999,10 @@ Change first paragraph to:
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.unitDist(x, e) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(e).some((o) => T4.visible(m, o, env4))));
                 }
                 if (NMo === "CORNERED AND KRUMPED") return ctx && ctx.mover ? game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ORKS") && game.engagedWith(x).includes(ctx.mover)) : [];
+                if (NMo === "BLOOD RITE") {
+                  const cu = ctx.unit;
+                  return cu && game.phase === "fight" && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("WORLD EATERS") && (U.unitKeywords(cu).has("TERMINATOR") || U.unitKeywords(cu).has("EIGHTBOUND") || U.unitKeywords(cu).has("EXALTED EIGHTBOUND")) ? [cu] : [];
+                }
                 if (NMo === "SQUIRMING MASSES") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ENDLESS MULTITUDE") && !x.flags.ingressSquirm);
                 if (NMo === "FOCUSING SHRINE") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("TERMINATOR") && !x.flags.ingressFocus);
                 if (NMo === "SHIP\u2019S WATCH" || NMo === "SHIP'S WATCH") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("VOIDSMEN-AT-ARMS") && !(x.flags && x.flags.overwatchedTurn === game.turn));
