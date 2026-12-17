@@ -165,7 +165,8 @@ P.ingressMove = async function (u, p, opts = {}) {
     return null;
   };
   const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.kw || U.unitHas(u, b.kw)) && (!b.when || b.when()) && (b.models ? b.models() : U.alive(b.unit)).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
-  const each0 = each; const each2 = m => banned(m) || each0(m);
+  const each0 = each; const synSq = m => { if (!u.flags.ingressSquirm) return null; const ok = this.units.some(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && (U.unitKeywords(x).has('SYNAPSE') ? U.alive(x) : U.alive(x).filter(sm => U.modelKw(sm).includes('SYNAPSE'))).some(sm => G.hdist(m, sm) <= 6 + 1e-9)) || (this.synapseExt || []).some(f => { try { return f(u); } catch (e) { return false; } }); return ok ? null : 'Squirming Masses: debe quedar dentro de Synapse Range de tu ejército'; };   // Synapse Range = 6" de un modelo SYNAPSE (armyrules.js synapseRange)
+  const each2 = m => banned(m) || each0(m) || synSq(m);
   const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
   let baMode = null; if (baZ && opts.baForceDeep) baMode = 'deep'; else if (baZ && opts.baForceEZ) baMode = 'ez'; else if (baZ) { const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some(z => !this.boardingZoneOccupied(z));
     baMode = dsOK && freeEZ ? ((await this.ask('boardingIngressMode', p, { unit: u, options: ['ez', 'deep'] }, () => 'ez')) === 'deep' ? 'deep' : 'ez') : (dsOK ? 'deep' : 'ez'); }

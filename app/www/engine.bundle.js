@@ -55274,6 +55274,7 @@ Change first paragraph to:
       add(/^this cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);
       add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{ k: "hiveSight" }]);
       add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);
+      add(/^until the end of the phase, models in your unit have the deep strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy units, provided they are also within synapse range of your army\.?$/i, () => [{ k: "sq.arm" }]);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60041,6 +60042,24 @@ Change first paragraph to:
               game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter((x) => x !== f);
             });
             await game.notify(`${eff.stratagem}: ${u.name} ignora a los dem\xE1s modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "sq.arm") {
+            const had = U.alive(u).map((m) => [m, m.mods && m.mods.deepStrike]);
+            for (const m of U.alive(u)) {
+              m.mods = m.mods || {};
+              m.mods.deepStrike = true;
+            }
+            u.flags.ingressFocus = true;
+            u.flags.ingressSquirm = true;
+            eff.undo.push(() => {
+              delete u.flags.ingressFocus;
+              delete u.flags.ingressSquirm;
+              for (const [m, v] of had) {
+                if (!v) delete m.mods.deepStrike;
+              }
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} gana Deep Strike y podr\xE1 llegar a m\xE1s de 6" horizontales de todas las unidades enemigas, dentro de Synapse Range del ej\xE9rcito, hasta el final de la fase.`, p);
             continue;
           }
           if (op.k === "fs.arm") {
@@ -65928,6 +65947,7 @@ Change first paragraph to:
                   const T4 = require_terrain(), env4 = game.env();
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.unitDist(x, e) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(e).some((o) => T4.visible(m, o, env4))));
                 }
+                if (NMo === "SQUIRMING MASSES") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ENDLESS MULTITUDE") && !x.flags.ingressSquirm);
                 if (NMo === "FOCUSING SHRINE") return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("TERMINATOR") && !x.flags.ingressFocus);
                 if (NMo === "SHIP\u2019S WATCH" || NMo === "SHIP'S WATCH") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("VOIDSMEN-AT-ARMS") && !(x.flags && x.flags.overwatchedTurn === game.turn));
                 if (NMo === "COSTLY BLESSING") {
@@ -67966,7 +67986,18 @@ Change first paragraph to:
           return null;
         };
         const each0 = each;
-        const each2 = (m) => banned(m) || each0(m);
+        const synSq = (m) => {
+          if (!u.flags.ingressSquirm) return null;
+          const ok2 = this.units.some((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("SYNAPSE") ? U.alive(x) : U.alive(x).filter((sm) => U.modelKw(sm).includes("SYNAPSE"))).some((sm) => G.hdist(m, sm) <= 6 + 1e-9)) || (this.synapseExt || []).some((f) => {
+            try {
+              return f(u);
+            } catch (e) {
+              return false;
+            }
+          });
+          return ok2 ? null : "Squirming Masses: debe quedar dentro de Synapse Range de tu ej\xE9rcito";
+        };
+        const each2 = (m) => banned(m) || each0(m) || synSq(m);
         const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
         let baMode = null;
         if (baZ && opts.baForceDeep) baMode = "deep";

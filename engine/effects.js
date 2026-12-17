@@ -276,6 +276,7 @@ add(/^in the battle-shock step of your opponent['’]s command phase, if an enem
 add(/^this cannot cause a unit to take two battle-shock tests in the same phase\.?$/i, () => []);   // lo resuelve game.js (bsFXTurn)
 add(/^select one enemy unit that is visible to your synapse unit\.?$/i, () => [{ k: 'hiveSight' }]);   // Hive Sight (BA)
 add(/^until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the charge roll\.?$/i, () => []);   // lo resuelve hiveSight + phase_fight (u.flags.baHiveSight)
+add(/^until the end of the phase, models in your unit have the deep strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6["”″] horizontally away from all enemy units, provided they are also within synapse range of your army\.?$/i, () => [{ k: 'sq.arm' }]);   // Squirming Masses (BA)
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2128,6 +2129,11 @@ async function applyAsync(game, eff) {
     if (op.k === 'vis.own') {   // «models in your unit can ignore other models in their unit for the purposes of determining visibility»
       const f = (A, c) => !!A.unit && A.unit === u && c.unit === u && c !== A; (game.baIgnoreVisFns ||= []).push(f);
       eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); }); await game.notify(`${eff.stratagem}: ${u.name} ignora a los demás modelos de su unidad para determinar la visibilidad hasta el final de la fase.`, p); continue; }
+    if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
+      const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
+      u.flags.ingressFocus = true; u.flags.ingressSquirm = true;
+      eff.undo.push(() => { delete u.flags.ingressFocus; delete u.flags.ingressSquirm; for (const [m, v] of had) { if (!v) delete m.mods.deepStrike; } });
+      await game.notify(`${eff.stratagem}: ${u.name} gana Deep Strike y podrá llegar a más de 6" horizontales de todas las unidades enemigas, dentro de Synapse Range del ejército, hasta el final de la fase.`, p); continue; }
     if (op.k === 'fs.arm') { u.flags.ingressFocus = true; eff.undo.push(() => { delete u.flags.ingressFocus; }); await game.notify(`${eff.stratagem}: ${u.name} podrá llegar por Deep Strike a más de 6" horizontales de todos los modelos enemigos hasta el final de la fase.`, p); continue; }
     if (op.k === 'ds.stun') {   // D-Strike: cada unidad enemiga a ≤3" del Hatchway y totalmente al otro lado queda «stunned» (−1 a impactar) hasta el inicio de tu próxima fase de disparo
       const h = eff.hatch || cx.hatchway, B = require('./boarding'); if (!h) continue;
