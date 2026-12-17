@@ -61414,6 +61414,10 @@ Change first paragraph to:
         });
         return null;
       }, norm("Infernal Reavers")]);
+      ENH_BESP.push([/^lathimon[’']s flock$/i, async (g, u, en, bm) => {
+        for (const x of g.units.filter((y) => y.owner === u.owner && kwHas(y, "IMPERIAL NAVY BREACHERS"))) mkEff(g, u.owner, en.name, x, [{ k: "unit.abil", abil: "INFILTRATORS" }], "battle");
+        return null;
+      }, norm("Voidship\u2019s Company")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -72969,7 +72973,7 @@ Change first paragraph to:
           if (this.scenario && this.scenario.boarding) {
             if (!this._baLast) {
               const BD = require_boarding_det();
-              this._baLast = [0, 1].map((q) => BD.detsOf(this, q).some((d) => ["Army Rule", "Detachment Rule"].some((sec) => /^(Insidious Ambushers|Auspex Ghosts)$/i.test(String((d.sections[sec] || [])[0] || "").trim()))));
+              this._baLast = [0, 1].map((q) => BD.detsOf(this, q).some((d) => ["Army Rule", "Detachment Rule"].some((sec) => /^(Insidious Ambushers|Auspex Ghosts)$/i.test(String((d.sections[sec] || [])[0] || "").trim()))) || this.units.some((x) => x.owner === q && x.enhancement && /^lathimon[’']s flock$/i.test(String(x.enhancement.name || "").trim()) && U.alive(x).some((mm) => U.modelKw(mm).includes("VOIDFARERS"))));
             }
             if (this._baLast[0] !== this._baLast[1]) {
               const last = this._baLast[0] ? 0 : 1;
