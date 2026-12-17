@@ -2507,6 +2507,34 @@ ENH_BESP.push([/^vox malevolus$/i, async (g, u, en, bm) => {   // «In the first
     set = gg.units.filter(x => x.owner === p && x.location !== 'gone' && U.alive(x).length && kwHas(x, 'HERETIC ASTARTES') && !x.flags.advReroll); for (const x of set) x.flags.advReroll = true; });
   g.on('endOfMovement', async (gg, who) => { if (who !== p) return; for (const x of set) delete x.flags.advReroll; set = []; });
   return null; }, norm('Underdeck Uprising')]);
+ENH_BESP.push([/^shipboard veteran$/i, async (g, u, en, bm) => {   // «Each time you target an ASTRA MILITARUM unit from your army with a Stratagem, if that unit is visible to the bearer, roll one D6: on a 4+, you gain 1CP»
+  const p = u.owner, T = require('./terrain');
+  g.on('stratagemUsed', async (gg, def, who, tgt) => { if (who !== p || !tgt || !tgt.models || tgt.owner !== p || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm) || !kwHas(tgt, 'ASTRA MILITARUM')) return;
+    const env = gg.env(); if (!(tgt === u || U.alive(tgt).some(o => T.visible(bm, o, env)))) return; const r = gg.dice.d6();
+    await gg.notify(`${en.name}: ${tgt.name} es visible para el portador; tirada ${r} → ${r >= 4 ? 'ganas 1PC' : 'sin PC'}.`, p); if (r >= 4) gg.players[p].cp += 1; });
+  return null; }, norm('Embarked Regiment')]);
+ENH_BESP.push([/^optimised cogitators$/i, async (g, u, en, bm) => {   // «Once per battle round, when you target the bearer with a Stratagem, that use costs 1 less CP»
+  const p = u.owner; let lastRound = 0;
+  (g.cpReducers ||= []).push(async (def, tgt, who, c) => { if (who !== p || tgt !== u || c <= 0 || lastRound === g.round || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return 0; lastRound = g.round; await g.notify(`${en.name}: ${def.name} cuesta 1PC menos al apuntar a ${u.name}.`, p); return 1; });
+  return null; }, norm('Response Clade')]);
+ENH_BESP.push([/^malevolent cunning$/i, async (g, u, en, bm) => {   // «The first time in each battle round that your opponent targets a unit from their army that is within 3" of the bearer with a Stratagem, increase that Stratagem's cost by 1CP»
+  const p = u.owner; let lastRound = 0;
+  (g.stratDiscountFns ||= []).push(async (who, def, tgt) => { if (who === p || !tgt || !tgt.models || tgt.owner === p || lastRound === g.round || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return 0;
+    if (!U.alive(tgt).some(o => require('./geom').hdist(o, bm) <= 3 + 1e-9)) return 0; lastRound = g.round; await g.notify(`${en.name}: ${def.name} cuesta +1PC para J${who + 1} (la primera vez esta ronda que apunta a una unidad a ≤3" del portador).`, p); return 1; });
+  return null; }, norm('Kabalite Corsairs')]);
+ENH_BESP.push([/^rigged blind grenades$/i, async (g, u, en, bm) => {   // «Once per battle, when an enemy unit opens a Hatchway, if the bearer is on the battlefield, roll one D6: on a 2+, that enemy unit is Battle-shocked»
+  const p = u.owner; let used = false;
+  g.on('hatchwayOpened', async (gg, ou, h, who) => { if (used || !ou || ou.owner === p || bm.destroyed || u.location !== 'battlefield' || !U.alive(u).includes(bm) || !U.alive(ou).length) return;
+    const yes = await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: `${ou.name} ha abierto un Hatchway: tirar 1D6; con 2+ queda Battle-shocked.` }, () => true); if (!yes) return; used = true;
+    const r = gg.dice.d6(); await gg.notify(`${en.name}: tirada ${r} → ${r >= 2 ? ou.name + ' queda Battle-shocked' : 'sin efecto'}.`, p); if (r >= 2) { ou.battleShocked = true; await gg.trigger('battleShockFailed', ou); } });
+  return null; }, norm('Embarked Regiment')]);
+ENH_BESP.push([/^elimination force$/i, async (g, u, en, bm) => {   // «At the start of the first battle round, select one enemy unit. Each time a model in the bearer's unit makes an attack that targets that enemy unit, if S < T, add 1 to the Wound roll»
+  const p = u.owner; let done = false;
+  g.on('startOfRound', async gg => { if (done || gg.round !== 1) return; done = true; const els = gg.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length); if (!els.length) return;
+    const c = els.length === 1 ? els[0] : await gg.ask('selectEnemyUnit', p, { options: els, units: els, reason: en.name + ': elige la unidad enemiga' }, () => els[0]); const foe = els.includes(c) ? c : els[0];
+    await gg.notify(`${en.name}: ${foe.name} es la unidad señalada; los ataques de la unidad del portador contra ella suman +1 a herir si S < T.`, p);
+    mkEff(gg, p, en.name, u, [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { sLtT: true, fn: (g2, att, mod, tg) => tg === foe } }], 'battle'); });
+  return null; }, norm('Tempestus Boarding Regiment')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
