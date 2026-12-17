@@ -61450,6 +61450,10 @@ Change first paragraph to:
         await g.notify(`Tellyporta: ${t.name} gana la habilidad Deep Strike hasta el final de la batalla.`, u.owner);
         return null;
       }, norm("Kaptin Killers")]);
+      ENH_BESP.push([/^vile surgeon$/i, async (g, u, en, bm) => {
+        mkEff(g, u.owner, en.name, u, [{ k: "atk.mod", scope: "melee", stat: "dset", n: 3, onlyModel: bm, wname: "^haemonculus tools and scissorhands$", cond: { fn: (game, attacker, model, target) => !!target && U.unitKeywords(target).has("CHARACTER") } }], "battle");
+        return null;
+      }, norm("Painbringers")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
