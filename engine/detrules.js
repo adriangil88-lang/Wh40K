@@ -2608,6 +2608,22 @@ ENH_BESP.push([/^synaptic goad$/i, async (g, u, en, bm) => {   // «In your Comm
     const c = await gg.ask('selectFriendlyUnit', p, { units: cs, reason: en.name + ': unidad que suma 2" a su Move este turno', optional: true }, () => null); if (!c || !cs.includes(c)) return;
     mkEff(gg, p, en.name, c, [{ k: 'unit.stat', stat: 'M', n: 2 }], 'turn'); await gg.notify(`${en.name}: ${c.name} suma 2" a su Move hasta el final del turno.`, p); });
   return null; }, norm('Tyranid Attack')]);
+ENH_BESP.push([/^resolute$/i, async (g, u, en, bm) => {   // «The bearer is eligible to declare a charge in a turn in which it Fell Back. Desperate Escape tests taken for the bearer are automatically passed, and it can move through enemy models when it makes a Fall Back move»
+  u.flags.desperateAuto = true; for (const m of u.models) { m.mods = m.mods || {}; m.mods.moveThroughAll = true; }
+  mkEff(g, u.owner, en.name, u, [{ k: 'unit.elig', do: 'declare a charge', after: 'fellback' }], 'battle'); return null; }, norm('Terminator Assault')]);
+ENH_BESP.push([/^seal of indomitability$/i, async (g, u, en, bm) => {   // «Once per battle, when the bearer's unit is selected as the target of one or more attacks, it can use this Enhancement: until the end of the phase, the bearer has a 3+ invulnerable save»
+  const p = u.owner; let used = false;
+  g.on('targetsSelected', async (gg, att, targets) => { if (used || !targets.includes(u) || att.owner === p || !U.alive(u).includes(bm)) return;
+    if (!(await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: 'Hasta el final de la fase el portador tiene salvación invulnerable 3+' }, () => false))) return;
+    used = true; mkEff(gg, p, en.name, u, [{ k: 'unit.inv', x: 3 }], 'phase'); await gg.notify(`${en.name}: ${u.name} tiene salvación invulnerable 3+ hasta el final de la fase.`, p); });
+  return null; }, norm('Terminator Assault')]);
+const baSelOnce = (g, u, bm, en, kws, dist, ops, norm9) => { const p = u.owner, G9 = require('./geom'); let last = null;
+  const h = async (gg, x, who) => { if (who !== p || x.owner !== p || last === gg.turn + ':' + gg.round || !U.alive(u).includes(bm) || u.location !== 'battlefield' || !kws.some(k => kwHas(x, k)) || !U.alive(x).some(m => G9.hdist(m, bm) <= dist + 1e-9)) return;
+    if (!(await gg.ask('useOncePerBattle', p, { unit: x, ability: en.name, text: 'Se aplica hasta el final de la fase a la unidad seleccionada' }, () => true))) return;
+    last = gg.turn + ':' + gg.round; mkEff(gg, p, en.name, x, ops, 'phase'); await gg.notify(`${en.name}: ${x.name} recibe el efecto hasta el final de la fase.`, p); };
+  g.on('unitSelectedToShoot', h); g.on('unitSelectedToFight', h); };
+ENH_BESP.push([/^rabble rouser$/i, async (g, u, en, bm) => { baSelOnce(g, u, bm, en, ['CULTIST MOB', 'FELLGOR BEASTMEN'], 6, [{ k: 'wep.A', scope: 'all', n: 1 }]); return null; }, norm('Underdeck Uprising')]);   // +1 a Attacks de las armas de la unidad
+ENH_BESP.push([/^prescient authority$/i, async (g, u, en, bm) => { baSelOnce(g, u, bm, en, ['THOUSAND SONS CULTISTS', 'TZAANGORS'], 3, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }]); return null; }, norm('Devoted Thralls')]);   // repetir tiradas de herir de 1
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

@@ -60997,6 +60997,48 @@ Change first paragraph to:
         });
         return null;
       }, norm("Tyranid Attack")]);
+      ENH_BESP.push([/^resolute$/i, async (g, u, en, bm) => {
+        u.flags.desperateAuto = true;
+        for (const m of u.models) {
+          m.mods = m.mods || {};
+          m.mods.moveThroughAll = true;
+        }
+        mkEff(g, u.owner, en.name, u, [{ k: "unit.elig", do: "declare a charge", after: "fellback" }], "battle");
+        return null;
+      }, norm("Terminator Assault")]);
+      ENH_BESP.push([/^seal of indomitability$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("targetsSelected", async (gg, att, targets) => {
+          if (used || !targets.includes(u) || att.owner === p || !U.alive(u).includes(bm)) return;
+          if (!await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: "Hasta el final de la fase el portador tiene salvaci\xF3n invulnerable 3+" }, () => false)) return;
+          used = true;
+          mkEff(gg, p, en.name, u, [{ k: "unit.inv", x: 3 }], "phase");
+          await gg.notify(`${en.name}: ${u.name} tiene salvaci\xF3n invulnerable 3+ hasta el final de la fase.`, p);
+        });
+        return null;
+      }, norm("Terminator Assault")]);
+      var baSelOnce = (g, u, bm, en, kws, dist, ops, norm9) => {
+        const p = u.owner, G9 = require_geom();
+        let last = null;
+        const h = async (gg, x, who) => {
+          if (who !== p || x.owner !== p || last === gg.turn + ":" + gg.round || !U.alive(u).includes(bm) || u.location !== "battlefield" || !kws.some((k) => kwHas(x, k)) || !U.alive(x).some((m) => G9.hdist(m, bm) <= dist + 1e-9)) return;
+          if (!await gg.ask("useOncePerBattle", p, { unit: x, ability: en.name, text: "Se aplica hasta el final de la fase a la unidad seleccionada" }, () => true)) return;
+          last = gg.turn + ":" + gg.round;
+          mkEff(gg, p, en.name, x, ops, "phase");
+          await gg.notify(`${en.name}: ${x.name} recibe el efecto hasta el final de la fase.`, p);
+        };
+        g.on("unitSelectedToShoot", h);
+        g.on("unitSelectedToFight", h);
+      };
+      ENH_BESP.push([/^rabble rouser$/i, async (g, u, en, bm) => {
+        baSelOnce(g, u, bm, en, ["CULTIST MOB", "FELLGOR BEASTMEN"], 6, [{ k: "wep.A", scope: "all", n: 1 }]);
+        return null;
+      }, norm("Underdeck Uprising")]);
+      ENH_BESP.push([/^prescient authority$/i, async (g, u, en, bm) => {
+        baSelOnce(g, u, bm, en, ["THOUSAND SONS CULTISTS", "TZAANGORS"], 3, [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }]);
+        return null;
+      }, norm("Devoted Thralls")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
