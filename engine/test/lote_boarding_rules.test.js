@@ -397,3 +397,5 @@ console.log('lote 111 ok');   // estratagemas Strategic Vision, Growing Dread
 console.log('lote 112 ok');   // estratagemas Hunting Grounds, Shambling Onslaught
 { const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'TERRIFYING AMBUSH' && /overwatch/i.test(s.effect)) { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'hatch.ambush')) throw new Error('Terrifying Ambush BA sin parsear'); } if (!f) throw new Error('no existe Terrifying Ambush BA'); }
 console.log('lote 113 ok');   // estratagema Terrifying Ambush
+{ const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'ENRAGED RUSH') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'enragedRush')) throw new Error('Enraged Rush BA sin parsear'); } if (!f) throw new Error('no existe Enraged Rush BA'); }
+console.log('lote 114 ok');   // estratagema Enraged Rush

@@ -255,6 +255,9 @@ add(/^that enemy unit must take a leadership test, subtracting 1 from the result
 add(/^your unit can make a normal move of up to 3["”], provided at least one of its models ends that move on the opposite side of that hatchway from when your unit opened it\.?$/i, () => [{ k: 'move', type: 'normal', dist: '3', hatchHop: true }]);   // Hunting Grounds (BA)
 add(/^after that enemy unit ends that fall back move, if your unit is not within engagement range of one or more enemy units, your unit can make a normal move\.?$/i, () => [{ k: 'afterFB.move' }]);   // Shambling Onslaught (BA)
 add(/^for each enemy unit within 3["”″] of that hatchway, if that hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit, that unit must take a leadership test, subtracting 2 from the result: if failed, until the end of the phase, that enemy unit cannot fire overwatch\.?$/i, () => [{ k: 'hatch.ambush', mod: -2 }]);   // Terrifying Ambush (BA)
+add(/^your unit can make an enraged rush move\.?$/i, () => [{ k: 'enragedRush' }]);   // Enraged Rush (BA)
+add(/^to do so, roll one d6: your unit can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit\.?$/i, () => []);   // Enraged Rush (BA): lo resuelve enragedRush
+add(/^when doing so, those models can be moved within engagement range of that enemy unit, but only that enemy unit\.?$/i, () => []);   // Enraged Rush (BA): lo resuelve enragedRush
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -1939,6 +1942,15 @@ async function applyAsync(game, eff) {
       for (const t of ts) { const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0; await game.notify(`${eff.stratagem}: ${t.name} tira D6 = ${r} → ${n} herida(s) mortal(es).`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } }
       if (!ts.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga cumple las condiciones.`, p); continue;
     }
+    if (op.k === 'enragedRush') {   // Enraged Rush: D6" hacia la unidad atacante, lo más cerca posible; puede entrar en Engagement Range solo de esa unidad
+      const att = (eff.ctx && (eff.ctx.attacker || eff.ctx.mover || eff.ctx.enemy)) || null, G9 = require('./geom'); if (!att || !U.alive(att).length) { await game.notify(`${eff.stratagem}: no se pudo determinar la unidad atacante.`, p); continue; }
+      const d = game.dice.d6(), all = game.units.filter(x => x.location === 'battlefield' && U.alive(x).length); await game.notify(`${eff.stratagem}: tirada ${d} → ${u.name} se mueve hasta ${d}" hacia ${att.name}.`, p);
+      const spec = { maxFor: () => d, passMVEnemies: true,
+        while: saved => { for (const m of U.alive(u)) { const s0 = saved.get(m.id); if (!s0) continue; const st = { ...s0, r: m.r, len: m.len, h: m.h };
+          if (U.alive(att).some(o => G9.within(m, o, 2, 5))) continue; const d0 = Math.min(...U.alive(att).map(o => G9.hdist(st, o))), d1 = Math.min(...U.alive(att).map(o => G9.hdist(m, o)));
+          if (d1 > Math.max(2, d0 - d) + 1 + 1e-9) return 'Debe terminar el movimiento lo más cerca posible de la unidad atacante'; } return null; },
+        after: () => { const e = U.enemiesEngagedWith(u, all); return e.some(x => x !== att) ? 'Solo puede quedar enganchada con la unidad atacante' : null; } };
+      await game.runMove(u, p, 'surge', spec, { target: att }); continue; }
     if (op.k === 'hatch.ambush') {   // Terrifying Ambush: por cada unidad enemiga a ≤3" del Hatchway, para la que es visible y que está totalmente al otro lado: Ld −2; si falla, no puede disparar Overwatch hasta el final de la fase
       const hw = eff.ctx && eff.ctx.hatchway, B = require('./boarding'); if (!hw) continue;
       const ts = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && U.alive(x).some(m => B.dist(m, hw) <= 3 + 1e-9) && B.hatchVisibleTo(x, hw, game.scenario) && B.unitsWhollyOpposite(x, u, hw));
