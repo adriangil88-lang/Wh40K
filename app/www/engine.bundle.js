@@ -25349,7 +25349,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the turn, double the objective control characteristic of models in your unit, but it must remain stationary this turn\.?$/i, () => [{ k: "unit.stat", stat: "OC", mul: 2 }, { k: "unit.flag", flag: "mustRemainStationary", val: true }]);
       add(/^your unit has \+(\d) OC(?: until .*)?\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
       add(/^(?:until the end of the (?:phase|turn),? )?your unit has \+(\d) OC\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
-      add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge|shoot and declare a charge) in a turn in which it (Advanced|Fell Back|Fell back|advanced)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase(), after: m[2].toLowerCase().replace("fell back", "fellback") }]);
+      add(/^until the end of the (?:phase|turn), your (?:unit|model) is eligible to (shoot|declare a charge|shoot and declare a charge) in a turn in which it (Advanced|Fell Back|Fell back|advanced)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase(), after: m[2].toLowerCase().replace("fell back", "fellback") }]);
       add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge) and (shoot|declare a charge) in a turn in which it (Advanced|Fell Back|Fell back)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase() + "+" + m[2].toLowerCase(), after: m[3].toLowerCase().replace("fell back", "fellback") }]);
       add(/^your unit can make an? (normal|surge) move of(?: up to|:)?\s*(?:up to )?(D6\+\d|D6|D3\+\d|D3|\d+)"?\.?$/i, (m) => [{ k: "move", type: m[1].toLowerCase(), dist: m[2].toUpperCase() }]);
       add(/^until the end of the phase, models in your unit have the \[?stealth\]? ability and your unit can only be selected as the target of a ranged attack if the attacking model is within (\d+)"\.?$/i, (m) => [{ k: "unit.abil", abil: "STEALTH" }, { k: "def.rangeLimit", dist: +m[1], kw: null }]);
@@ -29714,6 +29714,41 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${sel2.length} modelo(s) de ${u.name} mejoran sus armas cuerpo a cuerpo y solo pueden atacar a unidades totalmente al otro lado de un Hatchway.`, p);
             continue;
           }
+          if (op.k === "hatch.force") {
+            const B = require_boarding(), sc2 = game.scenario;
+            const rng = op.range;
+            const cands = (sc2 && sc2.hatchways || []).filter((h2) => !h2.open && B.hatchVisibleTo(u, h2, sc2) && (op.weapons ? U.alive(u).some((m) => (m.weapons || []).some((w) => w.type !== "melee" && typeof w.range === "number" && B.dist(m, h2) <= w.range + 1e-9)) : U.alive(u).some((m) => B.dist(m, h2) <= rng + 1e-9)));
+            if (!cands.length) {
+              await game.notify(`${eff.stratagem}: no hay ning\xFAn Hatchway cerrado visible y a alcance.`, p);
+              continue;
+            }
+            let h = cands[0];
+            if (cands.length > 1) {
+              const names = cands.map((x, i) => "Hatchway " + (x.id ?? i)), c = await game.ask("selectAbilityMode", p, { options: names, reason: eff.stratagem }, () => names[0]);
+              h = cands[Math.max(0, names.indexOf(c))];
+            }
+            h.noClose = true;
+            await game.openHatch(h, p, u);
+            continue;
+          }
+          if (op.k === "hatch.noClose") {
+            const h = cx && cx.hatchway;
+            if (h) {
+              h.noClose = true;
+              await game.notify(`${eff.stratagem}: el Hatchway ${h.id || ""} no podr\xE1 cerrarse el resto de la batalla.`, p);
+            }
+            continue;
+          }
+          if (op.k === "hatch.openNear") {
+            const B = require_boarding(), sc2 = game.scenario;
+            const near = (sc2 && sc2.hatchways || []).filter((h) => !h.open && U.alive(u).some((m) => B.dist(m, h) <= 3 + 1e-9));
+            if (!near.length) {
+              await game.notify(`${eff.stratagem}: no hay Hatchways cerrados a \u22643".`, p);
+              continue;
+            }
+            for (const h of near) await game.openHatch(h, p, u);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32201,6 +32236,13 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, (add 1 to the attacks characteristic of|improve the strength and armour penetration characteristics of|add 1 to the attacks and strength characteristics of) melee weapons equipped by the selected models(?: by 1)?,? and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a hatchway from them\.$/i, (m) => [{ k: "mm.cfg", a: /attacks/i.test(m[1]) ? 1 : 0, s: /strength/i.test(m[1]) ? 1 : 0, ap: /armour penetration/i.test(m[1]) ? 1 : 0 }]);
       add(/^until the end of the phase, (?:when|each time) that enemy unit falls back, models in it must take desperate escape tests as if their unit was battle-shocked\.$/i, () => [{ k: "mover.mustDesperate" }]);
       add(/^when doing so, if that enemy unit is also battle-shocked by other means, subtract 1 from each of those desperate escape tests\.$/i, () => [{ k: "mover.hazMinus" }]);
+      add(/^select one closed hatchway within (\d+)["”″] of and visible to your unit\.$/i, (m) => [{ k: "hatch.force", range: +m[1] }]);
+      add(/^open that hatchway and, until the end of the battle, that hatchway cannot be closed\.$/i, () => []);
+      add(/^until the end of the battle, that hatchway cannot be closed\.$/i, () => [{ k: "hatch.noClose" }]);
+      add(/^until the end of the turn, each time an attack targets your unit, worsen the armour penetration characteristic of that attack by (\d)\.$/i, (m) => [{ k: "def.ap", n: +m[1] }]);
+      add(/^open every hatchway within 3["”″] of your model\.$/i, () => [{ k: "hatch.openNear" }]);
+      add(/^when measuring this distance, ignore walls and closed hatchways\.$/i, () => []);
+      add(/^until the end of the phase, each time your model makes a psychic attack, you can re-roll the wound roll\.$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { wAbil: "PSYCHIC", fn: (g, a, m) => !!m && U.modelKw(m).includes("PSYKER") } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64650,6 +64692,10 @@ Change first paragraph to:
                   const need = { "SAVAGE FRENZY": [["ARCO-FLAGELLANTS", "REPENTIA SQUAD"]], "TETHER-TENDRILS": [["TECH-PRIEST", "ELECTRO-PRIESTS"]], "INESCAPABLE JUDGEMENT": [["ADEPTUS ARBITES"]], "COWARDS' BANE": [["WORLD EATERS"]] }[NMo];
                   if (!need) return [];
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && need[0].some((k) => U.unitKeywords(x).has(k)) && !(NMo === "COWARDS' BANE" && U.unitKeywords(x).has("JAKHAL")) && game.engagedWith(x).includes(mv));
+                }
+                if (NMo === "LOOT ON THE MOVE") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("ORKS") ? [cu] : [];
                 }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;

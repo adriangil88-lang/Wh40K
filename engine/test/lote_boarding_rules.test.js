@@ -256,3 +256,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^(SAVAGE FRENZY|TETHER-TENDRILS|INESCAPABLE JUDGEMENT|COWARDS[’'] BANE)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'mover.mustDesperate') || !r.ops.some(o => o.k === 'mover.hazMinus')) throw new Error('Desperate Escape mal parseada: ' + s.name); n++; }
   if (n !== 4) throw new Error('faltan estratagemas Desperate Escape: ' + n);
   console.log('lote 58 ok'); }
+// lote 59: Overcharged Breach, Loot On The Move, Psychic Ingress, Tzeentch's Boon, Pit Fighter
+{ const BD = require('../boarding_det'), E = require('../effects'); const want = { 'OVERCHARGED BREACH': 'hatch.force', 'LOOT ON THE MOVE': 'hatch.noClose', 'PSYCHIC INGRESS': 'hatch.openNear', 'TZEENTCH’S BOON': 'atk.rr', 'PIT FIGHTER': 'unit.elig' }; let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) { const w = want[String(s.name).toUpperCase()]; if (!w) continue; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === w)) throw new Error('mal parseada: ' + s.name); n++; }
+  if (n !== 5) throw new Error('faltan estratagemas lote 59: ' + n);
+  console.log('lote 59 ok'); }

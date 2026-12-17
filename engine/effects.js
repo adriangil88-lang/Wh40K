@@ -358,7 +358,7 @@ add(/^until the end of the turn, double the objective control characteristic of 
 add(/^your unit has \+(\d) OC(?: until .*)?\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
 add(/^(?:until the end of the (?:phase|turn),? )?your unit has \+(\d) OC\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
 // --- elegibilidad ---
-add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge|shoot and declare a charge) in a turn in which it (Advanced|Fell Back|Fell back|advanced)\.?$/i, m => [{ k: 'unit.elig', do: m[1].toLowerCase(), after: m[2].toLowerCase().replace('fell back', 'fellback') }]);
+add(/^until the end of the (?:phase|turn), your (?:unit|model) is eligible to (shoot|declare a charge|shoot and declare a charge) in a turn in which it (Advanced|Fell Back|Fell back|advanced)\.?$/i, m => [{ k: 'unit.elig', do: m[1].toLowerCase(), after: m[2].toLowerCase().replace('fell back', 'fellback') }]);
 add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge) and (shoot|declare a charge) in a turn in which it (Advanced|Fell Back|Fell back)\.?$/i, m => [{ k: 'unit.elig', do: m[1].toLowerCase() + '+' + m[2].toLowerCase(), after: m[3].toLowerCase().replace('fell back', 'fellback') }]);
 
 // ===== familia 2: movimientos, reservas, habilidades, críticos, características =====
@@ -2007,6 +2007,16 @@ async function applyAsync(game, eff) {
       const e2 = { ops: ops2, target: u, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2);
       const S = (game.baMustOpp ||= new Set()); sel.forEach(m => S.add(m)); eff.undo.push(() => { sel.forEach(m => S.delete(m)); });
       await game.notify(`${eff.stratagem}: ${sel.length} modelo(s) de ${u.name} mejoran sus armas cuerpo a cuerpo y solo pueden atacar a unidades totalmente al otro lado de un Hatchway.`, p); continue; }
+    if (op.k === 'hatch.force') {   // Overcharged Breach (Space Marines) / D-Strike: abre un Hatchway cerrado visible y a alcance; no puede cerrarse en el resto de la batalla
+      const B = require('./boarding'), sc = game.scenario; const rng = op.range;
+      const cands = ((sc && sc.hatchways) || []).filter(h => !h.open && B.hatchVisibleTo(u, h, sc) && (op.weapons ? U.alive(u).some(m => (m.weapons || []).some(w => w.type !== 'melee' && typeof w.range === 'number' && B.dist(m, h) <= w.range + 1e-9)) : U.alive(u).some(m => B.dist(m, h) <= rng + 1e-9)));
+      if (!cands.length) { await game.notify(`${eff.stratagem}: no hay ningún Hatchway cerrado visible y a alcance.`, p); continue; }
+      let h = cands[0]; if (cands.length > 1) { const names = cands.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await game.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem }, () => names[0]); h = cands[Math.max(0, names.indexOf(c))]; }
+      h.noClose = true; await game.openHatch(h, p, u); continue; }
+    if (op.k === 'hatch.noClose') { const h = cx && cx.hatchway; if (h) { h.noClose = true; await game.notify(`${eff.stratagem}: el Hatchway ${h.id || ''} no podrá cerrarse el resto de la batalla.`, p); } continue; }
+    if (op.k === 'hatch.openNear') {   // Psychic Ingress: abre todos los Hatchways a ≤3" de tu modelo (ignorando Walls y Hatchways cerrados al medir)
+      const B = require('./boarding'), sc = game.scenario; const near = ((sc && sc.hatchways) || []).filter(h => !h.open && U.alive(u).some(m => B.dist(m, h) <= 3 + 1e-9)); if (!near.length) { await game.notify(`${eff.stratagem}: no hay Hatchways cerrados a ≤3".`, p); continue; }
+      for (const h of near) await game.openHatch(h, p, u); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3148,6 +3158,13 @@ add(/^select any number of models in your unit\.$/i, () => [{ k: 'mm.sel' }]);
 add(/^until the end of the phase, (add 1 to the attacks characteristic of|improve the strength and armour penetration characteristics of|add 1 to the attacks and strength characteristics of) melee weapons equipped by the selected models(?: by 1)?,? and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a hatchway from them\.$/i, m => [{ k: 'mm.cfg', a: /attacks/i.test(m[1]) ? 1 : 0, s: /strength/i.test(m[1]) ? 1 : 0, ap: /armour penetration/i.test(m[1]) ? 1 : 0 }]);   // Imperious Advance / Ceramite Bulwark / Moulded Musculature (BA)
 add(/^until the end of the phase, (?:when|each time) that enemy unit falls back, models in it must take desperate escape tests as if their unit was battle-shocked\.$/i, () => [{ k: 'mover.mustDesperate' }]);   // Savage Frenzy / Tether-Tendrils / Inescapable Judgement / Cowards' Bane (BA)
 add(/^when doing so, if that enemy unit is also battle-shocked by other means, subtract 1 from each of those desperate escape tests\.$/i, () => [{ k: 'mover.hazMinus' }]);
+add(/^select one closed hatchway within (\d+)["”″] of and visible to your unit\.$/i, m => [{ k: 'hatch.force', range: +m[1] }]);   // Overcharged Breach (BA)
+add(/^open that hatchway and, until the end of the battle, that hatchway cannot be closed\.$/i, () => []);
+add(/^until the end of the battle, that hatchway cannot be closed\.$/i, () => [{ k: 'hatch.noClose' }]);   // Loot On The Move (BA)
+add(/^until the end of the turn, each time an attack targets your unit, worsen the armour penetration characteristic of that attack by (\d)\.$/i, m => [{ k: 'def.ap', n: +m[1] }]);
+add(/^open every hatchway within 3["”″] of your model\.$/i, () => [{ k: 'hatch.openNear' }]);
+add(/^when measuring this distance, ignore walls and closed hatchways\.$/i, () => []);   // Psychic Ingress (BA)
+add(/^until the end of the phase, each time your model makes a psychic attack, you can re-roll the wound roll\.$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { wAbil: 'PSYCHIC', fn: (g, a, m) => !!m && U.modelKw(m).includes('PSYKER') } }]);   // Tzeentch's Boon (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
