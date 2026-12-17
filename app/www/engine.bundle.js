@@ -61085,6 +61085,45 @@ Change first paragraph to:
         });
         return null;
       }, norm("Wraiths of the Void")]);
+      var baDashToward = (ref, once, gate) => async (g, u, en, bm) => {
+        const p = u.owner, G9 = require_geom();
+        let lastKey = null;
+        g.on("afterShooting", async (gg, att) => {
+          if (att.owner === p || gg.phase !== "shooting" || !U.alive(att).length || !U.alive(u).includes(bm) || u.location !== "battlefield" || u.battleShocked) return;
+          const hit = gate === "hit" ? att.flags.hitUnits && att.flags.hitUnits.has(u) : gg.lastShotTargets && gg.lastShotTargets.has(u);
+          if (!hit) return;
+          const key = gg.round + ":" + gg.turn;
+          if (once && lastKey === key) return;
+          if (gg.engaged(u) && !gg.engagedWith(u).includes(att)) return;
+          if (!await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: `${u.name} hace un movimiento hacia ${att.name} de hasta D6" y acaba lo m\xE1s cerca posible de ella` }, () => true)) return;
+          lastKey = key;
+          const d = gg.dice.d6(), all = gg.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
+          await gg.notify(`${en.name}: tirada ${d} \u2192 ${u.name} se mueve hasta ${d}" hacia ${att.name}.`, p);
+          const spec = {
+            maxFor: () => d,
+            passMVEnemies: true,
+            while: (saved) => {
+              for (const m of U.alive(u)) {
+                const s0 = saved.get(m.id);
+                if (!s0) continue;
+                const st = { ...s0, r: m.r, len: m.len, h: m.h };
+                if (U.alive(att).some((o) => G9.within(m, o, 2, 5))) continue;
+                const d0 = Math.min(...U.alive(att).map((o) => G9.hdist(st, o))), d1 = Math.min(...U.alive(att).map((o) => G9.hdist(m, o)));
+                if (d1 > Math.max(2, d0 - d) + 1 + 1e-9) return "Debe terminar el movimiento lo m\xE1s cerca posible de la unidad atacante";
+              }
+              return null;
+            },
+            after: () => {
+              const e = U.enemiesEngagedWith(u, all);
+              return e.some((x) => x !== att) ? "Solo puede quedar enganchada con la unidad atacante" : null;
+            }
+          };
+          await gg.runMove(u, p, "surge", spec, { target: att });
+        });
+        return null;
+      };
+      ENH_BESP.push([/^close and sanction$/i, baDashToward("hit", true, "hit"), norm("Baneslayer Strike")]);
+      ENH_BESP.push([/^battle lust$/i, baDashToward("target", false, "target"), norm("Boarding Butchers")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

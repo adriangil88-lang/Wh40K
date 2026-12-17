@@ -2650,6 +2650,23 @@ ENH_BESP.push([/^song of renewal$/i, async (g, u, en, bm) => {   // «In your Co
     n++; await gg.notify(`${en.name}: se devuelve un modelo destruido a ${c.name} con todas sus heridas (uso ${n}/2).`, p);
     await E9.applyAsync(gg, { ops: [{ k: 'returnModels', n: 1 }], target: c, player: p, stratagem: en.name, undo: [], duration: 'phase', turn: gg.turn, round: gg.round, phase: gg.phase }); });
   return null; }, norm('Wraiths of the Void')]);
+const baDashToward = (ref, once, gate) => async (g, u, en, bm) => {   // Close and Sanction / Battle Lust: tras disparar una unidad enemiga, si el portador fue (impactado por / objetivo de) sus ataques: D6" hacia ella, lo más cerca posible, pudiendo entrar en Engagement Range solo de esa unidad
+  const p = u.owner, G9 = require('./geom'); let lastKey = null;
+  g.on('afterShooting', async (gg, att) => { if (att.owner === p || gg.phase !== 'shooting' || !U.alive(att).length || !U.alive(u).includes(bm) || u.location !== 'battlefield' || u.battleShocked) return;
+    const hit = gate === 'hit' ? (att.flags.hitUnits && att.flags.hitUnits.has(u)) : (gg.lastShotTargets && gg.lastShotTargets.has(u)); if (!hit) return;
+    const key = gg.round + ':' + gg.turn; if (once && lastKey === key) return; if (gg.engaged(u) && !gg.engagedWith(u).includes(att)) return;
+    if (!(await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: `${u.name} hace un movimiento hacia ${att.name} de hasta D6" y acaba lo más cerca posible de ella` }, () => true))) return;
+    lastKey = key; const d = gg.dice.d6(), all = gg.units.filter(x => x.location === 'battlefield' && U.alive(x).length);
+    await gg.notify(`${en.name}: tirada ${d} → ${u.name} se mueve hasta ${d}" hacia ${att.name}.`, p);
+    const spec = { maxFor: () => d, passMVEnemies: true,
+      while: saved => { for (const m of U.alive(u)) { const s0 = saved.get(m.id); if (!s0) continue; const st = { ...s0, r: m.r, len: m.len, h: m.h };
+        if (U.alive(att).some(o => G9.within(m, o, 2, 5))) continue; const d0 = Math.min(...U.alive(att).map(o => G9.hdist(st, o))), d1 = Math.min(...U.alive(att).map(o => G9.hdist(m, o)));
+        if (d1 > Math.max(2, d0 - d) + 1 + 1e-9) return 'Debe terminar el movimiento lo más cerca posible de la unidad atacante'; } return null; },
+      after: () => { const e = U.enemiesEngagedWith(u, all); return e.some(x => x !== att) ? 'Solo puede quedar enganchada con la unidad atacante' : null; } };
+    await gg.runMove(u, p, 'surge', spec, { target: att }); });
+  return null; };
+ENH_BESP.push([/^close and sanction$/i, baDashToward('hit', true, 'hit'), norm('Baneslayer Strike')]);
+ENH_BESP.push([/^battle lust$/i, baDashToward('target', false, 'target'), norm('Boarding Butchers')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
