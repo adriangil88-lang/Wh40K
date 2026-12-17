@@ -2586,6 +2586,14 @@ ENH_BESP.push([/^multi-dimensional auspex$/i, async (g, u, en, bm) => {   // «O
     used = true; u.flags.baNoWallVis = true; u.flags.baRange6 = true; await gg.notify(`${en.name}: ${u.name} ignora Walls y Hatchways cerrados (visibilidad) y sus armas a distancia tienen Range 6" hasta el final de la fase.`, p);
     const f = async () => { u.flags.baNoWallVis = false; u.flags.baRange6 = false; gg.hooks.endOfPhase = (gg.hooks.endOfPhase || []).filter(h => h !== f); }; gg.on('endOfPhase', f); });
   return null; }, norm('Electromartyrs')]);
+ENH_BESP.push([/^void warrior$/i, async (g, u, en, bm) => {   // «You can re-roll Advance and Charge rolls made for the bearer. In addition, the bearer is eligible to declare a charge in a turn in which it Advanced»
+  u.flags.advReroll = true; u.flags.rrCharge = true; mkEff(g, u.owner, en.name, u, [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], 'battle'); return null; }, norm('Pilum Strike Team')]);
+ENH_BESP.push([/^carmine corona$/i, async (g, u, en, bm) => {   // «When the bearer destroys an enemy unit for the first time, until the end of the battle, the bearer has an Objective Control characteristic of 5»
+  const p = u.owner; let on = false;
+  g.on('unitDestroyed', async (gg, dead) => { if (on || dead.owner === p || !U.alive(u).includes(bm) || !dead.models.some(m => m.killedByAtk && m.killedByAtk.attackerModel === bm)) return; on = true;
+    const prev = u.flags.ocBonusFn; u.flags.ocBonusFn = m => (prev ? prev(m) : 0) + (m === bm ? 5 - U.cstat(m, 'OC') : 0);
+    await gg.notify(`${en.name}: ${bm.name || u.name} destruye una unidad enemiga por primera vez; su Objective Control pasa a 5 hasta el final de la batalla.`, p); });
+  return null; }, norm('Skullsworn')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

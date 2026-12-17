@@ -60951,6 +60951,24 @@ Change first paragraph to:
         });
         return null;
       }, norm("Electromartyrs")]);
+      ENH_BESP.push([/^void warrior$/i, async (g, u, en, bm) => {
+        u.flags.advReroll = true;
+        u.flags.rrCharge = true;
+        mkEff(g, u.owner, en.name, u, [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], "battle");
+        return null;
+      }, norm("Pilum Strike Team")]);
+      ENH_BESP.push([/^carmine corona$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let on = false;
+        g.on("unitDestroyed", async (gg, dead) => {
+          if (on || dead.owner === p || !U.alive(u).includes(bm) || !dead.models.some((m) => m.killedByAtk && m.killedByAtk.attackerModel === bm)) return;
+          on = true;
+          const prev = u.flags.ocBonusFn;
+          u.flags.ocBonusFn = (m) => (prev ? prev(m) : 0) + (m === bm ? 5 - U.cstat(m, "OC") : 0);
+          await gg.notify(`${en.name}: ${bm.name || u.name} destruye una unidad enemiga por primera vez; su Objective Control pasa a 5 hasta el final de la batalla.`, p);
+        });
+        return null;
+      }, norm("Skullsworn")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
