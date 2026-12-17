@@ -60969,6 +60969,34 @@ Change first paragraph to:
         });
         return null;
       }, norm("Skullsworn")]);
+      ENH_BESP.push([/^direct guidance$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        const G9 = require_geom(), T9 = require_terrain();
+        g.on("endOfMovement", async (gg, who) => {
+          if (who !== p || !U.alive(u).includes(bm) || u.location !== "battlefield") return;
+          const cs = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "WRAITH CONSTRUCT") && U.alive(x).some((m) => G9.hdist(m, bm) <= 6 + 1e-9 && T9.visible(bm, m, gg.env())));
+          if (!cs.length) return;
+          const c = await gg.ask("selectFriendlyUnit", p, { units: cs, reason: en.name + ": unidad WRAITH CONSTRUCT que podr\xE1 disparar y declarar carga tras retirarse", optional: true }, () => null);
+          if (!c || !cs.includes(c)) return;
+          mkEff(gg, p, en.name, c, [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }], "turn");
+          await gg.notify(`${en.name}: ${c.name} podr\xE1 disparar y declarar carga este turno aunque se haya retirado.`, p);
+        });
+        return null;
+      }, norm("Wraiths of the Void")]);
+      ENH_BESP.push([/^synaptic goad$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        const G9 = require_geom();
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p || !U.alive(u).includes(bm) || u.location !== "battlefield") return;
+          const cs = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (kwHas(x, "TYRANID WARRIORS WITH MELEE BIO-WEAPONS") || kwHas(x, "TYRANID WARRIORS WITH RANGED BIO-WEAPONS") || /^TYRANID WARRIORS WITH (MELEE|RANGED) BIO-WEAPONS$/.test(String(x.name || "").toUpperCase())) && U.alive(x).some((m) => G9.hdist(m, bm) <= 6 + 1e-9));
+          if (!cs.length) return;
+          const c = await gg.ask("selectFriendlyUnit", p, { units: cs, reason: en.name + ': unidad que suma 2" a su Move este turno', optional: true }, () => null);
+          if (!c || !cs.includes(c)) return;
+          mkEff(gg, p, en.name, c, [{ k: "unit.stat", stat: "M", n: 2 }], "turn");
+          await gg.notify(`${en.name}: ${c.name} suma 2" a su Move hasta el final del turno.`, p);
+        });
+        return null;
+      }, norm("Tyranid Attack")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;

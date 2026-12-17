@@ -2594,6 +2594,20 @@ ENH_BESP.push([/^carmine corona$/i, async (g, u, en, bm) => {   // «When the be
     const prev = u.flags.ocBonusFn; u.flags.ocBonusFn = m => (prev ? prev(m) : 0) + (m === bm ? 5 - U.cstat(m, 'OC') : 0);
     await gg.notify(`${en.name}: ${bm.name || u.name} destruye una unidad enemiga por primera vez; su Objective Control pasa a 5 hasta el final de la batalla.`, p); });
   return null; }, norm('Skullsworn')]);
+ENH_BESP.push([/^direct guidance$/i, async (g, u, en, bm) => {   // «At the end of your Movement phase, select one friendly WRAITH CONSTRUCT unit within 6" of and visible to the bearer. Until the end of the turn, it is eligible to shoot and declare a charge in a turn in which it Fell Back»
+  const p = u.owner; const G9 = require('./geom'), T9 = require('./terrain');
+  g.on('endOfMovement', async (gg, who) => { if (who !== p || !U.alive(u).includes(bm) || u.location !== 'battlefield') return;
+    const cs = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'WRAITH CONSTRUCT') && U.alive(x).some(m => G9.hdist(m, bm) <= 6 + 1e-9 && T9.visible(bm, m, gg.env()))); if (!cs.length) return;
+    const c = await gg.ask('selectFriendlyUnit', p, { units: cs, reason: en.name + ': unidad WRAITH CONSTRUCT que podrá disparar y declarar carga tras retirarse', optional: true }, () => null); if (!c || !cs.includes(c)) return;
+    mkEff(gg, p, en.name, c, [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }], 'turn'); await gg.notify(`${en.name}: ${c.name} podrá disparar y declarar carga este turno aunque se haya retirado.`, p); });
+  return null; }, norm('Wraiths of the Void')]);
+ENH_BESP.push([/^synaptic goad$/i, async (g, u, en, bm) => {   // «In your Command phase, select one friendly TYRANID WARRIORS WITH MELEE/RANGED BIO-WEAPONS unit within 6" of the bearer. Until the end of the turn, add 2" to the Move characteristic of models in that unit»
+  const p = u.owner; const G9 = require('./geom');
+  g.on('startOfCommand', async (gg, who) => { if (who !== p || !U.alive(u).includes(bm) || u.location !== 'battlefield') return;
+    const cs = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && (kwHas(x, 'TYRANID WARRIORS WITH MELEE BIO-WEAPONS') || kwHas(x, 'TYRANID WARRIORS WITH RANGED BIO-WEAPONS') || /^TYRANID WARRIORS WITH (MELEE|RANGED) BIO-WEAPONS$/.test(String(x.name || '').toUpperCase())) && U.alive(x).some(m => G9.hdist(m, bm) <= 6 + 1e-9)); if (!cs.length) return;
+    const c = await gg.ask('selectFriendlyUnit', p, { units: cs, reason: en.name + ': unidad que suma 2" a su Move este turno', optional: true }, () => null); if (!c || !cs.includes(c)) return;
+    mkEff(gg, p, en.name, c, [{ k: 'unit.stat', stat: 'M', n: 2 }], 'turn'); await gg.notify(`${en.name}: ${c.name} suma 2" a su Move hasta el final del turno.`, p); });
+  return null; }, norm('Tyranid Attack')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
