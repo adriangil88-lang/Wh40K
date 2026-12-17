@@ -29921,6 +29921,27 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${group.map((x) => x.name).join(" y ")} impactan con 5+ sin modificar al disparar Overwatch hasta el final de la fase.`, p);
             continue;
           }
+          if (op.k === "vr.bs") {
+            for (const t of (cx.targets || []).filter((x) => U.alive(x).length)) {
+              const r = U.battleShockRoll(t, game.dice, 0);
+              await game.notify(`${eff.stratagem}: ${t.name} hace un test de Battle-shock: ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
+              if (!r.success) await game.trigger("battleShockFailed", t);
+            }
+            continue;
+          }
+          if (op.k === "nv.close") {
+            const B = require_boarding(), sc2 = game.scenario;
+            const hs2 = (sc2 && sc2.hatchways || []).filter((h) => h.open && U.alive(u).some((m) => B.dist(m, h) <= 3 + 1e-9));
+            if (!hs2.length) {
+              await game.notify(`${eff.stratagem}: no hay Hatchways abiertos a \u22643".`, p);
+              continue;
+            }
+            for (const h of hs2) {
+              const nm = "Hatchway " + (h.id ?? ""), c = await game.ask("selectAbilityMode", p, { options: ["No cerrar", "Cerrar " + nm], reason: eff.stratagem }, () => "Cerrar " + nm);
+              if (String(c).startsWith("Cerrar")) await game.closeHatch(h, p);
+            }
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32442,6 +32463,8 @@ ${rows.join("\n")}`, player);
       add(/^while a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the hit roll\.$/i, () => []);
       add(/^until the end of the phase, each time a model in one of your units makes an attack while firing overwatch, an unmodified hit roll of 5\+ is required to score a hit, instead of an unmodified 6\.$/i, () => [{ k: "sw.arm" }]);
       add(/^when doing so, models in your units can ignore other models in their unit for the purposes of visibility, and each time a model in one of your units makes an attack, if that unit contains a canid model, a successful unmodified hit roll of 5\+ scores a critical hit\.$/i, () => []);
+      add(/^each target of that charge must take a battle-shock test\.?$/i, () => [{ k: "vr.bs" }]);
+      add(/^for each open hatchway within 3["”″] of your unit, you can close that hatchway\.?$/i, () => [{ k: "nv.close" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

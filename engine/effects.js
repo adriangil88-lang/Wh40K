@@ -2064,6 +2064,12 @@ async function applyAsync(game, eff) {
         const f = (A, c) => !!A.unit && A.unit === g2 && c.unit === g2 && c !== A && game._owNow === g2; (game.baIgnoreVisFns ||= []).push(f); eff.undo.push(() => { game.baIgnoreVisFns = (game.baIgnoreVisFns || []).filter(x => x !== f); });
         if (U.alive(g2).some(m => U.modelKw(m).includes('CANID'))) { const child = { target: g2, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: 'atk.crit', scope: 'all', what: 'hit', n: 5 }], duration: eff.duration, undo: [], text: 'Canid: 5+ sin modificar es Critical Hit' }; (game.activeEffects ||= []).push(child); applyOps(game, child); eff.undo.push(() => { child.undo.slice().reverse().forEach(x => x()); child.ended = true; }); } }
       await game.notify(`${eff.stratagem}: ${group.map(x => x.name).join(' y ')} impactan con 5+ sin modificar al disparar Overwatch hasta el final de la fase.`, p); continue; }
+    if (op.k === 'vr.bs') {   // Vox-Amplified Roar: cada objetivo de esa carga hace un test de Battle-shock
+      for (const t of (cx.targets || []).filter(x => U.alive(x).length)) { const r = U.battleShockRoll(t, game.dice, 0); await game.notify(`${eff.stratagem}: ${t.name} hace un test de Battle-shock: ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p); if (!r.success) await game.trigger('battleShockFailed', t); } continue; }
+    if (op.k === 'nv.close') {   // Nanoscarab Virus: puedes cerrar cada Hatchway abierto a ≤3" de tu unidad
+      const B = require('./boarding'), sc = game.scenario; const hs2 = ((sc && sc.hatchways) || []).filter(h => h.open && U.alive(u).some(m => B.dist(m, h) <= 3 + 1e-9));
+      if (!hs2.length) { await game.notify(`${eff.stratagem}: no hay Hatchways abiertos a ≤3".`, p); continue; }
+      for (const h of hs2) { const nm = 'Hatchway ' + (h.id ?? ''), c = await game.ask('selectAbilityMode', p, { options: ['No cerrar', 'Cerrar ' + nm], reason: eff.stratagem }, () => 'Cerrar ' + nm); if (String(c).startsWith('Cerrar')) await game.closeHatch(h, p); } continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3235,6 +3241,8 @@ add(/^for each enemy unit within 3["”″] of that hatchway and wholly on the o
 add(/^while a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the hit roll\.$/i, () => []);
 add(/^until the end of the phase, each time a model in one of your units makes an attack while firing overwatch, an unmodified hit roll of 5\+ is required to score a hit, instead of an unmodified 6\.$/i, () => [{ k: 'sw.arm' }]);   // Ship's Watch (BA)
 add(/^when doing so, models in your units can ignore other models in their unit for the purposes of visibility, and each time a model in one of your units makes an attack, if that unit contains a canid model, a successful unmodified hit roll of 5\+ scores a critical hit\.$/i, () => []);
+add(/^each target of that charge must take a battle-shock test\.?$/i, () => [{ k: 'vr.bs' }]);   // Vox-Amplified Roar (BA)
+add(/^for each open hatchway within 3["”″] of your unit, you can close that hatchway\.?$/i, () => [{ k: 'nv.close' }]);   // Nanoscarab Virus (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

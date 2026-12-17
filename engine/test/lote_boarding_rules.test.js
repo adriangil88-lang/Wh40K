@@ -327,3 +327,9 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^SHIP.S WATCH$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'sw.arm')) throw new Error("Ship's Watch sin parsear"); if (!C.windowsOf(s.when, s.target).includes('charge.start')) throw new Error("Ship's Watch ventana"); n++; }
   if (n !== 1) throw new Error("Ship's Watch no encontrada");
   console.log('lote 72 ok'); }
+// lote 73: Vox-Amplified Roar (test de Battle-shock a los objetivos de la carga) y Nanoscarab Virus (cerrar Hatchways a ≤3")
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) { if (/^VOX-AMPLIFIED ROAR$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'vr.bs')) throw new Error('Vox-Amplified Roar sin parsear'); n++; }
+    if (/^NANOSCARAB VIRUS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'nv.close')) throw new Error('Nanoscarab Virus sin parsear'); n++; } }
+  if (n !== 2) throw new Error('faltan estratagemas lote 73');
+  console.log('lote 73 ok'); }
