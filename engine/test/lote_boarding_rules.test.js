@@ -425,3 +425,5 @@ console.log('lote 125 ok');   // estratagemas Infestation y Horrifying Form
 console.log('lote 126 ok');   // estratagema Malign Will
 { const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'ARBITRARY EXECUTION') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'wep.setA' && o.n === 2)) throw new Error('Arbitrary Execution sin parsear'); } if (!f) throw new Error('no existe Arbitrary Execution'); }
 console.log('lote 127 ok');   // estratagema Arbitrary Execution
+{ const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'SANCTIC CIRCLE') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'obj.sanctic')) throw new Error('Sanctic Circle sin parsear'); } if (!f) throw new Error('no existe Sanctic Circle'); }
+console.log('lote 128 ok');   // estratagema Sanctic Circle

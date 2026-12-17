@@ -55297,6 +55297,9 @@ Change first paragraph to:
       add(/^until the end of the phase, each time your unit takes a leadership test for the dark pacts ability, subtract 1 from the result and, if passed, select one objective marker within 6["”″] of your unit\.?$/i, () => [{ k: "dp.malign" }]);
       add(/^if there are no enemy units within range of that objective marker \(excluding battle-shocked units[\])]*\)?, that objective marker is secured by your army\.?$/i, () => []);
       add(/^until the end of the phase, arbites shotpistols equipped by models in your unit have an attacks characteristic of 2 and the \[?lethal hits\]? ability, and models in your unit can target enemy units that are not within engagement range of them \(provided they are otherwise eligible targets\)\.?$/i, () => [{ k: "wep.setA", scope: "ranged", wname: "^arbites shotpistols?$", n: 2 }, { k: "wep.edit", has: "^arbites shotpistols?$", nameRe: true, add: "LETHAL HITS" }, { k: "wep.edit", rangedOnly: true, add: "PISTOL" }]);
+      add(/^select one objective marker within 9["”″] of and visible to your unit\.?$/i, () => [{ k: "obj.sanctic", dist: 9 }]);
+      add(/^if that objective marker does not have any enemy models within range of it \(excluding battle-shocked models\), your unit must take a leadership test, subtracting 1 from the result if that objective marker is secured by your opponent['’]s army\.?$/i, () => []);
+      add(/^if that test is passed, that objective marker is no longer considered secured by your opponent['’]s army and is secured by your army\.?$/i, () => []);
       add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: "obj.pickVisUncontrolled" }]);
       add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: "move", type: "normal", dist: "D6" }, { k: "move.toObjective" }]);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
@@ -60156,6 +60159,24 @@ Change first paragraph to:
               });
             }
             await game.notify(`${eff.stratagem}: los tests de Dark Pacts de ${u.name} restan 1 hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "obj.sanctic") {
+            const T2 = require_terrain(), G0 = require_geom(), env = game.env ? game.env() : null;
+            const objs = (game.scenario.objectives || []).filter((o) => U.alive(u).some((m) => G0.hdist(m, { x: o.x, y: o.y, r: 0 }) <= op.dist + 1e-9 && T2.visible(m, { x: o.x, y: o.y, z: 0, h: 0, r: 0.8, len: 0, keywords: [] }, env)));
+            if (!objs.length) {
+              await game.notify(`${eff.stratagem}: no hay objetivo a \u2264${op.dist}" y visible; sin efecto.`, p);
+              continue;
+            }
+            const c = objs.length > 1 ? await game.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]) : objs[0];
+            const ob = objs.includes(c) ? c : objs[0];
+            if (game.enemies(p).some((en) => en.location === "battlefield" && U.alive(en).some((m) => !m.battleShocked && !en.battleShocked && T2.inRange(m, ob, game.scenario)))) {
+              await game.notify(`${eff.stratagem}: hay modelos enemigos (no Battle-shocked) al alcance del objetivo; sin efecto.`, p);
+              continue;
+            }
+            const mod = ob.secured === 1 - p ? -1 : 0, d = game.dice.twoD6() + mod, r = U.leadershipRoll(u, { twoD6: () => d });
+            await game.notify(`${eff.stratagem}: test de Liderazgo de ${u.name}${mod ? " (\u22121)" : ""}: ${r.roll} \u2192 ${r.success ? "superado; el objetivo queda Secured por tu ej\xE9rcito" : "fallado"}.`, p);
+            if (r.success) ob.secured = p;
             continue;
           }
           if (op.k === "sq.arm") {

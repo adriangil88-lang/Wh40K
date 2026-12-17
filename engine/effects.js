@@ -288,6 +288,9 @@ add(/^until the end of your next turn, while you have one or more drukhari units
 add(/^until the end of the phase, each time your unit takes a leadership test for the dark pacts ability, subtract 1 from the result and, if passed, select one objective marker within 6["”″] of your unit\.?$/i, () => [{ k: 'dp.malign' }]);   // Malign Will (BA)
 add(/^if there are no enemy units within range of that objective marker \(excluding battle-shocked units[\])]*\)?, that objective marker is secured by your army\.?$/i, () => []);   // lo resuelve dp.malign
 add(/^until the end of the phase, arbites shotpistols equipped by models in your unit have an attacks characteristic of 2 and the \[?lethal hits\]? ability, and models in your unit can target enemy units that are not within engagement range of them \(provided they are otherwise eligible targets\)\.?$/i, () => [{ k: 'wep.setA', scope: 'ranged', wname: '^arbites shotpistols?$', n: 2 }, { k: 'wep.edit', has: '^arbites shotpistols?$', nameRe: true, add: 'LETHAL HITS' }, { k: 'wep.edit', rangedOnly: true, add: 'PISTOL' }]);   // Arbitrary Execution (BA): el objetivo no enganchado se resuelve como Strategic Vision (PISTOL en armas a distancia)
+add(/^select one objective marker within 9["”″] of and visible to your unit\.?$/i, () => [{ k: 'obj.sanctic', dist: 9 }]);   // Sanctic Circle (BA)
+add(/^if that objective marker does not have any enemy models within range of it \(excluding battle-shocked models\), your unit must take a leadership test, subtracting 1 from the result if that objective marker is secured by your opponent['’]s army\.?$/i, () => []);   // lo resuelve obj.sanctic
+add(/^if that test is passed, that objective marker is no longer considered secured by your opponent['’]s army and is secured by your army\.?$/i, () => []);   // lo resuelve obj.sanctic
 add(/^select one objective marker you do not control that is visible to your unit\.?$/i, () => [{ k: 'obj.pickVisUncontrolled' }]);   // Opportunistic Thieves (BA)
 add(/^your unit can make a normal move of up to d6["”], but if it does, every model in that unit must end that move as close as possible to that objective marker\.?$/i, () => [{ k: 'move', type: 'normal', dist: 'D6' }, { k: 'move.toObjective' }]);   // Opportunistic Thieves (BA)
 add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: 'move.toObjective' }]);   // Cogitated Need
@@ -2174,6 +2177,15 @@ async function applyAsync(game, eff) {
           const enemyIn = g.enemies(pp).some(en => en.location === 'battlefield' && !en.battleShocked && U.alive(en).some(m => T.inRange(m, ob, g.scenario)));
           if (enemyIn) await g.notify('Malign Will: hay unidades enemigas (no Battle-shocked) al alcance del objetivo; no queda Secured.', pp); else { ob.secured = pp; await g.notify(`Malign Will: ${ob.name || 'el objetivo'} queda Secured por tu ejército.`, pp); } }); }
       await game.notify(`${eff.stratagem}: los tests de Dark Pacts de ${u.name} restan 1 hasta el final de la fase.`, p); continue; }
+    if (op.k === 'obj.sanctic') {   // Sanctic Circle: objetivo a ≤9" y visible; sin enemigos (no Battle-shocked) al alcance → test de Liderazgo (−1 si Secured por el oponente); superado → Secured por tu ejército
+      const T = require('./terrain'), G0 = require('./geom'), env = game.env ? game.env() : null;
+      const objs = (game.scenario.objectives || []).filter(o => U.alive(u).some(m => G0.hdist(m, { x: o.x, y: o.y, r: 0 }) <= op.dist + 1e-9 && T.visible(m, { x: o.x, y: o.y, z: 0, h: 0, r: 0.8, len: 0, keywords: [] }, env)));
+      if (!objs.length) { await game.notify(`${eff.stratagem}: no hay objetivo a ≤${op.dist}" y visible; sin efecto.`, p); continue; }
+      const c = objs.length > 1 ? await game.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]) : objs[0]; const ob = objs.includes(c) ? c : objs[0];
+      if (game.enemies(p).some(en => en.location === 'battlefield' && U.alive(en).some(m => !m.battleShocked && !en.battleShocked && T.inRange(m, ob, game.scenario)))) { await game.notify(`${eff.stratagem}: hay modelos enemigos (no Battle-shocked) al alcance del objetivo; sin efecto.`, p); continue; }
+      const mod = ob.secured === 1 - p ? -1 : 0, d = game.dice.twoD6() + mod, r = U.leadershipRoll(u, { twoD6: () => d });
+      await game.notify(`${eff.stratagem}: test de Liderazgo de ${u.name}${mod ? ' (−1)' : ''}: ${r.roll} → ${r.success ? 'superado; el objetivo queda Secured por tu ejército' : 'fallado'}.`, p);
+      if (r.success) ob.secured = p; continue; }
     if (op.k === 'sq.arm') {   // Squirming Masses: Deep Strike +6" de todo enemigo, dentro de Synapse Range del ejército
       const had = U.alive(u).map(m => [m, m.mods && m.mods.deepStrike]); for (const m of U.alive(u)) { m.mods = m.mods || {}; m.mods.deepStrike = true; }
       u.flags.ingressFocus = true; u.flags.ingressSquirm = true;
