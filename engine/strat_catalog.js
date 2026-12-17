@@ -40,6 +40,7 @@ function windowsOf(when, target) {
   if (/^\s*end of your opponent['’]s turn\.?\s*$/i.test(t)) return ['fight.end'];   // The Realm Of Chaos
   if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ['model.destroyed'];   // Spiteful Demise
   if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ['model.destroyed'];   // Animalistic Rage (antes de Deadly Demise)
+  if (/^\s*\[?fight phase\]?, just after an? \[?tyranids\]? unit from your army destroys an enemy unit/i.test(t)) return ['unit.ownKill'];   // Talon-Tip Swarm
   if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ['unit.ownKill'];   // Unbound Arrogance / Sustained By Agony
   if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ['mine.destroyedByEnemy'];   // Vaul's Vengeance
   if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ['battleshock.failed'];   // Pterrorshades (Traitoris Lance)
@@ -155,6 +156,7 @@ function toDef(c, factionKw) {
             return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && need[0].some(k => U.unitKeywords(x).has(k)) && !(NMo === 'COWARDS\' BANE' && U.unitKeywords(x).has('JAKHAL')) && game.engagedWith(x).includes(mv)); }
           if (NMo === 'LOOT ON THE MOVE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('ORKS') ? [cu] : []; }
           if (NMo === 'GROTESQUE DEMISE') { const cu = ctx.unit, kw = cu && U.unitKeywords(cu); return cu && cu.owner === player && U.alive(cu).length && kw.has('DEATH GUARD') && !kw.has('CULTISTS') && !kw.has('POXWALKERS') ? [cu] : []; }
+          if (NMo === 'TALON-TIP SWARM') { const cu = ctx.unit; return cu && game.phase === 'fight' && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has('TYRANIDS') ? [cu] : []; }
           if (NMo === 'BRUTE FORCE') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has('KROOTOX RIDERS') ? [cu] : []; }
           if (NMo === 'RESPONSIVE VOLLEY') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && (U.unitKeywords(cu).has('FIRE WARRIOR') || U.unitKeywords(cu).has('PATHFINDER TEAM')) ? [cu] : []; }
           if (NMo === 'WARP-TWISTED TERRORS') { const mu = ctx.unit; return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has('WARP TALONS') ? [mu] : []; }

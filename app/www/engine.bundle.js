@@ -29768,6 +29768,17 @@ ${rows.join("\n")}`, player);
             eff.selected = tg;
             continue;
           }
+          if (op.k === "tt.secure") {
+            const sc2 = game.scenario, T2 = require_terrain();
+            if (!U.alive(u).length) continue;
+            if (game.updateObjectives) game.updateObjectives();
+            const obs = (sc2 && sc2.objectives || []).filter((o) => U.alive(u).some((m) => T2.inRange(m, o, sc2)) && !game.units.some((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).some((m) => T2.inRange(m, o, sc2))));
+            for (const ob of obs) {
+              ob.secured = p;
+              await game.notify(`${eff.stratagem}: ${ob.name || ob.id || "el marcador"} queda Secured por tu ej\xE9rcito.`, p);
+            }
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32275,6 +32286,7 @@ ${rows.join("\n")}`, player);
         return g.units.some((f) => f.owner === a.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("DEATH GUARD") && g.unitDist(f, t) <= cf({ unit: f }) + 1e-9);
       } } }]);
       add(/^select one enemy unit that had one or more models destroyed as a result of those attacks\.$/i, () => [{ k: "gd.bs" }]);
+      add(/^after that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is secured by your army\.$/i, () => [{ k: "tt.secure" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -64521,6 +64533,7 @@ Change first paragraph to:
         if (/^\s*end of your opponent['’]s turn\.?\s*$/i.test(t)) return ["fight.end"];
         if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ["model.destroyed"];
         if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
+        if (/^\s*\[?fight phase\]?, just after an? \[?tyranids\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
         if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
@@ -64733,6 +64746,10 @@ Change first paragraph to:
                 if (NMo === "GROTESQUE DEMISE") {
                   const cu = ctx.unit, kw = cu && U.unitKeywords(cu);
                   return cu && cu.owner === player && U.alive(cu).length && kw.has("DEATH GUARD") && !kw.has("CULTISTS") && !kw.has("POXWALKERS") ? [cu] : [];
+                }
+                if (NMo === "TALON-TIP SWARM") {
+                  const cu = ctx.unit;
+                  return cu && game.phase === "fight" && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("TYRANIDS") ? [cu] : [];
                 }
                 if (NMo === "BRUTE FORCE") {
                   const cu = ctx.unit;

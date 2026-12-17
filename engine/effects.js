@@ -2024,6 +2024,10 @@ async function applyAsync(game, eff) {
       if (!pool.length) { await game.notify(`${eff.stratagem}: ${u.name} no ha destruido modelos enemigos con esos ataques.`, p); continue; }
       const c = pool.length > 1 ? await game.ask('selectEnemyUnit', p, { units: pool, options: pool, reason: eff.stratagem }, () => pool[0]) : pool[0], tg = pool.includes(c) ? c : pool[0];
       sel = tg; eff.selected = tg; continue; }
+    if (op.k === 'tt.secure') {   // Talon-Tip Swarm: tras el movimiento, si la unidad está al alcance de un marcador y no hay unidades enemigas a su alcance, queda Secured por tu ejército
+      const sc = game.scenario, T2 = require('./terrain'); if (!U.alive(u).length) continue; if (game.updateObjectives) game.updateObjectives();
+      const obs = ((sc && sc.objectives) || []).filter(o => U.alive(u).some(m => T2.inRange(m, o, sc)) && !game.units.some(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).some(m => T2.inRange(m, o, sc))));
+      for (const ob of obs) { ob.secured = p; await game.notify(`${eff.stratagem}: ${ob.name || ob.id || 'el marcador'} queda Secured por tu ejército.`, p); } continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3181,6 +3185,7 @@ add(/^if your unit has the cryptek keyword, you can re-roll the wound roll as we
 add(/^until the end of your opponent['’]s next command phase, subtract 1 from battle-shock and leadership tests taken for all enemy units\.$/i, () => [{ k: 'game.bsEnemyMinus', n: 1 }]);   // Terrifying Screams (BA): duración 'endOppCommand'
 add(/^until the end of the phase, each time a model in your unit makes an attack that targets a unit within contagion range of one or more units from your army, a critical hit is scored on an unmodified hit roll of 5\+, instead of only a 6\.$/i, () => [{ k: 'atk.crit', what: 'hit', n: 5, scope: 'all', cond: { fn: (g, a, m, t) => { const cf = g.contagionFns && g.contagionFns[a.owner]; if (!cf || !t) return false; return g.units.some(f => f.owner === a.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('DEATH GUARD') && g.unitDist(f, t) <= cf({ unit: f }) + 1e-9); } } }]);   // Chinks In The Armour (BA)
 add(/^select one enemy unit that had one or more models destroyed as a result of those attacks\.$/i, () => [{ k: 'gd.bs' }]);   // Grotesque Demise (BA)
+add(/^after that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is secured by your army\.$/i, () => [{ k: 'tt.secure' }]);   // Talon-Tip Swarm (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

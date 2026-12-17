@@ -287,3 +287,8 @@ console.log('lote 54 ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^GROTESQUE DEMISE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'gd.bs') || !r.ops.some(o => o.k === 'sel.battleshock')) throw new Error('Grotesque Demise sin parsear'); const w = C.windowsOf(s.when, s.target); if (!w.includes('shooting.ownAfterShot') || !w.includes('fight.ownAfterFought')) throw new Error('ventanas erróneas: ' + w); n++; }
   if (n !== 1) throw new Error('Grotesque Demise no encontrada');
   console.log('lote 64 ok'); }
+// lote 65: Talon-Tip Swarm (ventana tras destruir una unidad enemiga + marcador Secured)
+{ const BD = require('../boarding_det'), E = require('../effects'), C = require('../strat_catalog'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^TALON-TIP SWARM$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'move') || !r.ops.some(o => o.k === 'tt.secure')) throw new Error('Talon-Tip Swarm sin parsear'); if (!C.windowsOf(s.when, s.target).includes('unit.ownKill')) throw new Error('ventana errónea'); n++; }
+  if (n !== 1) throw new Error('Talon-Tip Swarm no encontrada');
+  console.log('lote 65 ok'); }
