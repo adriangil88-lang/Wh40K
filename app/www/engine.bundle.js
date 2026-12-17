@@ -61339,6 +61339,31 @@ Change first paragraph to:
         });
         return null;
       }, norm("Electromartyrs")]);
+      ENH_BESP.push([/^virulent corruption$/i, async (g, u, en, bm) => {
+        u.flags.forceDesperateOnEnemies = true;
+        u.flags.hazardMinusShocked = true;
+        return null;
+      }, norm("Rotten and Rusted")]);
+      ENH_BESP.push([/^clavitine reliquary$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        g.on("unitSelectedToMove", async (gg, x, type, who) => {
+          if (x !== u || who !== p || gg.phase !== "movement" || !["normal", "advance"].includes(type) || !U.alive(u).includes(bm) || gg.engaged(u)) return;
+          const used = gg._hatchUsed ||= {}, key = gg.round + ":" + gg.turn;
+          if (used._k !== key) {
+            for (const k of Object.keys(used)) delete used[k];
+            used._k = key;
+          }
+          if (used[u.id]) return;
+          const hs = (gg.hatchesNear ? gg.hatchesNear(u, 1) : []).filter((h) => !(gg.baHatchError && gg.baHatchError(h, u, p)));
+          if (!hs.length) return;
+          const names = hs.map((h, i) => (h.open ? "Cerrar " : "Abrir ") + "Hatchway " + (h.id ?? i)), c = await gg.ask("selectAbilityMode", p, { options: ["No intentar", ...names], reason: en.name + ': intentar operar un Hatchway a 1" antes de mover' }, () => "No intentar");
+          const ix = names.indexOf(c);
+          if (ix < 0) return;
+          used[u.id] = 1;
+          await gg.operateHatchway(u, p, hs[ix]);
+        });
+        return null;
+      }, norm("Boarding Strike")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
