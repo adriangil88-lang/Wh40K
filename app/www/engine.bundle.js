@@ -61325,6 +61325,20 @@ Change first paragraph to:
         });
         return null;
       }, norm("Champions of Chaos")]);
+      ENH_BESP.push([/^beseech the machine spirits$/i, async (g, u, en, bm) => {
+        u.flags.baOpReach = { bm, d: 9 };
+        return null;
+      }, norm("Machine Cult")]);
+      ENH_BESP.push([/^remote lockdown$/i, async (g, u, en, bm) => {
+        const p = u.owner, B9 = require_boarding(), G9 = require_geom();
+        let lastRound = -1;
+        (g.baExtraBlockers ||= []).push((ou, h, pl) => {
+          if (ou.owner === p || lastRound === g.round || !U.alive(u).includes(bm) || u.location !== "battlefield" || B9.dist(bm, h) > 9 + 1e-9 || !B9.hatchVisibleTo({ ...u, models: [bm] }, h, g.scenario)) return [];
+          lastRound = g.round;
+          return [u];
+        });
+        return null;
+      }, norm("Electromartyrs")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -64330,13 +64344,16 @@ Change first paragraph to:
             for (const u of this.mine(p)) {
               if (un.has(u) || u.location !== "battlefield" || !U.alive(u).length || this.engaged(u)) continue;
               if (when === "start" && !(u.flags && u.flags.expertBreacher)) continue;
-              for (const h of hs(sc)) if (!(this.baHatchError && this.baHatchError(h, u, p)) && U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
+              for (const h of hs(sc)) if (!(this.baHatchError && this.baHatchError(h, u, p)) && (U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9) || when === "end" && u.flags.baOpReach && U.alive(u).includes(u.flags.baOpReach.bm) && dist(u.flags.baOpReach.bm, h) <= u.flags.baOpReach.d + 1e-9 && hatchVisibleTo({ models: [u.flags.baOpReach.bm] }, h, sc))) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
             }
             if (!opts.length) return;
             const c = await this.ask("operateHatchway", p, { options: opts }, () => null);
             if (!c || !opts.includes(c)) return;
             un.add(c.unit);
-            await this.operateHatchway(c.unit, p, c.hatch);
+            {
+              const rr = c.unit.flags.baOpReach, far = !!(rr && !U.alive(c.unit).some((m) => dist(m, c.hatch) <= 1 + 1e-9));
+              await this.operateHatchway(c.unit, p, c.hatch, far ? { bearerT: rr.bm.prof.T || 0 } : {});
+            }
           }
         };
         P.hatchSameSide = function(u, h) {
@@ -64393,6 +64410,7 @@ Change first paragraph to:
         P.operateHatchway = async function(u, p, h, opts = {}) {
           const sc = this.scenario, opp = 1 - p;
           const blockers = opts.explicit || u.flags && u.flags.baNoPrevent ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
+          for (const f of this.baExtraBlockers || []) for (const x of f(u, h, p) || []) if (!blockers.includes(x)) blockers.push(x);
           let prevented = false;
           if (!h.open && !opts.explicit) await this.offerStratagemWindow("hatchway.attempt", p, { unit: u, hatchway: h, active: p });
           if (this.baHatchRoll && !await this.baHatchRoll(u, h, p)) return false;
@@ -64401,7 +64419,7 @@ Change first paragraph to:
             if (c && blockers.includes(c)) {
               let a, b;
               do {
-                a = this.dice.d6() + toughness(u) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
+                a = this.dice.d6() + (opts.bearerT != null ? opts.bearerT : toughness(u)) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
                 b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
               } while (a === b);
               await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
@@ -64412,7 +64430,7 @@ Change first paragraph to:
                   await this.notify(`Seeping Corrosion: ${u.name} repite su resultado: ${a} \u2192 ${a2}.`, p);
                   a = a2;
                   while (a === b) {
-                    a = this.dice.d6() + toughness(u) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
+                    a = this.dice.d6() + (opts.bearerT != null ? opts.bearerT : toughness(u)) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
                     b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
                   }
                 }

@@ -2747,6 +2747,13 @@ ENH_BESP.push([/^dark majesty$/i, async (g, u, en, bm) => {   // «Each time the
     const c = es.length === 1 ? es[0] : await gg.ask('selectEnemyUnit', p, { options: es, units: es, reason: en.name + ': unidad enemiga a aturdir (−1 a impactar)' }, () => es[0]); const e = es.includes(c) ? c : es[0];
     const ef = mkEff(gg, p, en.name, e, [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1 }], 'battle'); (cur ||= []).push(ef || (gg.activeEffects || [])[gg.activeEffects.length - 1]); await gg.notify(`${en.name}: ${e.name} queda aturdida (−1 a impactar) hasta el inicio de tu próxima fase de Carga.`, p); });
   return null; }, norm('Champions of Chaos')]);
+ENH_BESP.push([/^beseech the machine spirits$/i, async (g, u, en, bm) => {   // «At the end of the Move Units step, the bearer can attempt to operate a Hatchway visible to and within 9" of it, instead of one within 1". When doing so, if the opponent attempts to prevent it, add the bearer's Toughness to your roll-off result»
+  u.flags.baOpReach = { bm, d: 9 }; return null; }, norm('Machine Cult')]);
+ENH_BESP.push([/^remote lockdown$/i, async (g, u, en, bm) => {   // «Once per battle round, when an enemy unit attempts to operate a Hatchway within 9" of and visible to the bearer, it can attempt to prevent it as if the bearer was within 1" of that Hatchway»
+  const p = u.owner, B9 = require('./boarding'), G9 = require('./geom'); let lastRound = -1;
+  (g.baExtraBlockers ||= []).push((ou, h, pl) => { if (ou.owner === p || lastRound === g.round || !U.alive(u).includes(bm) || u.location !== 'battlefield' || B9.dist(bm, h) > 9 + 1e-9 || !B9.hatchVisibleTo({ ...u, models: [bm] }, h, g.scenario)) return [];
+    lastRound = g.round; return [u]; });
+  return null; }, norm('Electromartyrs')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
