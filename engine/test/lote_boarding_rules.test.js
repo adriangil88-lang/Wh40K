@@ -423,3 +423,5 @@ console.log('lote 124 ok');   // estratagema Empyric Desecration
 console.log('lote 125 ok');   // estratagemas Infestation y Horrifying Form
 { const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'MALIGN WILL') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'dp.malign')) throw new Error('Malign Will sin parsear'); } if (!f) throw new Error('no existe Malign Will'); }
 console.log('lote 126 ok');   // estratagema Malign Will
+{ const E = require('../effects'), BDx = require('../boarding_det'); let f = false; for (const d of BDx.J) for (const s of d.stratagems) if (s.name === 'ARBITRARY EXECUTION') { f = true; const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'wep.setA' && o.n === 2)) throw new Error('Arbitrary Execution sin parsear'); } if (!f) throw new Error('no existe Arbitrary Execution'); }
+console.log('lote 127 ok');   // estratagema Arbitrary Execution
